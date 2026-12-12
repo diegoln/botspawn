@@ -1,4 +1,4 @@
-# bobthebuilder
+# Botspawn
 
 AI-assisted designer for LEGO MINDSTORMS EV3 robots. Describe a task, get back a
 buildable robot (LDraw model + instructions + bill of materials checked against
@@ -9,7 +9,7 @@ your kit) **and** the matching Pybricks program — generated from the same spec
 ## Idea
 
 LLMs are weak at free-form Technic spatial reasoning but good at composing
-well-defined pieces under constraints. So bobthebuilder works like a compiler:
+well-defined pieces under constraints. So Botspawn works like a compiler:
 
 1. **Constrained inventory** — only parts in your actual EV3 set (31313 / 45544),
    by LDraw part ID.
@@ -63,11 +63,11 @@ review files and how the workflow runs here are in
 ## Layout
 
 ```
-src/bobthebuilder/
+src/botspawn/
   spec.py          # RobotSpec: the single source of truth for design + code
   loop.py          # the design loop, trace and lessons
   proposers.py     # ScriptedProposer (tests) and ClaudeProposer (API)
-  cli.py           # `bob` command
+  cli.py           # `botspawn` command
   inventory/       # parts catalog + kit inventories (LDraw IDs, geometry, counts)
   modules/         # parametric, pre-validated sub-assemblies
   validators/      # deterministic checks returning actionable errors
@@ -90,7 +90,7 @@ Two feedback loops at different speeds:
 - **Inner (seconds):** the proposer gets the validator errors for its last
   attempt — each with a code, the offending module and a fix hint — and
   tries again, up to `max_iters`.
-- **Outer (across runs):** every attempt is appended to `.bob/trace.jsonl`.
+- **Outer (across runs):** every attempt is appended to `.botspawn/trace.jsonl`.
   `Lessons` counts which hints keep firing and prepends the top ones to the
   next run's prompt, so recurring mistakes get fixed before the first attempt.
 
@@ -105,13 +105,13 @@ whether that distance is buildable on a beam grid, lift torque vs payload, drive
 uv sync
 uv run pytest
 
-uv run bob library                       # what the proposer can pick from
-uv run bob validate spec.json            # run validators on a hand-written spec
-ANTHROPIC_API_KEY=... uv run bob design "follow a black line" --out out/
-uv run bob lessons                       # what the trace has taught so far
+uv run botspawn library                       # what the proposer can pick from
+uv run botspawn validate spec.json            # run validators on a hand-written spec
+ANTHROPIC_API_KEY=... uv run botspawn design "follow a black line" --out out/
+uv run botspawn lessons                       # what the trace has taught so far
 ```
 
-`bob design` writes `spec.json`, `main.py` (Pybricks, ports and geometry
+`botspawn design` writes `spec.json`, `main.py` (Pybricks, ports and geometry
 wired from the design) and `bom.json`.
 
 ## Geometry (step 1, in progress)
@@ -122,7 +122,7 @@ per-part geometry table (`data/geometry/table.json`). See
 [docs/design/01-geometry.md](docs/design/01-geometry.md).
 
 ```bash
-uv run bob validate examples/reference.json --out out/reference
+uv run botspawn validate examples/reference.json --out out/reference
 # writes model.mpd (open it in Studio or LDCad), bom.json and findings.json
 ```
 
@@ -137,7 +137,7 @@ The table is derived from LDraw files committed in `data/ldraw/`:
 
 ## License
 
-bobthebuilder is free software, licensed under the GNU General Public License,
+Botspawn is free software, licensed under the GNU General Public License,
 version 3 or later (GPL-3.0-or-later). See [LICENSE](LICENSE). GPL was chosen
 so the project can build on pyldraw3, the most complete LDraw toolkit in
 Python, which is itself GPL; see [docs/prior-art.md](docs/prior-art.md#licences).

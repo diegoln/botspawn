@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Today `bob design` starts from a one-line task ("follow a black line"). That
+Today `botspawn design` starts from a one-line task ("follow a black line"). That
 works for task robots, but not for the other thing people want to build: a
 robot that **imitates something they have seen**, such as a walking machine
 from a film, an animal or a real vehicle.
@@ -57,7 +57,7 @@ Why two stages instead of one prompt:
 | Reference name | optional | "AT-AT walker". Lets the model use what it already knows, but evidence from the inputs wins when they disagree. |
 
 Every input gets a stable id (`img_01`, `clip_01`, `note_01`) that the output
-uses as evidence. Inputs stay local (`.bob/refs/`); they are never committed.
+uses as evidence. Inputs stay local (`.botspawn/refs/`); they are never committed.
 
 ## Video processing
 
@@ -212,7 +212,7 @@ fix loop. Pure checks, no LLM:
 
 ### User review
 
-`bob describe` writes `description.json` and prints a short readable version
+`botspawn describe` writes `description.json` and prints a short readable version
 (summary, identity order, essentials, open uncertainties). The user can edit
 the file, especially `priorities`, before design. This is the cheapest place
 in the whole pipeline to fix a misunderstanding.

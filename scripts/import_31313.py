@@ -100,8 +100,8 @@ def main(argv: list[str] | None = None) -> int:
 
     out, report = import_set(a.downloads, a.set, a.date)
     sys.path.insert(0, str(ROOT / "src"))
-    from bobthebuilder.inventory.catalog import load_catalog
-    from bobthebuilder.modules.library import LIBRARY
+    from botspawn.inventory.catalog import load_catalog
+    from botspawn.modules.library import LIBRARY
 
     catalog = load_catalog()
     have = {l["ldraw_id"] for l in out["lines"]}

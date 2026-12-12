@@ -14,12 +14,12 @@ draft.
 ## Escalations
 
 ### [E1] [`zoom out`, `readiness`, `codebase`] - Severity: Blocker (with T6)
-*   **Discrepancy Description:** the `model.mpd` reader, `bob check` and the
+*   **Discrepancy Description:** the `model.mpd` reader, `botspawn check` and the
     JOINT/GEAR meta lines are undefined and lose data on read-back; no goal
     needs them.
 *   ***AI Suggestion:*** ESCALATE (recommended: drop them). **Owner: yes.**
 *   ***Change:*** Non-Goals, "Files written" and Alternative H. The file is
-    written only, keeps `0 !BOB ID` lines, and broken models are built in
+    written only, keeps `0 !BOTSPAWN ID` lines, and broken models are built in
     memory (CUJ 2, `tests/test_broken_models.py`).
 
 ### [E2] [`inventive catalyst`] - Severity: Major
@@ -103,7 +103,7 @@ draft.
 
 ### [T9] [`zoom out`, `structural`] - Severity: Major
 *   ***AI Suggestion:*** PROPOSE FIX
-*   ***Change:*** `bob geometry setup/extract/accept`, `setup.py` and
+*   ***Change:*** `botspawn geometry setup/extract/accept`, `setup.py` and
     `acceptance.json` are gone; `scripts/extract_geometry.py` and
     `pytest -m ldraw_library` replace them.
 
@@ -187,7 +187,7 @@ draft.
 ### [T22] [`zoom out`, `stage 8`] - Severity: Nit
 *   ***AI Suggestion:*** PROPOSE FIX; CONTEST removing `Socket.slots` (CUJ 3
     needs a designer-route socket finding).
-*   ***Change:*** removed per-check seconds and the timing test, `bob design`
+*   ***Change:*** removed per-check seconds and the timing test, `botspawn design`
     writing `model.mpd`, the 90% coverage test, `geometry_fingerprint` on
     `Attempt` (kept in the mpd header), the `run_id` change.
     `SOCKET_CROWDED` covers every socket.

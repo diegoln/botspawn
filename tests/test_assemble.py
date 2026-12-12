@@ -9,22 +9,22 @@ from __future__ import annotations
 
 import pytest
 
-from bobthebuilder.core.findings import HoleRef
-from bobthebuilder.geometry.pose import Pose, Rx
-from bobthebuilder.geometry.seat import seat
-from bobthebuilder.geometry.table import load_table, use_table
-from bobthebuilder.geometry.types import (
+from botspawn.core.findings import HoleRef
+from botspawn.geometry.pose import Pose, Rx
+from botspawn.geometry.seat import seat
+from botspawn.geometry.table import load_table, use_table
+from botspawn.geometry.types import (
     Joint,
     MountFrame,
     PlacedPart,
     SocketFrame,
     SubModel,
 )
-from bobthebuilder.modules import library
-from bobthebuilder.modules.base import Module, ModuleInfo, ResolvedModule, Socket
-from bobthebuilder.spec import ModuleInstance, RobotSpec
-from bobthebuilder.validators.base import validate
-from bobthebuilder.validators.geometry import assemble
+from botspawn.modules import library
+from botspawn.modules.base import Module, ModuleInfo, ResolvedModule, Socket
+from botspawn.spec import ModuleInstance, RobotSpec
+from botspawn.validators.base import validate
+from botspawn.validators.geometry import assemble
 
 
 def L(n: float) -> int:
@@ -230,7 +230,7 @@ def test_unplaced_library_loads_no_table(tmp_path):
 
 
 def test_assemble_without_validate(modules):
-    from bobthebuilder.validators.base import resolve_spec
+    from botspawn.validators.base import resolve_spec
 
     rs = resolve_spec(_spec(("base", "test.base", None), ("arm", "test.arm", "base.top")))
     a = assemble(rs)

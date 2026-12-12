@@ -10,7 +10,7 @@ Target: [design_draft.md](design_draft.md), DetailedRange 690..end (FeatureRange
 
 #### 🔴 Blockers
 1. **Stage 4 has no defined part list (702–703, 889–892, files 19, 21).** `extract` covers "every part used by a placed module", but nothing is placed until stage 5; a part needed later forces another owner run; real gears (`32270`, `32498`) are in no placed module, so G4's gear case and the broken-copy `ldraw_library` check (562) lack real data. **Fix:** explicit input list (`parts` in `lock.json` or `--parts`): drive base, IR module, candidate beams for each axle track, gear test model; state the gear rejection runs on the synthetic table only.
-2. **`model.mpd` format undefined and lossy on read-back (523–534, files 18, 40).** No grammar for `!BOB JOINT`, `!BOB GEAR`, header; nowhere for `allowed_contacts`, root instance, brick, sockets, mounts. `bob check` on the unmodified reference would report collisions `validate` allowed; `GEOM_UNCONNECTED` cannot find the brick; test 40 "reads it back identical" cannot pass. **Fix:** exact token order for each line; `!BOB CONTACT`, `!BOB ROOT` or equivalent; define identical as field-by-field `Assembly` equality.
+2. **`model.mpd` format undefined and lossy on read-back (523–534, files 18, 40).** No grammar for `!BOTSPAWN JOINT`, `!BOTSPAWN GEAR`, header; nowhere for `allowed_contacts`, root instance, brick, sockets, mounts. `botspawn check` on the unmodified reference would report collisions `validate` allowed; `GEOM_UNCONNECTED` cannot find the brick; test 40 "reads it back identical" cannot pass. **Fix:** exact token order for each line; `!BOTSPAWN CONTACT`, `!BOTSPAWN ROOT` or equivalent; define identical as field-by-field `Assembly` equality.
 
 #### 🟡 Major
 3. **Files not assigned to stages (692–706 vs 708–1035).** File 3 needs `geometry/types.py` (stage 3) for stage 1 work; file 44 mixes stage 1 and stage 5 tests; file 8 records `geometry_fingerprint` before `table.py` exists. **Fix:** tag each entry or change with its stage.
@@ -20,7 +20,7 @@ Target: [design_draft.md](design_draft.md), DetailedRange 690..end (FeatureRange
 7. **Data schemas unspecified (files 21, 22, 25, 26; 247–263, 279).** `parts.json` top level and `schema_version`, connector field names, hole numbering 0 or 1 (253 vs "hole 1" at 325), `lock.json` keys, `boxes.json` split-plane format, override record; LDraw release and shadow commit not chosen. **Fix:** pydantic models as schema plus one example record per file.
 8. **Extraction contradicts the spike (265; file 19).** Shadow data alone gives beam `32524` one hole; the rest come from primitives. `source` has only `shadow`, `override`. **Fix:** merge order shadow → primitives → override; `primitive` source; behaviour on disagreement.
 9. **Owner-blocking steps not listed (110–126, 699, 702–706).** Rebrickable terms (legal call), Q2 part substitution (design change), stage 4 hand-off (what to run, commit, what if the 0.5 LDU check refuses). **Fix:** "Blocks on owner" list with inputs and outputs.
-10. **Test plan gaps (files 36–44).** No tests for `seat`, `assemble`, `table.py`/fingerprint/hook, `extract` box splitting and `setup` SHA (local fake archive), `GEOM_UNCONNECTED` + suppression, `GEOM_NOT_PLACED`, `GEOM_NO_GEOMETRY_DATA`, `BAD_PARAMS` naming the replacement, unique `run_id`, removed prompt gear line, tolerant `load_inventory`, `bob validate --out` three files, `bob geometry` without the extra, `INVENTORY_SHORT` with `location.parts`; file 42 omits the 90% box-coverage test (277) and the pyldraw3 empty-holes test (562).
+10. **Test plan gaps (files 36–44).** No tests for `seat`, `assemble`, `table.py`/fingerprint/hook, `extract` box splitting and `setup` SHA (local fake archive), `GEOM_UNCONNECTED` + suppression, `GEOM_NOT_PLACED`, `GEOM_NO_GEOMETRY_DATA`, `BAD_PARAMS` naming the replacement, unique `run_id`, removed prompt gear line, tolerant `load_inventory`, `botspawn validate --out` three files, `botspawn geometry` without the extra, `INVENTORY_SHORT` with `location.parts`; file 42 omits the 90% box-coverage test (277) and the pyldraw3 empty-holes test (562).
 11. **No mechanism for the replacement-parameter hint (343–345, 650–654; file 4).** `resolve_with_defaults` raises a generic unknown-params error. **Fix:** `renamed: dict[str, str]` on `ModuleInfo` and a hint template.
 
 #### 🟢 Nits
@@ -28,7 +28,7 @@ Target: [design_draft.md](design_draft.md), DetailedRange 690..end (FeatureRange
 - `CheckRun.status` lacks `skipped`; say where `CheckRun` lives.
 - Skip list: line 744 has `DUPLICATE_INSTANCE_ID`, 397 does not.
 - `GEAR_MESH_DISTANCE` hint still says "Set gear_center_distance_studs"; give the new text.
-- `bob geometry accept` runs pytest (dev-only); say how and where the test count comes from.
+- `botspawn geometry accept` runs pytest (dev-only); say how and where the test count comes from.
 - No default chosen for `axle_track_studs`, yet `examples/reference.json` uses defaults.
 - `loop.py` docstring "12:20 gears need 1.0 studs" wrong under the new rule.
 - `conftest.py` should also skip `ldraw_library` tests when pyldraw3 is missing.
@@ -38,7 +38,7 @@ Target: [design_draft.md](design_draft.md), DetailedRange 690..end (FeatureRange
 
 ## Codebase Details Goldfish, Stage 9 (lines 690–1054)
 
-Checked every plan entry against `src/bobthebuilder`, `tests`, `data`, `pyproject.toml`, `README.md`, `docs/`.
+Checked every plan entry against `src/botspawn`, `tests`, `data`, `pyproject.toml`, `README.md`, `docs/`.
 
 1. 🔴 **Blocker: planned imports form cycles (entries 3, 4, 13, 16, 17).** `modules/base.py` imports `Pose`/`SubModel` while `PosedSocket`/`PosedDevice` wrap `Socket`/`Device` from `modules/base.py`; `validators/base.py` imports `geometry.assemble`/`checks` while `checks.py` builds `ValidationError` and `assemble(rs)` takes `ResolvedSpec`. Today the graph is acyclic (`validators/base.py:15-19`, `codegen/pybricks.py:9-10`). **Fix:** one home for shared types that imports nothing from the other side (`geometry/types.py` with `Socket`, `Device`, `Location`, or `findings.py` per `architecture.md:636`), or mandated lazy imports with `model_rebuild()`.
 2. 🔴 **Blocker: `assemble` runs inside `resolve_spec`, before attachment checks (entry 3).** `resolve_spec` knows only `DUPLICATE_INSTANCE_ID`, `UNKNOWN_MODULE`, `BAD_PARAMS` (`validators/base.py:56-85`); `ATTACH_*`, `ROOT_*` come later (`:159-247`). `assemble` would run on a missing socket, kind mismatch, zero or two roots, outside the try/except. Would crash `test_attach_errors` (`tests/test_validators.py:61-68`) and `test_inventory_short_when_two_drive_bases` (`:77-88`). `ROOT_COUNT`, `ROOT_ATTACHED` missing from the skip list. **Fix:** move `assemble` into `validate()` after `check_attachments`, wrapped like a check; add `ROOT_*` to the skip list.
@@ -54,10 +54,10 @@ Checked every plan entry against `src/bobthebuilder`, `tests`, `data`, `pyprojec
 12. 🟢 Nit: `INVENTORY_SHORT` instance ids into `location.parts` (part ids).
 13. 🟢 Nit: `_place_ir_front()` takes no `params`; contract is `place(params)`.
 14. 🟢 Nit: stale docs not listed: `README.md:99` (/32), `architecture.md:739-742` (hint example), `architecture.md:224` (`checks_run` row), `designer.md:147` (`build(params) -> LDrawSubmodel`), `designer.md:313` (`GEOM_SOCKET_OFF_GRID`), `designer.md:98-108` (`bbox_ldu` in `data/parts.json`), `modules/base.py:89` (field description names `axle_track_mm`, `gear_ratio`).
-15. 🟢 Nit: `bob check` exit codes for warnings-only and no-`!BOB` files undefined.
+15. 🟢 Nit: `botspawn check` exit codes for warnings-only and no-`!BOTSPAWN` files undefined.
 16. 🟢 Nit: grid validation on sockets and mounts (body) vs `PosedSocket` only (entry 13); `mount: Pose` vs `Mount` model.
 
-**Checked and consistent:** `pyldraw3==1.7.0` matches the spike; `.bob/` in `.gitignore`; `LoopResult` is a dataclass so a default `stopped_reason` is safe; `run_id` is `run-{int(time.time())}` (`loop.py:166`); catalog has `32270`, `32498`, `32524`, `4519`, `32073`; codegen reads `drive_gear_ratio`, `axle_track_mm` from `geometry`.
+**Checked and consistent:** `pyldraw3==1.7.0` matches the spike; `.botspawn/` in `.gitignore`; `LoopResult` is a dataclass so a default `stopped_reason` is safe; `run_id` is `run-{int(time.time())}` (`loop.py:166`); catalog has `32270`, `32498`, `32524`, `4519`, `32073`; codegen reads `drive_gear_ratio`, `axle_track_mm` from `geometry`.
 
 ---
 

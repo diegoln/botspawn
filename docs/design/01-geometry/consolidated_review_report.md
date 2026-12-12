@@ -27,7 +27,7 @@ Each task below carries the Elephant's classification from EGM's resolve step: *
 
 **T5. Existing tests that break are not all listed.** FIX. Name the replacement designer-route mistake for the loop's convergence and lessons tests, the new codegen assertion (drive gear ratio 1.0), `test_lift_torque_check`, and how the gear-distance check is tested once modules compute it (a fake module in the test).
 
-**T6. The `model.mpd` format is undefined and loses data when read back.** ESCALATE (see E1). Recommended: drop the reader, `bob check` and the JOINT/GEAR lines; write the file only, keep `0 !BOB ID`, build broken copies in memory in the tests.
+**T6. The `model.mpd` format is undefined and loses data when read back.** ESCALATE (see E1). Recommended: drop the reader, `botspawn check` and the JOINT/GEAR lines; write the file only, keep `0 !BOTSPAWN ID`, build broken copies in memory in the tests.
 
 **T7. Stage 4 has no defined part list.** FIX. `lock.json` lists the parts to extract: the drive base, the IR module, the beams for every axle-track choice, and the two gears.
 
@@ -35,7 +35,7 @@ Each task below carries the Elephant's classification from EGM's resolve step: *
 
 ## 🟡 Major
 
-**T9. Cut tooling no goal needs.** FIX. Replace `bob geometry setup/extract/accept` with `scripts/extract_geometry.py` plus `pytest -m ldraw_library`; fetch with pyldraw3's own `ldraw download` at the pinned release; drop `acceptance.json` and `setup.py`.
+**T9. Cut tooling no goal needs.** FIX. Replace `botspawn geometry setup/extract/accept` with `scripts/extract_geometry.py` plus `pytest -m ldraw_library`; fetch with pyldraw3's own `ldraw download` at the pinned release; drop `acceptance.json` and `setup.py`.
 
 **T10. Gear rule in three places.** FIX. One spur mesh-distance function in `inventory/parts.py` used everywhere; `GEOM_GEAR_MESH` checks placed gears, `GEAR_*` unplaced ones; drop `GEOM_GEAR_UNCHECKED`, worm and face width. CONTEST turning `GEAR_MESH_DISTANCE` into a module test now: rerouting it is smaller.
 
@@ -63,7 +63,7 @@ Each task below carries the Elephant's classification from EGM's resolve step: *
 
 ## 🟢 Nits
 
-**T22. YAGNI cuts.** FIX: named socket turns beyond one, per-check seconds and the timing assertion, `bob design` writing `model.mpd`, the 90% coverage test, `geometry_fingerprint` on `Attempt` (kept in the file header). CONTEST `Socket.slots` removal: CUJ 3 needs a designer-route socket finding, and slots is one field.
+**T22. YAGNI cuts.** FIX: named socket turns beyond one, per-check seconds and the timing assertion, `botspawn design` writing `model.mpd`, the 90% coverage test, `geometry_fingerprint` on `Attempt` (kept in the file header). CONTEST `Socket.slots` removal: CUJ 3 needs a designer-route socket finding, and slots is one field.
 
 **T23. `rules_version`.** FIX: keep it and state that it resets every lesson. DECLINE per-code versions.
 
@@ -78,7 +78,7 @@ Each task below carries the Elephant's classification from EGM's resolve step: *
 
 ## Escalations for the owner
 
-*   **E1. Drop the model reader and `bob check`.** The broken-model journey (CUJ 2) becomes a test built in memory. No goal is lost; about eight files and three commands go. Recommended: yes.
+*   **E1. Drop the model reader and `botspawn check`.** The broken-model journey (CUJ 2) becomes a test built in memory. No goal is lost; about eight files and three commands go. Recommended: yes.
 *   **E2. Commit the raw LDraw and shadow files for the step 1 parts.** The inventive catalyst proposes committing the dependency closure (the part files, the primitives they use, their shadow files; a few MB, CC BY and CC BY-SA with attribution), used only by the extractor and the library tests. Cloud sessions could then run the extractor and fix it without the owner; the owner would still fetch files for a new part and do the visual check. Stage 8 rejects it as scope. The Elephant recommends it: stage 4 and 5 will likely need several extraction runs, and each one without these files is a round trip through the owner's Mac.
 *   **E3. Inventory source (open question Q1).** Unchanged: settled in implementation stage 2.
 

@@ -1,6 +1,6 @@
 from itertools import product
 
-from bobthebuilder.geometry.pose import (
+from botspawn.geometry.pose import (
     IDENTITY,
     ROTATIONS,
     Pose,
@@ -50,8 +50,8 @@ def test_off_grid_socket_raises():
     import pytest
     from pydantic import ValidationError
 
-    from bobthebuilder.core.findings import HoleRef
-    from bobthebuilder.geometry.types import SocketFrame
+    from botspawn.core.findings import HoleRef
+    from botspawn.geometry.types import SocketFrame
 
     SocketFrame(name="top", pose=Pose(pos=(0, 0, 20)), holes=[HoleRef(part="b", number=1)])
     with pytest.raises(ValidationError):

@@ -13,8 +13,8 @@ import os
 import re
 from collections.abc import Sequence
 
-from bobthebuilder.loop import ProposalContext, render_prompt
-from bobthebuilder.spec import RobotSpec
+from botspawn.loop import ProposalContext, render_prompt
+from botspawn.spec import RobotSpec
 
 
 class ScriptedProposer:
@@ -44,7 +44,7 @@ class ClaudeProposer:
         import anthropic  # lazy
 
         self._client = anthropic.Anthropic()
-        self.model = model or os.environ.get("BOB_MODEL", "claude-sonnet-5-5")
+        self.model = model or os.environ.get("BOTSPAWN_MODEL", "claude-sonnet-5-5")
         self.max_tokens = max_tokens
         self.last_raw: str | None = None
 

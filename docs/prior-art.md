@@ -1,6 +1,6 @@
 # Prior art
 
-What already exists that bobthebuilder can use, so we build only what creates
+What already exists that Botspawn can use, so we build only what creates
 value. Surveyed on 2026-12-03. Each finding says what it does, its licence and
 activity, whether it covers Technic, EV3 and moving mechanisms, and a verdict:
 
@@ -162,7 +162,7 @@ build-instructions spec); that stays ours.
 
 The project has no licence yet, and the choice decides what we can import:
 
-| If bobthebuilder is | We can import | We must not import |
+| If Botspawn is | We can import | We must not import |
 |---|---|---|
 | MIT (permissive) | BrickAgent, bricknet, pylinkage, leggedsnake, trimesh, python-fcl, pybricks, ldraw-mcp, MuJoCo | pyldraw3 and `rebrickable` (GPL), ldraw-nova (AGPL). pyldraw3 can still run as a separate command-line tool |
 | GPL-3.0 | Everything above, plus pyldraw3 and `rebrickable` | ldraw-nova code unless we go AGPL |

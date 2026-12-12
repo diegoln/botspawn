@@ -1,9 +1,9 @@
-"""bob — command line entry point.
+"""botspawn — command line entry point.
 
-    bob design "follow a black line and stop at a red marker" --out out/
-    bob validate spec.json [--out DIR]
-    bob library
-    bob lessons
+    botspawn design "follow a black line and stop at a red marker" --out out/
+    botspawn validate spec.json [--out DIR]
+    botspawn library
+    botspawn lessons
 """
 
 from __future__ import annotations
@@ -13,13 +13,13 @@ import json
 import sys
 from pathlib import Path
 
-from bobthebuilder.codegen.pybricks import generate
-from bobthebuilder.loop import Lessons, Trace, run_design_loop
-from bobthebuilder.modules.library import describe_library
-from bobthebuilder.spec import RobotSpec
-from bobthebuilder.validators.base import validate
+from botspawn.codegen.pybricks import generate
+from botspawn.loop import Lessons, Trace, run_design_loop
+from botspawn.modules.library import describe_library
+from botspawn.spec import RobotSpec
+from botspawn.validators.base import validate
 
-TRACE_PATH = Path(".bob/trace.jsonl")
+TRACE_PATH = Path(".botspawn/trace.jsonl")
 
 
 def _print_errors(errors) -> None:
@@ -33,7 +33,7 @@ def cmd_library(_: argparse.Namespace) -> int:
 
 
 def _geometry_header(spec_name: str) -> dict[str, str]:
-    from bobthebuilder.geometry.table import DEFAULT_TABLE, geometry_fingerprint
+    from botspawn.geometry.table import DEFAULT_TABLE, geometry_fingerprint
 
     lock_path = DEFAULT_TABLE.parent / "lock.json"
     lock = json.loads(lock_path.read_text()) if lock_path.exists() else {}
@@ -52,8 +52,8 @@ def _geometry_header(spec_name: str) -> dict[str, str]:
 
 def write_outputs(rs, out: Path) -> list[str]:
     """model.mpd, bom.json and findings.json for a validated spec."""
-    from bobthebuilder.geometry.mpd import write_mpd
-    from bobthebuilder.geometry.types import Assembly
+    from botspawn.geometry.mpd import write_mpd
+    from botspawn.geometry.types import Assembly
 
     out.mkdir(parents=True, exist_ok=True)
     asm = rs.assembly if rs.assembly is not None else Assembly()
@@ -93,7 +93,7 @@ def cmd_lessons(_: argparse.Namespace) -> int:
 
 
 def cmd_design(a: argparse.Namespace) -> int:
-    from bobthebuilder.proposers import ClaudeProposer
+    from botspawn.proposers import ClaudeProposer
 
     trace = Trace(TRACE_PATH)
     proposer = ClaudeProposer(model=a.model)
@@ -116,7 +116,7 @@ def cmd_design(a: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="bob")
+    p = argparse.ArgumentParser(prog="botspawn")
     sub = p.add_subparsers(required=True)
 
     s = sub.add_parser("library", help="print the module library")

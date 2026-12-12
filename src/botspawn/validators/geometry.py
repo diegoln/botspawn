@@ -7,11 +7,11 @@ is the validator, registered last in DEFAULT_VALIDATORS.
 
 from __future__ import annotations
 
-from bobthebuilder.core.findings import Location, ValidationError
-from bobthebuilder.geometry.checks import check_assembly
-from bobthebuilder.geometry.pose import IDENTITY, Pose, Rx, Rz
-from bobthebuilder.geometry.table import GeometryTable, load_table
-from bobthebuilder.geometry.types import (
+from botspawn.core.findings import Location, ValidationError
+from botspawn.geometry.checks import check_assembly
+from botspawn.geometry.pose import IDENTITY, Pose, Rx, Rz
+from botspawn.geometry.table import GeometryTable, load_table
+from botspawn.geometry.types import (
     Assembly,
     Contact,
     GearMesh,
@@ -21,7 +21,7 @@ from bobthebuilder.geometry.types import (
     PlacedPart,
     SubModel,
 )
-from bobthebuilder.validators.base import ResolvedSpec, SkipCheck
+from botspawn.validators.base import ResolvedSpec, SkipCheck
 
 # A spec that does not resolve or attach has no geometry worth checking.
 _SKIP_CODES = {"UNKNOWN_MODULE", "BAD_PARAMS", "DUPLICATE_INSTANCE_ID", "DESIGN_CHECK_FAILED"}

@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from bobthebuilder.geometry.types import Connector, GearInfo, PartGeometry
+from botspawn.geometry.types import Connector, GearInfo, PartGeometry
 
 DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 DEFAULT_TABLE = DATA_DIR / "geometry" / "table.json"

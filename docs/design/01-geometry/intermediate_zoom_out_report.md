@@ -7,8 +7,8 @@ Target: [design_draft.md](design_draft.md), whole file, at commit 85844b5 (uncha
 ### 1. 🔴 Blocker: the import cycle (Stage 5 #1, Stage 7 structural #1, #3). Agreed, checked in code.
 `validators/base.py:17-18` imports `modules.base` and `modules.library`; geometry checks would return its `ValidationError` while it imports them back; `PosedSocket`/`PosedDevice` pull `modules.base` into `geometry/`. **Smallest fix:** move `ValidationError` and `Location` to `core/findings.py` with a re-export at the old path; geometry exposes only `check_assembly(assembly, table) -> findings`; `assemble(rs)` and the `(rs)` wrappers go in `validators/geometry.py`, not a new `model/` package; `SubModel` keeps socket names with poses and the mount pose, nothing from `modules/`. Stage 5's alternative (a neutral issue type) is rejected: a second finding type.
 
-### 2. 🟡 Major: fixes that conflict with Stage 5 #2 (drop `read_mpd`, `bob check`, JOINT/GEAR lines, plain-LDraw mode).
-Agree with Stage 5 #2. G4 says "rejected", not "rejected from a file"; owner answer 1 is met by broken copies built in memory; `bob check` was the Elephant's choice, not the owner's. Do not apply: second half of Stage 6 #3, the `bob check` motivation in Stage 7 #3, style #23. Keep `0 !BOB ID` (the `ldraw_library` test needs it to map pyldraw3's connections to declared joints). Rewrite CUJ 2 as a test journey.
+### 2. 🟡 Major: fixes that conflict with Stage 5 #2 (drop `read_mpd`, `botspawn check`, JOINT/GEAR lines, plain-LDraw mode).
+Agree with Stage 5 #2. G4 says "rejected", not "rejected from a file"; owner answer 1 is met by broken copies built in memory; `botspawn check` was the Elephant's choice, not the owner's. Do not apply: second half of Stage 6 #3, the `botspawn check` motivation in Stage 7 #3, style #23. Keep `0 !BOTSPAWN ID` (the `ldraw_library` test needs it to map pyldraw3's connections to declared joints). Rewrite CUJ 2 as a test journey.
 
 ### 3. 🟡 Major: style #11 conflicts with Stage 5 #9.
 Do Stage 5's version (one line per target file) with Stage 6 #7's stage tag on each line; most drift findings then go away.
@@ -38,7 +38,7 @@ One spur mesh-distance function in `inventory/parts.py`, used by all three sites
 Add designer.md to the target files; state that `ResolvedSpec` stays, carrying `.assembly`, until step 2.
 
 ### 11. 🟢 Nit: more YAGNI
-`bob design` writing `model.mpd`; the `run_id` change; `geometry_fingerprint` on `Attempt` (keep it in the `.mpd` header only); `checks_run` seconds and the timing assertion (fragile in the cloud); `Socket.slots` (a doubled sensor can produce a designer-routed `GEOM_COLLISION`).
+`botspawn design` writing `model.mpd`; the `run_id` change; `geometry_fingerprint` on `Attempt` (keep it in the `.mpd` header only); `checks_run` seconds and the timing assertion (fragile in the cloud); `Socket.slots` (a doubled sensor can produce a designer-routed `GEOM_COLLISION`).
 
 ### 12. 🟢 Nit: Stage 5 #6 agreed, except the hand-written split boxes can stay in `boxes.json`. Drop the 90% coverage test, the four named turns, `Device.part`/`Device.pose`.
 
@@ -49,8 +49,8 @@ Add designer.md to the target files; state that `ResolvedSpec` stays, carrying `
 ## Smallest change set that meets G1–G7
 1. Break the cycle.
 2. Three rulings: `via` counts as joined; socket origin defined from its own module; `GEOM_NOT_PLACED` → `module_author`, warnings kept from the proposer.
-3. Drop the `.mpd` reader, `bob check`, JOINT/GEAR lines; broken copies in memory; keep `!BOB ID`.
-4. Replace `bob geometry` with one extract script plus `pytest -m ldraw_library`.
+3. Drop the `.mpd` reader, `botspawn check`, JOINT/GEAR lines; broken copies in memory; keep `!BOTSPAWN ID`.
+4. Replace `botspawn geometry` with one extract script plus `pytest -m ldraw_library`.
 5. Gears: one spur function and the distance check; drop `GEOM_UNCONNECTED`, `GEOM_GEAR_UNCHECKED`, face width.
 6. One line per target file, stage-tagged; designer.md as a target.
 7. Drift and wording: `checks_run` statuses, one skip list, G6 measurable, "looks right" → the G1 parts list, 31313 defined at first use.

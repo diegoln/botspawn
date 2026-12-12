@@ -1,8 +1,8 @@
-from bobthebuilder.geometry.units import gear_center_distance_ldu
-from bobthebuilder.modules import library
-from bobthebuilder.modules.base import GearPair, Module, ModuleInfo, ResolvedModule
-from bobthebuilder.spec import ModuleInstance, Port, RobotSpec
-from bobthebuilder.validators.base import DEFAULT_VALIDATORS, hard_errors, validate
+from botspawn.geometry.units import gear_center_distance_ldu
+from botspawn.modules import library
+from botspawn.modules.base import GearPair, Module, ModuleInfo, ResolvedModule
+from botspawn.spec import ModuleInstance, Port, RobotSpec
+from botspawn.validators.base import DEFAULT_VALIDATORS, hard_errors, validate
 
 
 def codes(rs):

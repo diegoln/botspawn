@@ -10,10 +10,10 @@ from __future__ import annotations
 import math
 from itertools import combinations
 
-from bobthebuilder.core.findings import HoleRef, Location, ValidationError
-from bobthebuilder.geometry.pose import Pose
-from bobthebuilder.geometry.table import GeometryTable
-from bobthebuilder.geometry.types import (
+from botspawn.core.findings import HoleRef, Location, ValidationError
+from botspawn.geometry.pose import Pose
+from botspawn.geometry.table import GeometryTable
+from botspawn.geometry.types import (
     JOINT_FITS,
     MALE_KINDS,
     Assembly,
@@ -22,7 +22,7 @@ from bobthebuilder.geometry.types import (
     Joint,
     PlacedPart,
 )
-from bobthebuilder.geometry.units import (
+from botspawn.geometry.units import (
     COLLISION_TOLERANCE_LDU,
     GEAR_MESH_TOLERANCE_LDU,
     HALF_LDU_PER_LDU,

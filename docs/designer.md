@@ -46,7 +46,7 @@ Today (commit `0192fb7`) the design loop already has most of the skeleton:
 | `31313.json` inventory, seeded from memory | Inventory check stays | Must be verified against Rebrickable before any real build |
 | 8 modules, wheeled only, that resolve to **part counts** | Parametric, pre-validated modules stay the unit of design | Modules must resolve to **placed parts** (an LDraw sub-model) and to a **mechanism** (bodies, joints). New module families: legs, turrets, linkages, shells |
 | Validators: ports, attachments, inventory, gear mesh, torque, speed, keyword task coverage | All kept; same `ValidationError{code, message, module, hint, severity}` contract | New checks: coverage, motor budget, geometry, static stability, cable reach, proportions |
-| Inner loop (validator errors back to the proposer) and outer loop (`.bob/trace.jsonl` → `Lessons`) | Kept as is | A third, slower loop: simulator findings come back in the same error shape |
+| Inner loop (validator errors back to the proposer) and outer loop (`.botspawn/trace.jsonl` → `Lessons`) | Kept as is | A third, slower loop: simulator findings come back in the same error shape |
 | Pybricks codegen from ports and geometry | Kept | Extended from "drive base + sensors" to motions and behaviours (a small state machine) |
 
 The important gap: **there is no 3D model today.** Modules know which parts
@@ -84,8 +84,8 @@ collisions or simulated. Closing that gap is most of the designer's work.
 | `RobotDescription` | [description stage](description-stage.md) | Form, motions, sounds, signals, behaviours, priorities, uncertainties. The user may have edited it. |
 | Kit inventory | `data/inventories/<kit>.json` | Default 31313: 2 large motors, 1 medium motor, IR, touch and colour sensors, brick with 4 motor ports and 4 sensor ports. |
 | Parts catalog | `data/parts.json`, extended (below) | What each part is and how it connects. |
-| Module library | `src/bobthebuilder/modules/` | What the designer can compose. |
-| Lessons | `.bob/trace.jsonl` | Most frequent past errors and fixes, as today. |
+| Module library | `src/botspawn/modules/` | What the designer can compose. |
+| Lessons | `.botspawn/trace.jsonl` | Most frequent past errors and fixes, as today. |
 | User constraints | CLI flags / a small config | Target scale ("about 30 cm long"), whether shells are wanted, time budget. |
 
 Extra parts beyond the kit are an open question (see the end); in v1 the
@@ -353,7 +353,7 @@ Three loops at different speeds:
    and either builds it or edits the description (priorities, must-nots) and
    reruns.
 
-Each iteration logs to `.bob/trace.jsonl` as today, with the stage that
+Each iteration logs to `.botspawn/trace.jsonl` as today, with the stage that
 produced the error.
 
 ## Worked example: AT-AT walker

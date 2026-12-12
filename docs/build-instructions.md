@@ -284,7 +284,7 @@ Beyond the buildability checks, later and optional:
 ## Implementation sketch
 
 ```
-src/bobthebuilder/build/
+src/botspawn/build/
   assemble.py      # module sub-models at socket poses -> one .mpd (also used by the designer)
   blocking.py      # insertion axes and swept-box blocking tests from snap data
   plan.py          # disassembly planning: module order, shell parts, sub-builds

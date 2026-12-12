@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from bobthebuilder.geometry import table as table_mod
+from botspawn.geometry import table as table_mod
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TEST_TABLE = FIXTURES / "test_table.json"

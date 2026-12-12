@@ -6,7 +6,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from bobthebuilder.inventory.parts import Inventory, Part
+from botspawn.inventory.parts import Inventory, Part
 
 DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 

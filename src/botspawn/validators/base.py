@@ -12,24 +12,24 @@ from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
 
-from bobthebuilder.core.findings import (  # re-exported: imports keep working
+from botspawn.core.findings import (  # re-exported: imports keep working
     CheckRun,
     HoleRef,
     Location,
     Route,
     ValidationError,
 )
-from bobthebuilder.geometry.units import gear_center_distance_studs
-from bobthebuilder.inventory.catalog import load_catalog, load_inventory
-from bobthebuilder.inventory.parts import Inventory
-from bobthebuilder.modules.base import (
+from botspawn.geometry.units import gear_center_distance_studs
+from botspawn.inventory.catalog import load_catalog, load_inventory
+from botspawn.inventory.parts import Inventory
+from botspawn.modules.base import (
     DeviceKind,
     ModuleParamError,
     ModulePlaceError,
     ResolvedModule,
 )
-from bobthebuilder.modules.library import LIBRARY, MOTOR_SPECS
-from bobthebuilder.spec import Port, RobotSpec
+from botspawn.modules.library import LIBRARY, MOTOR_SPECS
+from botspawn.spec import Port, RobotSpec
 
 __all__ = [
     "CheckRun",
@@ -459,7 +459,7 @@ DEFAULT_VALIDATORS: list[Validator] = [
 
 
 def _check_geometry(rs: ResolvedSpec) -> list[ValidationError]:
-    from bobthebuilder.validators.geometry import (
+    from botspawn.validators.geometry import (
         check_geometry,  # geometry imports this module
     )
 

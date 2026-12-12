@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from bobthebuilder.inventory import catalog as catalog_mod
-from bobthebuilder.inventory.catalog import load_catalog, load_inventory
-from bobthebuilder.modules.library import LIBRARY
+from botspawn.inventory import catalog as catalog_mod
+from botspawn.inventory.catalog import load_catalog, load_inventory
+from botspawn.modules.library import LIBRARY
 
 SEED = load_inventory("31313").source.startswith("SEED")
 seed_only = pytest.mark.skipif(

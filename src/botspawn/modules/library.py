@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from bobthebuilder.geometry.units import MM_PER_STUD, gear_center_distance_studs
-from bobthebuilder.modules.base import (
+from botspawn.geometry.units import MM_PER_STUD, gear_center_distance_studs
+from botspawn.modules.base import (
     Device,
     DeviceKind,
     GearPair,

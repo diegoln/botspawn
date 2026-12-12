@@ -12,9 +12,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from bobthebuilder.core.findings import HoleRef
-from bobthebuilder.geometry.pose import Pose, Vec, rotation_from_axes
-from bobthebuilder.geometry.units import GRID_LDU, HALF_LDU_PER_LDU
+from botspawn.core.findings import HoleRef
+from botspawn.geometry.pose import Pose, Vec, rotation_from_axes
+from botspawn.geometry.units import GRID_LDU, HALF_LDU_PER_LDU
 
 ConnectorKind = Literal[
     "pin", "pin_hole", "axle", "axle_hole", "round_hole_axle_ok", "ball", "ball_socket"

@@ -3,15 +3,15 @@
 
 One `0 FILE <instance>.ldr` sub-model per placed instance, with its parts in
 the instance's own frame; the main model places each sub-model at its
-assembly pose. A `0 !BOB ID <instance>/<part>` line comes before each part
+assembly pose. A `0 !BOTSPAWN ID <instance>/<part>` line comes before each part
 line (viewers ignore it). Coordinates are written in LDU.
 """
 
 from __future__ import annotations
 
-from bobthebuilder.geometry.pose import Pose
-from bobthebuilder.geometry.types import Assembly
-from bobthebuilder.geometry.units import HALF_LDU_PER_LDU
+from botspawn.geometry.pose import Pose
+from botspawn.geometry.types import Assembly
+from botspawn.geometry.units import HALF_LDU_PER_LDU
 
 INHERIT = 16  # LDraw colour code for "use the parent's colour"
 
@@ -33,9 +33,9 @@ def _file_name(instance: str) -> str:
 
 
 def write_mpd(assembly: Assembly, header: dict[str, str], name: str = "model") -> str:
-    """The .mpd text. `header` becomes `0 !BOB <KEY> <value>` lines."""
-    lines = [f"0 FILE {name}.ldr", f"0 {name}", "0 !BOB SCHEMA 1"]
-    lines += [f"0 !BOB {k.upper()} {v}" for k, v in header.items()]
+    """The .mpd text. `header` becomes `0 !BOTSPAWN <KEY> <value>` lines."""
+    lines = [f"0 FILE {name}.ldr", f"0 {name}", "0 !BOTSPAWN SCHEMA 1"]
+    lines += [f"0 !BOTSPAWN {k.upper()} {v}" for k, v in header.items()]
     for inst, placement in assembly.instances.items():
         lines.append(_type1(INHERIT, placement.pose, _file_name(inst)))
     lines.append("")
@@ -45,7 +45,7 @@ def write_mpd(assembly: Assembly, header: dict[str, str], name: str = "model") -
         for part in assembly.parts:
             if assembly.instance_of(part.id) != inst:
                 continue
-            lines.append(f"0 !BOB ID {part.id}")
+            lines.append(f"0 !BOTSPAWN ID {part.id}")
             lines.append(_type1(part.colour, to_local @ part.pose, f"{part.ldraw_id}.dat"))
         lines.append("")
     return "\n".join(lines)

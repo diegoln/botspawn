@@ -34,7 +34,7 @@ DesignProposal ──► build sim model ──► scenarios ──► run (prog
 | Deterministic validators on a `ResolvedSpec`, returning `ValidationError{code, message, module, hint, severity}` | The contract. Every simulator finding is a `ValidationError`; the proposer and `Lessons` need no change to consume it | Checks over **time and motion**, not just the resting design |
 | `check_torque`: payload × arm vs rated torque, and drive speed from free rpm and wheel size | The motor numbers (`MOTOR_SPECS`: large 20 N·cm rated / 170 rpm, medium 8 N·cm / 250 rpm) seed the motor model | Real loads come from the simulation, including dynamic ones (a leg lifting the body), not one hand-written formula per module |
 | Pybricks codegen | The generated `main.py` is what gets simulated, unchanged | A fake `pybricks` package so the same file runs against the simulation |
-| `.bob/trace.jsonl` and `Lessons` | Simulator attempts are logged the same way | Findings carry the tier that produced them and a link to the run's artifacts |
+| `.botspawn/trace.jsonl` and `Lessons` | Simulator attempts are logged the same way | Findings carry the tier that produced them and a link to the run's artifacts |
 | README items 4 and 5 ("render-and-look", "simulation") and the open question "GearsBot-style JS sim, MuJoCo, or Webots" in `architecture.md` | | This spec answers that question (MuJoCo, below) |
 
 ## Where we looked
@@ -154,7 +154,7 @@ report next to the clip so the user can judge for themselves.
 ## Program in the loop
 
 The generated `main.py` runs unchanged in CPython against a fake `pybricks`
-package (`bobthebuilder.sim.pybricks_shim`) that maps the API to the
+package (`botspawn.sim.pybricks_shim`) that maps the API to the
 simulation:
 
 | Pybricks | Simulation |
@@ -251,7 +251,7 @@ All are `ValidationError`s; hints are written for the proposer, as today.
    (`SIM_BEHAVIOUR_MISMATCH`, `SIM_TEMPO`) go first to the
    [program stage](program.md#the-loop-with-the-simulator), which can fix them
    without changing the build.
-4. Every run is appended to `.bob/trace.jsonl`; `Lessons` counts simulator
+4. Every run is appended to `.botspawn/trace.jsonl`; `Lessons` counts simulator
    codes too, so "walkers with legs over 2× body height fall" becomes a rule
    the proposer sees before its first attempt.
 5. Budget: a maximum number of tier 2 runs per design session (they are the
@@ -275,7 +275,7 @@ in the details. Two things keep it useful:
 ## Implementation sketch
 
 ```
-src/bobthebuilder/sim/
+src/botspawn/sim/
   mechanism.py      # MechanismFragment, joining fragments at socket poses
   mjcf.py           # mechanism.json -> MuJoCo MJCF
   kinematic.py      # tier 1

@@ -26,7 +26,7 @@
 
 ## The system at a glance
 
-bobthebuilder is built around a **self-learning loop**: try a design, check
+Botspawn is built around a **self-learning loop**: try a design, check
 it (validate, plan the build, simulate it with its program), see where it
 fails, write the feedback down, and try again with that feedback. Across
 runs, the feedback is distilled into lessons that the next design starts
@@ -217,7 +217,7 @@ it.
 
 ### What is recorded per iteration
 
-One line per attempt in `.bob/trace.jsonl` (today's `Attempt`, extended):
+One line per attempt in `.botspawn/trace.jsonl` (today's `Attempt`, extended):
 
 | Field | Why |
 |---|---|
@@ -241,7 +241,7 @@ derived from it, so a better distillation can be rerun over old runs.
 
 Today `Lessons` counts the most frequent `(code, hint)` pairs and prepends
 them to the next prompt. That stays as the floor; the loop grows it into a
-lesson store (`.bob/lessons.json`, readable and editable by hand):
+lesson store (`.botspawn/lessons.json`, readable and editable by hand):
 
 ```jsonc
 {
@@ -445,7 +445,7 @@ stage can tell when an input changed under it and its own output is stale.
 | Scenarios | simulator, from `ProgramSpec.tests` | simulator | inside `program.json` | scene, duration, expectations |
 | `SimReport` | simulator | user, pipeline | `sim/report.json` + clips, plots | tiers run, metrics per scenario, findings, verdict |
 | Design report | designer, at the end | user | `report.md` | kept, faked, dropped and why; sim verdict; open uncertainties |
-| Trace | every loop | `Lessons`, debugging | `.bob/trace.jsonl` | one line per attempt: stage, input refs, output, findings |
+| Trace | every loop | `Lessons`, debugging | `.botspawn/trace.jsonl` | one line per attempt: stage, input refs, output, findings |
 
 Three contracts carry most of the coupling, so they are worth stating
 plainly:
@@ -586,7 +586,7 @@ step:
 
 ## One design session, end to end
 
-What `bob` will do for "make an AT-AT", in order. Each line names the
+What `botspawn` will do for "make an AT-AT", in order. Each line names the
 component, the loop it runs in and what it writes.
 
 1. **Describe** (description, L1 against `DESC_*`): keyframes and contact
@@ -613,7 +613,7 @@ component, the loop it runs in and what it writes.
     open uncertainties, with the clip and the renders.
 
 For a plain task ("follow a black line") steps 1, 2 and 9 are skipped and
-the task string goes straight into step 3, as `bob design` works today.
+the task string goes straight into step 3, as `botspawn design` works today.
 
 ## Run directory
 
@@ -621,7 +621,7 @@ One session writes one directory, so a run can be inspected, diffed, edited
 by hand and resumed.
 
 ```
-.bob/
+.botspawn/
   trace.jsonl              # all attempts, all stages, all runs (exists)
   cache/ldraw/             # LDraw and LDCad shadow libraries, downloaded at setup
 out/<run-id>/
@@ -637,8 +637,8 @@ out/<run-id>/
   report.md
 ```
 
-Each stage can be run on its own from the files (`bob describe`,
-`bob design`, `bob build`, `bob program`, `bob simulate`), and `bob run`
+Each stage can be run on its own from the files (`botspawn describe`,
+`botspawn design`, `botspawn build`, `botspawn program`, `botspawn simulate`), and `botspawn run`
 chains them. Resuming means re-running from the first stage whose inputs'
 hashes changed.
 
@@ -651,7 +651,7 @@ one early move is the loop engine: it is the core, and every step plugs a
 check into it, so it is extracted as soon as the first new check arrives.
 
 ```
-src/bobthebuilder/
+src/botspawn/
   core/                    # shared types, no domain knowledge
     findings.py            #   ValidationError (finding) + default routes (built in step 1)
     proposer.py            #   Proposer protocol, ScriptedProposer, base context
@@ -705,7 +705,7 @@ src/bobthebuilder/
     claude.py              #   ClaudeProposer (from proposers.py)
     prompts/               #   one prompt per stage
   pipeline/                # order of stages, routing of findings, budgets, resume
-  cli.py                   # `bob describe | design | build | program | simulate | run | lessons | library`
+  cli.py                   # `botspawn describe | design | build | program | simulate | run | lessons | library`
 data/
   parts.json               # catalog, extended with geometry, connections, mass, role
   inventories/31313.json   # replaced by the real inventory in step 1
@@ -761,7 +761,7 @@ task ──► Proposer ──► RobotSpec ──► resolve + validate ──�
   torque, drive speed, keyword task coverage.
 - The `hint` is written for the proposer ("Attach sensor.ir_front to
   another socket than top."). `Lessons` surfaces the most frequent
-  `(code, hint)` pairs from `.bob/trace.jsonl` in the next run's prompt.
+  `(code, hint)` pairs from `.botspawn/trace.jsonl` in the next run's prompt.
   This is the first version of the learning loop: propose, validate, feed
   the findings back, record every attempt, learn across runs.
 - Pybricks codegen reads ports and geometry from the same `ResolvedSpec`, so

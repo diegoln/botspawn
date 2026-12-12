@@ -54,7 +54,7 @@ BuildPlan ─────────┘   (LLM + code)           ▲      ▲  
 | `codegen/pybricks.py`: one `Motor`/sensor per device with its port, geometry constants, a `DriveBase` when there is a drive base, and an empty `main()` with a TODO | Ports and geometry read from the `ResolvedSpec`, so code matches the build | Generates the whole program from a `ProgramSpec`, not just the set-up lines |
 | [designer.md](designer.md): `spec.behaviours` (a state machine over module roles such as `legs.walk`, `neck.aim_at`), "module roles are small functions each module ships with" | Module roles become the module's **actions**, shipped with the module | Behaviours move from the designer's output into the `ProgramSpec`. The designer still decides **coverage** (which behaviours are kept, faked or dropped); this stage decides how they are carried out |
 | [simulator.md](simulator.md): `main.py` runs unchanged against a fake `pybricks` package; scenarios with expectations; `SIM_BEHAVIOUR_MISMATCH`, whose usual fix is a program change | Same shim and the same scenarios | Program-level findings are routed here, not to the designer, and the scenarios are generated from the `ProgramSpec`'s tests |
-| Validators and `ValidationError{code, message, module, hint, severity}` | Same shape | New `PROG_*` codes, logged to `.bob/trace.jsonl`, so `Lessons` learns program mistakes too |
+| Validators and `ValidationError{code, message, module, hint, severity}` | Same shape | New `PROG_*` codes, logged to `.botspawn/trace.jsonl`, so `Lessons` learns program mistakes too |
 
 ## Where we looked
 
@@ -231,7 +231,7 @@ Order of runs, cheapest first:
 A change that only touches the program never sends the design back through
 the designer or the instructions. That keeps the program loop in seconds to
 minutes while the design loop takes longer. Every attempt is written to
-`.bob/trace.jsonl` with `stage: "program"`, so `Lessons` learns, for example,
+`.botspawn/trace.jsonl` with `stage: "program"`, so `Lessons` learns, for example,
 that "IR distance gives no bearing; sweep and aim at the minimum" before the
 next robot with an IR sensor in its head.
 
@@ -261,13 +261,13 @@ next robot with an IR sensor in its head.
 ## Implementation sketch
 
 ```
-src/bobthebuilder/program/
+src/botspawn/program/
   spec.py          # ProgramSpec model
   planner.py       # behaviours + tunables from description and coverage (LLM, structured output)
   drivers.py       # driver contract; each module's driver lives next to the module
   checks.py        # PROG_* static checks, MicroPython compile check
   tune.py          # search over tunables against the simulator
-src/bobthebuilder/codegen/
+src/botspawn/codegen/
   pybricks.py      # extended: whole program from a ProgramSpec
 ```
 

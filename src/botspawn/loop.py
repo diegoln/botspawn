@@ -33,9 +33,9 @@ from typing import Literal, Protocol
 from pydantic import BaseModel, Field
 from pydantic import ValidationError as PydanticError
 
-from bobthebuilder.modules.library import describe_library
-from bobthebuilder.spec import RobotSpec
-from bobthebuilder.validators.base import (
+from botspawn.modules.library import describe_library
+from botspawn.spec import RobotSpec
+from botspawn.validators.base import (
     CheckRun,
     ResolvedSpec,
     ValidationError,

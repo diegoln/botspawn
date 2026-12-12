@@ -11,10 +11,10 @@ Target: [design_draft.md](design_draft.md), whole file, at commit 85844b5. Conte
 #### 1. 🔴 Blocker: geometry reaches up into validators (import cycle)
 L197–212, L395–396, files 3, 16, 17. `geometry/checks.py` and `assemble.py` take `ResolvedSpec` and return `ValidationError` (both in `validators/base.py`, which imports `geometry.checks`). Breaks architecture.md's layer rule; architecture.md puts `assemble` in `model/`. **Fix:** `check_assembly(assembly, table)` as the only geometry API; thin `(rs)` wrappers and `assemble(rs)` in `validators/` or `model/`; move `ValidationError`/`Location` to `core/findings.py` or return a neutral issue type; record in architecture.md.
 
-#### 2. 🟡 Major: `bob check` and `read_mpd` are a second way into the checks with no need
-CUJ 2 (L145–154), L523–534, files 18, 40. `!BOB JOINT/GEAR` lines make the file a second source of joints, against principle 2 ("re-derived, never patched downstream"). G4's broken models can be built in memory. **Fix:** write the `.mpd` only, keep `!BOB ID`; build broken copies in memory; drop `bob check`, JOINT/GEAR lines and plain-LDraw mode.
+#### 2. 🟡 Major: `botspawn check` and `read_mpd` are a second way into the checks with no need
+CUJ 2 (L145–154), L523–534, files 18, 40. `!BOTSPAWN JOINT/GEAR` lines make the file a second source of joints, against principle 2 ("re-derived, never patched downstream"). G4's broken models can be built in memory. **Fix:** write the `.mpd` only, keep `!BOTSPAWN ID`; build broken copies in memory; drop `botspawn check`, JOINT/GEAR lines and plain-LDraw mode.
 
-#### 3. 🟡 Major: `bob geometry setup/extract/accept` rebuild tooling pyldraw3 has
+#### 3. 🟡 Major: `botspawn geometry setup/extract/accept` rebuild tooling pyldraw3 has
 CUJ 5, L542–567, files 20, 24. Custom downloader, three commands and `acceptance.json` for ~15 parts regenerated rarely by the owner; pyldraw3's `ldraw download --version` fetches a pinned release; the inventory import is a one-off script. **Fix:** `scripts/extract_geometry.py`; README documents `ldraw download` at the pinned release plus a `git clone` of the shadow library; acceptance is `pytest -m ldraw_library` plus the commit; drop `acceptance.json`.
 
 #### 4. 🟡 Major: the gear rule lives in three places; none checks a placed gear
@@ -38,7 +38,7 @@ Skip list (L397 vs L744), `Mount` type vs `mount: Pose`, where `Location` lives,
 #### 10. 🟢 Nit: `GEOM_NOT_PLACED` goes to the designer
 Every gripper/lift spec warns every run. **Fix:** report-only or `module_author`.
 
-**Biggest simplification:** drop the `.mpd` reader and `bob check`, the geometry CLI group and the extra gear checks: about 8 files and 3 commands, no goal lost.
+**Biggest simplification:** drop the `.mpd` reader and `botspawn check`, the geometry CLI group and the extra gear checks: about 8 files and 3 commands, no goal lost.
 
 ---
 

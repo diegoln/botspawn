@@ -11,7 +11,7 @@ from enum import Enum
 
 from pydantic import BaseModel, Field
 
-from bobthebuilder.geometry.units import gear_pitch_radius_studs
+from botspawn.geometry.units import gear_pitch_radius_studs
 
 
 class PartKind(str, Enum):

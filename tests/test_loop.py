@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from bobthebuilder.codegen.pybricks import generate
-from bobthebuilder.loop import Lessons, Trace, render_prompt, run_design_loop
-from bobthebuilder.proposers import ScriptedProposer
-from bobthebuilder.spec import ModuleInstance, Port, RobotSpec
+from botspawn.codegen.pybricks import generate
+from botspawn.loop import Lessons, Trace, render_prompt, run_design_loop
+from botspawn.proposers import ScriptedProposer
+from botspawn.spec import ModuleInstance, Port, RobotSpec
 
 
 def bad_then_good():
@@ -106,8 +106,8 @@ def test_socket_crowded_reaches_the_proposer_and_lessons(tmp_path: Path):
 
 
 def test_module_author_error_stops_the_loop_and_teaches_nothing(tmp_path: Path, monkeypatch):
-    from bobthebuilder.modules import library
-    from bobthebuilder.modules.base import GearPair, Module, ModuleInfo, ResolvedModule
+    from botspawn.modules import library
+    from botspawn.modules.base import GearPair, Module, ModuleInfo, ResolvedModule
 
     def resolve(p):
         return ResolvedModule(
@@ -141,7 +141,7 @@ def test_warnings_never_reach_the_proposer():
 
 
 def test_attempts_record_rules_version_and_checks(tmp_path: Path):
-    from bobthebuilder.loop import RULES_VERSION
+    from botspawn.loop import RULES_VERSION
 
     _, good = bad_then_good()
     trace = Trace(tmp_path / "trace.jsonl")

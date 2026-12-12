@@ -3,9 +3,9 @@
 Positions are in half-LDU; `L(n)` converts LDU.
 """
 
-from bobthebuilder.geometry.checks import check_assembly
-from bobthebuilder.geometry.pose import Pose, Rx, Ry
-from bobthebuilder.geometry.types import (
+from botspawn.geometry.checks import check_assembly
+from botspawn.geometry.pose import Pose, Rx, Ry
+from botspawn.geometry.types import (
     Assembly,
     Contact,
     GearMesh,

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from bobthebuilder.geometry.pose import Pose
-from bobthebuilder.geometry.table import GeometryTable
-from bobthebuilder.geometry.types import PlacedPart
+from botspawn.geometry.pose import Pose
+from botspawn.geometry.table import GeometryTable
+from botspawn.geometry.types import PlacedPart
 
 
 def seat(table: GeometryTable, part_id: str, connector: int | None, at: Pose) -> Pose:

@@ -32,7 +32,7 @@ The core numbers are correct: 1 stud = 20 LDU = 8 mm, −Y up, −Z front, right
 - N1. CUJ 3 expects `SOCKET_CROWDED` on a `beam_face` socket; today it fires only for `front_mount` (`validators/base.py:242`); state the slots change in the design. A crowded socket also duplicates collision findings.
 - N2. G6 misses `README.md:99` (/32) and the `loop.py:12` docstring ("12:20 gears need 1.0 studs").
 - N3. `Location.hole` holds one value; a joint has two holes.
-- N4. Deleting a part line in `.mpd` leaves an orphan `!BOB ID`; Studio re-saves may strip `!BOB` lines.
+- N4. Deleting a part line in `.mpd` leaves an orphan `!BOTSPAWN ID`; Studio re-saves may strip `!BOTSPAWN` lines.
 - N5. `extra="forbid"` means one trace line with a newer field breaks the whole trace.
 - N6. No check that wheels and caster touch the same floor plane.
 
@@ -45,7 +45,7 @@ The core numbers are correct: 1 stud = 20 LDU = 8 mm, −Y up, −Z front, right
 2. **The standard's "Risks & Mitigations" section is missing.** Scattered risks: false collisions from hand-split boxes, Rebrickable terms, cloud cannot regenerate the table, drift between overrides and libraries. **Fix:** H2 section, each with a mitigation.
 
 ### 🟡 Major
-3. **Check contract does not fit `bob check` (395 vs 530–534).** Checks take `ResolvedSpec`; `bob check` has only an `Assembly`. **Fix:** checks over `Assembly` + table; `validate()` adapts.
+3. **Check contract does not fit `botspawn check` (395 vs 530–534).** Checks take `ResolvedSpec`; `botspawn check` has only an `Assembly`. **Fix:** checks over `Assembly` + table; `validate()` adapts.
 4. **Facts stored twice (302–333, 405, 487–498).** `ResolvedModule.sockets/devices/mounts_on` written apart from `SubModel.sockets/devices/mount`; gear pairs as `GearPair` and `GearMesh` (both `GEAR_MESH_DISTANCE` and `GEOM_GEAR_MESH` could fire); gear rule in `pitch_radius_studs` and in the LDU check. **Fix:** derive all from `SubModel`; one gear-distance function; say which gear check runs for placed modules.
 5. **Departures from architecture.md not recorded (224–226, 245–248, 386–391, 518–519).** `geometry/units.py` vs `core/units.py`; `geometry/assemble.py` vs `model/assemble.py`; new `data/geometry/parts.json` vs extending `data/parts.json`; `inventory/rebrickable.py` dropped; `GEOM_SOCKET_OFF_GRID` becomes construction-time but designer.md lists it as a finding; designer.md names `build() -> LDrawSubmodel`; architecture.md open question 1 leaves `ResolvedSpec`→`ResolvedDesign` and `resolve_spec`→`model/resolve.py` to this doc, unanswered. **Fix:** a section listing every change to architecture.md and designer.md; answer the `ResolvedSpec` question.
 6. **Socket and mount types do not match descriptions (238 vs 309–310, 382–384).** No `Mount` object (mount is a bare `Pose`); allowed turns have no field; "slots" undefined. **Fix:** define `PosedSocket` and `Mount` fully.
@@ -55,7 +55,7 @@ The core numbers are correct: 1 stud = 20 LDU = 8 mm, −Y up, −Z front, right
 
 ### 🟢 Nit
 10. Trace fields: lines 97, 626 say "only `rules_version` and `checks_run`"; 216, 466 also add `geometry_fingerprint`.
-11. `bob geometry accept` runs pytest from the CLI (runtime dependency). Make it a script or list pytest in the extra.
+11. `botspawn geometry accept` runs pytest from the CLI (runtime dependency). Make it a script or list pytest in the extra.
 12. "Additional Resources", "Future Improvements" are H3 after a rule (fall under NFRs) → H2; standard names "Problem Statement", "Proposed Architecture", "Risks & Mitigations".
 13. `GEOM_UNCONNECTED` anchor ("the root module's brick") undefined; add a root anchor field to `SubModel`.
 
@@ -69,7 +69,7 @@ Mode: REVIEW. No Blockers.
 1. FeatureRange L397–398 vs DetailedRange L744–746: skip lists differ (L397 omits `DUPLICATE_INSTANCE_ID`); "noise" is vague. Rewrite L397: "…found no `UNKNOWN_MODULE`, `BAD_PARAMS`, `DUPLICATE_INSTANCE_ID` or `ATTACH_*` error, because an unresolved spec has no assembly to check."
 2. FeatureRange L142–143, DetailedRange L1046: "looks right" is a subjective pass criterion. Rewrite: "the owner confirms the model shows the G1 parts: a two-wheel base, the EV3 brick, two large motors, a rear caster and the IR sensor on top."
 3. L143: "Later changes are covered by the tests" (no test checks the visual shape). Rewrite: "Later changes are checked by the geometry tests. The visual sign-off is not repeated."
-4. L42–44: "Every past run … will keep putting it in front of the LLM" is unsupported. Rewrite: "Runs that tripped this check recorded hints based on the /32 rule in `.bob/trace.jsonl`, and `Lessons` includes repeated hints in later prompts."
+4. L42–44: "Every past run … will keep putting it in front of the LLM" is unsupported. Rewrite: "Runs that tripped this check recorded hints based on the /32 rule in `.botspawn/trace.jsonl`, and `Lessons` includes repeated hints in later prompts."
 5. L28–29: "only the findings the LLM can act on" — the route depends on instance membership, not on whether the LLM can act. Rewrite: "only findings with route `designer` reach the proposer and `Lessons`."
 6. L127–129: "the only change is the README line" is false (G1, CUJ 1, Verification Plan also name Studio).
 7. L78: G6 not measurable. Rewrite naming `check_gears`, `Part.pitch_radius_studs`, `render_prompt`, module summaries, one stage, `Lessons` ignores old hints.

@@ -1,6 +1,6 @@
-from bobthebuilder.geometry.pose import Pose, Rx, Rz
-from bobthebuilder.geometry.seat import connector_world, seat
-from bobthebuilder.geometry.types import PlacedPart
+from botspawn.geometry.pose import Pose, Rx, Rz
+from botspawn.geometry.seat import connector_world, seat
+from botspawn.geometry.types import PlacedPart
 
 
 def test_seat_puts_the_connector_frame_on_target(test_table):

@@ -23,7 +23,7 @@ to it.
   tries a design, checks or simulates it, sees where it fails, records the
   feedback and tries again. Today's loop is `run_design_loop`: proposer →
   resolve + validate → findings back to the proposer, every attempt logged to
-  `.bob/trace.jsonl`, and the most frequent `(code, hint)` pairs fed to the
+  `.botspawn/trace.jsonl`, and the most frequent `(code, hint)` pairs fed to the
   next run as `Lessons`. Step 1's checks must be part of that loop, not a side
   tool.
 - [prior-art.md](../../prior-art.md): pyldraw3 (GPL-3.0) is the placement and
@@ -112,7 +112,7 @@ approves them in the draft.
 New checks are pure functions that return today's `ValidationError` with
 `stage="geometry"` and `route="designer"` (architecture.md's shared format).
 They are called from `validate()`, so `run_design_loop` already sends their
-findings to the proposer, writes them to `.bob/trace.jsonl` and counts them in
+findings to the proposer, writes them to `.botspawn/trace.jsonl` and counts them in
 `Lessons`. Proposed codes:
 
 | Code | Fires when | Hint, written at the level the proposer can change |
@@ -170,7 +170,7 @@ the changes the draft starts from:
 - **Stable hints.** Hints are fixed templates per code, module and socket, so
   `Lessons` can count them; part ids and positions go in the message.
 - **Ids that survive the file.** Each part line in `model.mpd` carries a
-  `0 !BOB ID` comment; socket rotations are exact integer matrices; poses are
+  `0 !BOTSPAWN ID` comment; socket rotations are exact integer matrices; poses are
   compared with one named tolerance.
 - **Smaller items** for the draft: retention (an axle needs a stop at both
   ends), cables matched against the kit's pool of cables, an LDraw to
@@ -182,7 +182,7 @@ the changes the draft starts from:
 - In: `geometry/` (units, poses, placed parts, pyldraw3 wrapper, collision,
   connectivity, gear and cable checks); EV3 connector overrides in
   `data/overrides/`; `place` on the module contract; `drivebase.2wd` placed; the real 31313 inventory from Rebrickable data; the
-  gear-distance fix; `model.mpd` and `bom.json` written by `bob design`.
+  gear-distance fix; `model.mpd` and `bom.json` written by `botspawn design`.
 - Open for the Goldfish: whether to also place one sensor module on a
   drive-base socket. It is the only way to test socket poses and collisions
   between modules in step 1, but the success criterion does not need it.
@@ -202,7 +202,7 @@ the changes the draft starts from:
    gear moved off its mesh distance (`GEOM_GEAR_MESH`).
 4. Gear pairs: 12/36 at 3 studs passes, at 1.5 studs fails.
 5. Loop wiring only: a `ScriptedProposer` run whose spec triggers a `GEOM_`
-   finding writes it to `.bob/trace.jsonl`, and `Lessons` counts it. No
+   finding writes it to `.botspawn/trace.jsonl`, and `Lessons` counts it. No
    multi-attempt design iteration is tested in step 1.
 6. `model.mpd` parses back with pyldraw3 into the same parts and poses.
 
@@ -253,9 +253,9 @@ form; the answers go into this section.
      the tests.
    - The LDCad shadow library (CC BY-SA 4.0, a git repository), cloned at a
      pinned commit.
-   - Both paths are read from `BOB_LDRAW_DIR` and `BOB_SHADOW_DIR`, falling
+   - Both paths are read from `BOTSPAWN_LDRAW_DIR` and `BOTSPAWN_SHADOW_DIR`, falling
      back to pyldraw3's configured path. A small setup script (or a
-     `bob setup-geometry` command) does the download and clone once.
+     `botspawn setup-geometry` command) does the download and clone once.
    - Geometry tests are marked and skipped with a clear message when either
      library is missing, so `pytest` still passes on a core install.
    - The cloud sessions that write code cannot reach library.ldraw.org, so

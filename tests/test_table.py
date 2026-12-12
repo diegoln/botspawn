@@ -1,5 +1,5 @@
-from bobthebuilder.geometry import table as table_mod
-from bobthebuilder.geometry.table import DEFAULT_TABLE, geometry_fingerprint, load_table
+from botspawn.geometry import table as table_mod
+from botspawn.geometry.table import DEFAULT_TABLE, geometry_fingerprint, load_table
 
 from .conftest import TEST_TABLE
 
@@ -26,7 +26,7 @@ def test_fingerprint_is_stable(test_table):
 
 
 def test_override_files_load_with_their_example_records():
-    from bobthebuilder.geometry.table import load_box_splits, load_overrides
+    from botspawn.geometry.table import load_box_splits, load_overrides
 
     ev3 = load_overrides()
     assert ev3.example.connectors[0].source == "override"

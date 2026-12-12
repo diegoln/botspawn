@@ -17,7 +17,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from bobthebuilder.geometry.types import SubModel
+from botspawn.geometry.types import SubModel
 
 
 class DeviceKind(str, Enum):

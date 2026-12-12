@@ -7,7 +7,7 @@
     written and waits on the Rebrickable downloads (Q1); stage 4's `collect`,
     `lock.json`, override schemas and manifest checks are done, and the table
     writer waits on the owner's `collect` run; stage 5's `.mpd` writer,
-    `bob validate --out`, `Module.place` and `examples/reference.json` are
+    `botspawn validate --out`, `Module.place` and `examples/reference.json` are
     done, and the two modules' `place()` waits on the real table.
 *   **Date:** 2026-12-03
 *   **Inputs:** [brainstorm_intake.md](01-geometry/brainstorm_intake.md) (context, spike,
@@ -51,7 +51,7 @@ Three things are wrong or missing today.
     distance between meshing gears. The real Technic rule is
     `(t1 + t2) / 16`: a 12-tooth and a 36-tooth gear sit 3 studs apart, not
     1.5. Every past run that tripped this check wrote a wrong lesson into
-    `.bob/trace.jsonl`, and `Lessons` keeps putting it in front of the LLM.
+    `.botspawn/trace.jsonl`, and `Lessons` keeps putting it in front of the LLM.
 3.  **A loop that cannot tell whose mistake a finding is.** `Lessons` counts
     every error that has a hint, and the loop retries on every error. A bug
     in a module's own placement code is not something the LLM can fix, so it
@@ -70,7 +70,7 @@ The proposed solution:
 
 ## Goals
 
-*   **G1. A drive base the owner can look at.** `bob validate
+*   **G1. A drive base the owner can look at.** `botspawn validate
     examples/reference.json --out out/reference` writes
     `out/reference/model.mpd` with no LLM call and no API key. The file opens
     in BrickLink Studio on the owner's Mac as one model with two sub-models.
@@ -116,7 +116,7 @@ The proposed solution:
 *   Placing modules other than `drivebase.2wd` and `sensor.ir_front`. The
     other library modules keep their hand-written part counts and get a
     warning that they were not placed.
-*   Reading `model.mpd` back, and a `bob check` command for hand-edited files.
+*   Reading `model.mpd` back, and a `botspawn check` command for hand-edited files.
     Broken models are built in memory by the tests (owner's decision on the
     review, E1).
 *   Extracting the loop engine and check registry that
@@ -133,7 +133,8 @@ The proposed solution:
     so angles can be added.
 *   CI. Tests run on the owner's machine and in cloud sessions; a CI job
     comes later (owner's brainstorm answer 3).
-*   Renaming the project to Botspawn. That happens after step 1.
+*   Renaming the project to Botspawn. Done separately, before step 1 is
+    implemented.
 
 ## Open Questions
 
@@ -163,7 +164,7 @@ The proposed solution:
 
 *   **Given**: the repository checked out on the owner's Mac, `uv sync` run,
     and BrickLink Studio installed.
-*   **When**: the owner runs `bob validate examples/reference.json --out
+*   **When**: the owner runs `botspawn validate examples/reference.json --out
     out/reference`.
 *   **Then**: the command prints `OK` and the list of checks with their status
     (`ran`, `failed` or `skipped`); it writes `model.mpd`, `bom.json` and
@@ -696,18 +697,18 @@ Changes to `loop.py`, kept small because the engine extraction is deferred:
 
 ### Files written
 
-*   `model.mpd`: our own writer, never read back. Header lines give `0 !BOB
+*   `model.mpd`: our own writer, never read back. Header lines give `0 !BOTSPAWN
     SCHEMA 1`, the spec name, the geometry fingerprint and the `lock.json`
     pins. One `0 FILE` sub-model per instance, named `<instance>.ldr` (no "/"
     in names), placed in the main model at its assembly pose. Before each
-    part line, a `0 !BOB ID <instance>/<part>` comment line, which viewers
+    part line, a `0 !BOTSPAWN ID <instance>/<part>` comment line, which viewers
     ignore. Coordinates are written in LDU (half-LDU divided by 2).
 *   `bom.json`: `{"schema_version": 1, "parts": total_parts()}`, derived from
     placed parts for placed modules.
 *   `findings.json`: `{"schema_version": 1, "findings": [...], "checks_run":
     [...]}`.
-*   `bob validate SPEC --out DIR` writes the three files; without `--out` it
-    behaves as today, plus the checks list. `bob design` is unchanged.
+*   `botspawn validate SPEC --out DIR` writes the three files; without `--out` it
+    behaves as today, plus the checks list. `botspawn design` is unchanged.
 
 ### pyldraw3
 
@@ -818,7 +819,7 @@ Each of these is written into the two documents in implementation stage 1:
     reference first. If hand-split boxes give false hits, add a finer shape
     for those parts only.
 
-### Alternative H: Read `model.mpd` back and check files with `bob check`
+### Alternative H: Read `model.mpd` back and check files with `botspawn check`
 
 *   **Pros**: a hand-edited file could be checked; the broken-model journey
     would use a real file.
@@ -864,7 +865,7 @@ Each of these is written into the two documents in implementation stage 1:
 *   **Storage.** `table.json` is expected under 200 KB and `data/ldraw/` a few
     MB. The full libraries (about 0.5 GB) stay outside the repository on the
     owner's Mac.
-*   **Compatibility.** Old `.bob/trace.jsonl` lines load (new fields have
+*   **Compatibility.** Old `.botspawn/trace.jsonl` lines load (new fields have
     defaults; a committed fixture of an old line is tested). Specs using the
     removed or renamed parameters fail with `BAD_PARAMS` naming the
     replacement. There are no saved user specs.
@@ -925,7 +926,7 @@ Stages run in this order. Each ends with `pytest` green in a cloud session.
 4.  **Library files and the real table.** Collect (owner), extractor,
     `table.json`, library tests, the gear case on the real gears.
 5.  **Placement.** `place()` for `drivebase.2wd` and `sensor.ir_front`,
-    assembly, `bob validate --out`, the broken-model tests.
+    assembly, `botspawn validate --out`, the broken-model tests.
 6.  **The one look.** The owner opens `model.mpd` in Studio and checks the G1
     list.
 
@@ -952,7 +953,7 @@ Docs:
     `GEOM_COLLISION` per part, no `GEOM_SOCKET_OFF_GRID`, separate geometry
     table); remove the `/ 32` rule and the gear-distance parameter.
 *   `README.md` (Modify, 1 and 5): fix the `/ 32` line (1); a "Geometry"
-    section with `bob validate --out`, the viewer (Q3), the `geometry` extra
+    section with `botspawn validate --out`, the viewer (Q3), the `geometry` extra
     and `extract_geometry.py collect` and `extract` (5).
 *   `docs/design/README.md` (Modify, on approval): step 1's row points to
     `01-geometry.md`.
@@ -963,11 +964,11 @@ Code:
 
 *   `pyproject.toml` (Modify, 4): extra `geometry = ["pyldraw3==1.7.0"]`;
     pytest marker `ldraw_library`.
-*   `src/bobthebuilder/core/__init__.py` (Create, 1): package marker.
-*   `src/bobthebuilder/core/findings.py` (Create, 1): `ValidationError` with
+*   `src/botspawn/core/__init__.py` (Create, 1): package marker.
+*   `src/botspawn/core/findings.py` (Create, 1): `ValidationError` with
     the new fields, `Route`, `Location`, `HoleRef`, `CheckRun`, default-route
     table.
-*   `src/bobthebuilder/validators/base.py` (Modify, 1 and 5): re-export the
+*   `src/botspawn/validators/base.py` (Modify, 1 and 5): re-export the
     findings types (1); `validate()` wraps each validator and fills
     `checks_run` (1); a validator may raise `SkipCheck` for status `skipped`
     (1); `resolve_spec` turns a `place()` failure into `DESIGN_CHECK_FAILED`
@@ -977,51 +978,51 @@ Code:
     from `Socket.slots` (1); `INVENTORY_SHORT` hint without instances (1);
     `ResolvedSpec.assembly` and `.checks_run` (1 and 5); register
     `check_geometry` last (5).
-*   `src/bobthebuilder/validators/geometry.py` (Create, 3 and 5): `assemble`,
+*   `src/botspawn/validators/geometry.py` (Create, 3 and 5): `assemble`,
     `check_geometry` with the skip list.
-*   `src/bobthebuilder/modules/base.py` (Modify, 1 and 5): `Socket.slots: int
+*   `src/botspawn/modules/base.py` (Modify, 1 and 5): `Socket.slots: int
     = 1` (1); `Module.renamed_params`, `ModuleParamError.hint` (1);
     `Module.place`, `ResolvedModule.placed`, the place call and name checks in
     `resolve_with_defaults` (5); fix the `geometry` field description (1).
-*   `src/bobthebuilder/modules/library.py` (Modify, 1 and 5): drive base loses
+*   `src/botspawn/modules/library.py` (Modify, 1 and 5): drive base loses
     `gear_ratio` and `gear_center_distance_studs`, gains `axle_track_studs`
     with `renamed_params` (1); gripper and lift compute gear distance (1);
     every `/ 32` description fixed (1); `_place_drivebase_2wd` and
     `_place_ir_front` with sockets, mount, devices, measured values, and the
     real part list (5).
-*   `src/bobthebuilder/inventory/parts.py` (Modify, 1): `pitch_radius_studs`
+*   `src/botspawn/inventory/parts.py` (Modify, 1): `pitch_radius_studs`
     through the shared gear function; docstring; comment on cables.
-*   `src/bobthebuilder/inventory/catalog.py` (Modify, 2): `load_inventory`
+*   `src/botspawn/inventory/catalog.py` (Modify, 2): `load_inventory`
     tolerates parts missing from the catalog.
-*   `src/bobthebuilder/loop.py` (Modify, 1): `RULES_VERSION`, `Attempt`
+*   `src/botspawn/loop.py` (Modify, 1): `RULES_VERSION`, `Attempt`
     fields, `Lessons` filters, tolerant trace loading with a count,
     `module_fault` stop, `previous_errors` filter, prompt rule removed,
     docstring fixed.
-*   `src/bobthebuilder/cli.py` (Modify, 5): `bob validate SPEC [--out DIR]`
+*   `src/botspawn/cli.py` (Modify, 5): `botspawn validate SPEC [--out DIR]`
     prints findings, checks with status and `OK`; `--out` writes the three
     files.
-*   `src/bobthebuilder/geometry/__init__.py` (Create, 1): package marker;
+*   `src/botspawn/geometry/__init__.py` (Create, 1): package marker;
     exports the pure types as they are added.
-*   `src/bobthebuilder/geometry/units.py` (Create, 1): `LDU_PER_STUD = 20`,
+*   `src/botspawn/geometry/units.py` (Create, 1): `LDU_PER_STUD = 20`,
     `HALF_LDU_PER_LDU = 2`, `MM_PER_STUD = 8`, `GRID_LDU = 10`,
     `POSE_TOLERANCE_LDU = 0.5`, `COLLISION_TOLERANCE_LDU = 2`,
     `gear_center_distance_ldu`, conversions.
-*   `src/bobthebuilder/geometry/pose.py` (Create, 3): `Pose`, the 24
+*   `src/botspawn/geometry/pose.py` (Create, 3): `Pose`, the 24
     rotations generated once and checked, `compose`, `inverse`, `apply`,
     named rotations.
-*   `src/bobthebuilder/geometry/types.py` (Create, 3): `Connector`,
+*   `src/botspawn/geometry/types.py` (Create, 3): `Connector`,
     `PartGeometry`, `PlacedPart`, `Joint`, `GearMesh`, `Contact`,
     `SocketFrame` and `MountFrame` (grid validator), `DevicePlacement`,
     `SubModel`, `Assembly`.
-*   `src/bobthebuilder/geometry/table.py` (Create, 3): `load_table(path)`
+*   `src/botspawn/geometry/table.py` (Create, 3): `load_table(path)`
     with a cache, `geometry_fingerprint()`, a hook to load another file in
     tests.
-*   `src/bobthebuilder/geometry/seat.py` (Create, 3): `seat`,
+*   `src/botspawn/geometry/seat.py` (Create, 3): `seat`,
     `connector_world`.
-*   `src/bobthebuilder/geometry/checks.py` (Create, 3): `check_assembly` and
+*   `src/botspawn/geometry/checks.py` (Create, 3): `check_assembly` and
     its parts (joints, collisions with exemptions, gear meshes, missing data),
     with the route rule.
-*   `src/bobthebuilder/geometry/mpd.py` (Create, 5): `write_mpd(assembly,
+*   `src/botspawn/geometry/mpd.py` (Create, 5): `write_mpd(assembly,
     header) -> str`.
 *   `scripts/extract_geometry.py` (Create, 4): `collect` and `extract`;
     canonical order; merge order; box splits; override check.
@@ -1113,17 +1114,17 @@ Tests:
 *   `tests/test_broken_models.py` (Create, 5): G4's three cases built in
     memory, asserting code, route and `location`; for the library run, the
     reference joints are confirmed by pyldraw3 (marked `ldraw_library`).
-*   `tests/test_cli.py` (Create, 5): `bob validate --out` writes `model.mpd`,
+*   `tests/test_cli.py` (Create, 5): `botspawn validate --out` writes `model.mpd`,
     `bom.json` and `findings.json` with `schema_version`; the mpd has one
-    `!BOB ID` line per part; the exit code is 1 on an error.
+    `!BOTSPAWN ID` line per part; the exit code is 1 on an error.
 
 ### Verification Plan
 
 *   **Build**: `uv sync` and `uv sync --extra geometry` both succeed;
-    `python -c "import bobthebuilder.geometry"` works without pyldraw3.
+    `python -c "import botspawn.geometry"` works without pyldraw3.
 *   **Tests**: `pytest` passes in a cloud session with the `geometry` extra,
     and passes with only the `ldraw_library` tests skipped without it.
-*   **Owner**: `bob validate examples/reference.json --out out/reference`
+*   **Owner**: `botspawn validate examples/reference.json --out out/reference`
     prints `OK`; the owner opens `out/reference/model.mpd` in Studio and
     checks the G1 list.
 *   **Done when**: G1 to G7 hold and the owner's sign-off is recorded in this
