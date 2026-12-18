@@ -74,12 +74,37 @@ MOUNT_AT = (4, 4)  # the mount beams' middle hole
 W_STUDS = 22
 CENTRE_PINS = ((0, 4), (3, 4), (5, 4))
 
+# The brick mount (stage 4). The brick lies flat across the robot's centre
+# plane with its side-hole row at leg y = BRICK_ROW_Y, its bottom just above
+# the motors (y 9.5). Each side holds it by a rail pinned into the brick's
+# side wall, tied to the riser through a strut, a brace and a top tie that
+# make a triangle: (3, 15), (1, 15), (1, 8).
+BRICK_ROW_Y = 15
+L_TIE, L_RAIL = -100, -120  # the top tie beside the riser; strut, brace and rail beside the mount
+STRUT_AT, BRACE_AT = 3, 1  # x of the 11L strut (y 5 to 15) and the 9L brace (y 7 to 15)
+STRUT_PINS_Y = (5, 6, 7)  # into the riser's long arm
+RAIL_HOLES_X = tuple(range(-8, 1))  # the 9L rail
+TIE_HOLES_X = tuple(range(-3, 4))  # the 7L top tie
+TIE_RAIL_PINS_X = (-3, -1)
+BRICK_HOLES_STUDS = (-4, -3, -2, 2, 3, 4)  # the brick's side holes at its top row, fore (+) of its centre
+BRICK_X_CHOICES = (-5, -4, -3)  # the brick's centre along the rail, leg x
+
+# Centre of mass (docs/design/02-legs.md, "Body and centre of mass"). Coarse:
+# the brick, the two large motors, and the rest of the walker lumped at the
+# frame's centre.
+BRICK_MASS_G = 420.0  # the EV3 brick (about 280 g) with six AA cells
+MOTOR_L_MASS_G = 76.0  # a large motor
+COM_X_TARGET_STUDS = -0.4  # behind the crankshafts
+REST_AT = (0.0, 4.0)  # leg x, y (studs) where the rest of the walker is lumped
+
 # Parts (LDraw names).
-BEAM9, BEAM11, BEAM7, BEAM_L35 = "40490", "32525", "32524", "32526"
+BEAM9, BEAM11, BEAM_L35 = "40490", "32525", "32526"
 TBEAM, THIN3, LBEAM24 = "60484", "6632", "32140"
 PIN, PIN3, AXLE_PIN = "2780", "6558", "3749"
 AXLE5, AXLE6, AXLE7, AXLE8_STOP, AXLE10 = "32073", "3706", "44294", "55013", "3737"
 BUSH, HALF_BUSH = "3713", "32123b"
+BEAM7 = "32524"
+BRICK = "95646c01"
 GEAR40, GEAR24 = "3649", "3648b"
 MOTOR_L = "95658"
 GEAR_TEETH = {GEAR40: 40, GEAR24: 24}
@@ -288,3 +313,59 @@ class SideBuilder:
             ax = f"frame_tie_{k}"
             self.plain(ax, AXLE6, S, uv, (L_MIDDLE + 10 + L_RISER - 10) / 2, AXIAL_OUT, colour=LIGHT_GREY)
             self.through(ax, [("horizontal", S, uv, L_MIDDLE), ("riser", S, uv, L_RISER)])
+
+    # -- the brick mount -----------------------------------------------------------
+    def brick_mount(self, brick: str, brick_x: int) -> None:
+        """Strut, brace, top tie and rail on this side, and the pins from the
+        rail into `brick` (a part id outside this side), whose centre is at
+        leg x `brick_x`. The strut takes three pins into the riser's long
+        arm; the brace one into the riser's short arm; the top tie joins the
+        strut's and the brace's top holes and the rail's; the rail takes a
+        pin into every brick side hole it crosses (a 3L pin where the top
+        tie's pin is in the same hole)."""
+        S = self.front
+        self.plain("strut", BEAM11, S, (STRUT_AT, BRICK_ROW_Y - 5), L_RAIL, VERTICAL, colour=DARK_GREY)
+        self.plain("brace", BEAM9, S, (BRACE_AT, BRICK_ROW_Y - 4), L_RAIL, VERTICAL, colour=DARK_GREY)
+        self.plain("top_tie", BEAM7, S, (0, BRICK_ROW_Y), L_TIE, ALONG_X, colour=DARK_GREY)
+        self.plain("rail", BEAM9, S, (-4, BRICK_ROW_Y), L_RAIL, ALONG_X, colour=DARK_GREY)
+        between = (L_TIE + L_RAIL) / 2
+        for y in STRUT_PINS_Y:
+            self.pin(f"pin_strut_{y}", S, (STRUT_AT, y), between, "riser", "strut")
+        self.pin("pin_brace", S, (BRACE_AT, 8), between, "riser", "brace")
+        self.pin("pin_tie_strut", S, (STRUT_AT, BRICK_ROW_Y), between, "top_tie", "strut")
+        self.pin("pin_tie_brace", S, (BRACE_AT, BRICK_ROW_Y), between, "top_tie", "brace")
+        holes = {brick_x + d for d in BRICK_HOLES_STUDS} & set(RAIL_HOLES_X)
+        rot = module_rot(S, AXIAL_OUT)
+        for x in TIE_RAIL_PINS_X:
+            if x in holes:
+                self.b.pin(self.id(f"pin_tie_rail_{x}"), self.point(S, (x, BRICK_ROW_Y), L_RAIL), self.id("top_tie"),
+                           self.id("rail"), ldraw=PIN3, rot=rot, colour=BLUE, extra=brick)
+            else:
+                self.pin(f"pin_tie_rail_{x}", S, (x, BRICK_ROW_Y), between, "top_tie", "rail")
+        wall = L_RAIL - 10  # the rail's face on the brick's side wall
+        for x in sorted(holes - set(TIE_RAIL_PINS_X)):
+            self.b.pin(self.id(f"pin_brick_{x}"), self.point(S, (x, BRICK_ROW_Y), wall), self.id("rail"), brick,
+                       rot=rot)
+
+
+# --------------------------------------------------------------------------
+# Centre of mass
+# --------------------------------------------------------------------------
+def part_centre(table: GeometryTable, ldraw: str, pose) -> tuple[float, float]:
+    """The volume-weighted centre of a part's boxes, as leg (x, y) studs.
+    Module -Z is leg x and module -Y leg y, the same on both sides."""
+    acc, vol = [0.0, 0.0, 0.0], 0.0
+    for box in table.parts[ldraw].boxes:
+        lo, hi = box.min, box.max
+        v = math.prod(h - l for l, h in zip(lo, hi))
+        c = pose.apply(tuple((l + h) / 2 for l, h in zip(lo, hi)))
+        acc = [a + v * ci for a, ci in zip(acc, c)]
+        vol += v
+    k = LDU_PER_STUD * H
+    return -acc[2] / vol / k, -acc[1] / vol / k
+
+
+def com_estimate(masses: list[tuple[float, tuple[float, float]]]) -> tuple[float, float]:
+    """The centre of mass of (mass, (x, y)) items, leg studs."""
+    total = sum(m for m, _ in masses)
+    return (sum(m * p[0] for m, p in masses) / total, sum(m * p[1] for m, p in masses) / total)

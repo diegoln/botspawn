@@ -602,21 +602,49 @@ mount (Open Questions 1 and 2).
 
 ### Body and centre of mass
 
-*   **Brick on top.** The EV3 brick lies flat above the side frames and the
-    motors, above y = 9.5 (the motors' tops), so no leg part touches it.
-    Stage 4 designs its mount.
+*   **Brick on top (stage 4).** The EV3 brick `95646c01` lies flat across
+    the robot's centre plane, front forward, its top side-hole row at
+    y = 15 and its bottom 0.15 stud above the motors' tops (y 9.5), so no
+    leg part touches it. Each side holds it with four beams beside the
+    motor mount, all in the front leg's frame:
+    *   a strut, 11L `32525` at −110 to −130, x = 3, y 5 to 15, with 2L
+        pins into the riser's long arm at (3, 5), (3, 6) and (3, 7);
+    *   a brace, 9L `40490` in the same layer, x = 1, y 7 to 15, with a 2L
+        pin into the riser's short arm at (1, 8);
+    *   a top tie, 7L `32524` at −90 to −110, y = 15, x −3 to 3, pinned to
+        the strut's and the brace's top holes and to the rail at x = −3 and
+        −1;
+    *   a rail, 9L `40490` at −110 to −130, y = 15, x −8 to 0, with a 2L
+        pin into every brick side hole it crosses (a 3L pin at x = −1,
+        where the top tie's pin shares the hole).
+
+    The top tie, the strut and the brace pin to each other at (3, 15),
+    (1, 15) and (1, 8), a triangle, so the rail and the brick cannot
+    swing. The rail is the only part that reaches the brick's wall, and
+    the brick is the only part that crosses the centre plane above the
+    centre beam.
 *   **Frame spacing W = 22** follows from the two inner leg stacks (110 LDU
     each), the motors side by side between them and one beam between the
     two inner mount beams (section "Motor, mount and frame spacing"). `place()` reports W in
     `measured`. The foot arm's centre is 80 LDU (4 studs) from the frame's
     centre plane, so the outer feet are at ±(W/2 + 4) and the inner feet at
     ±(W/2 − 4): the outer track is W + 8, the inner W − 8.
-*   **Centre of mass.** `frame.py` estimates it from the brick (its
-    module's `mass_g`), the two motors (`MOTOR_SPECS`) and the rest of the
-    walker lumped at the frame's centre (the walker's `mass_g`). `place()`
-    picks the brick's fore-and-aft hole so the estimate is as close as
-    possible to `COM_X_TARGET_STUDS = −0.4` (behind the crankshafts) at
-    `COM_HEIGHT_STUDS = 8`, and reports the estimate in `measured`.
+*   **Centre of mass.** `frame.py` estimates it from the brick
+    (`BRICK_MASS_G = 420`, the brick with six AA cells), the two large
+    motors (`MOTOR_L_MASS_G = 76` each), each at the volume-weighted
+    centre of its boxes, and the rest of the walker (`REST_MASS_G = 300`
+    in `walker4.py`) lumped at (0, 4). The walker's `mass_g` is the sum,
+    872 g. `place()` slides the brick along the rail to the position in
+    `BRICK_X_CHOICES = (−5, −4, −3)` whose estimate is nearest
+    `COM_X_TARGET_STUDS = −0.4` (behind the crankshafts), and reports
+    `brick_x_studs`, `com_x_studs` and `com_up_studs` (height above the
+    crankshafts) in `measured`. With the default leg the brick's centre is
+    at x = −3 and the estimate at x = −0.33, 8.6 studs above the
+    crankshafts, about 13 above the ground: higher than the 8 the draft-2
+    review assumed, because the brick must clear the motors. Tier 1 rests
+    the body with `com_up_studs`, not a fixed height; a higher centre of
+    mass narrows the safe range below, and tier 1's band check is what
+    says whether it still holds.
 *   **Why behind.** The draft-2 review rested the walker by normal
     projection at W = 18 and height 8 and moved the centre of mass fore and
     aft over side phases 150° to 210°:
@@ -645,6 +673,8 @@ are LDU from the side frame's centre plane, negative inward.
 | Offset (LDU) | Part | Where in the leg plane |
 |---|---|---|
 | −90 to −110 | riser, L-beam `32526` 3x5 | long arm (3, 4) to (3, 8), short arm to (1, 8) |
+| −90 to −110 | top tie `32524` 7L (stage 4) | (−3, 15) to (3, 15) |
+| −110 to −130 | strut `32525` 11L, brace `40490` 9L, rail `40490` 9L (stage 4) | strut (3, 5) to (3, 15), brace (1, 7) to (1, 15), rail (−8, 15) to (0, 15) |
 | −110 to −130 | outer mount beam `32525` 11L | (−1, 4) to (9, 4) |
 | −130 to −210 | large motor `95658`, output on (0, 4), body forward | hub (−1.5 to 5, 2.5 to 6.5), body (5 to 12, 4.5 to 9.5) |
 | −190 to −210 | inner mount beam `32525` 11L | (−1, 4) to (9, 4) |
@@ -675,9 +705,9 @@ are LDU from the side frame's centre plane, negative inward.
 *   **Clearances.** The riser's nearest back-leg outline is 1.54 studs from
     its centre line at (3, 4); the motor and mount layers start at −110,
     beyond the back leg's innermost layer.
-*   **Kit.** The walker uses 8 of the kit's 10 `32525`, 7 of its 13
-    `40490`, 4 of its 5 `3706`, 2 of its 3 `3737`, 6 of its 7 `44294` and
-    both large motors; every other count is well inside the kit.
+*   **Kit.** The walker uses all 10 of the kit's `32525`, 11 of its 13
+    `40490`, 4 of its 5 `3706`, 2 of its 3 `3737`, 6 of its 7 `44294`, both
+    large motors and the brick; every other count is well inside the kit.
 *   **Physical gate.** The two sides hang on the motors' pins; whether that
     is stiff enough is for the owner's build (stage 10).
 
@@ -803,8 +833,8 @@ Constants live in `sim/kinematic.py`, with units in the name:
 `SIDE_PHASE_STEP_DEG = 15`, `FOOT_DROP_STUDS = 0.5`,
 `MIN_TRANSMISSION_DEG = 20`, `MIN_STRIDE_STUDS = 4`, `MIN_LIFT_STUDS = 1`,
 `MAX_ROCK_DEG = 8`, `MIN_BELLY_CLEARANCE_STUDS = 0.5`,
-`COM_X_BAND_STUDS = 0.75`. `COM_X_TARGET_STUDS` and `COM_HEIGHT_STUDS`
-live in `frame.py`; `CONTACT_TOL_STUDS = 0.1`, `SINGULAR_TOL_STUDS` and
+`COM_X_BAND_STUDS = 0.75`. `COM_X_TARGET_STUDS` lives in `frame.py`, and
+the height comes from the walker's `measured` `com_up_studs`; `CONTACT_TOL_STUDS = 0.1`, `SINGULAR_TOL_STUDS` and
 `LENGTH_TOL_STUDS` in `model/linkage.py`.
 
 Cable stretch, in simulator.md's tier-1 list, is out of step 2: both

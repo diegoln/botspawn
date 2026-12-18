@@ -28,7 +28,7 @@ from botspawn.model.linkage import DEFAULT_LEG
 from botspawn.model.mechanism import leg_angle, pose_moving
 from botspawn.modules.base import ModulePlaceError
 from botspawn.modules.library import LIBRARY
-from botspawn.modules.locomotion import walker4
+from botspawn.modules.locomotion import frame, walker4
 from botspawn.modules.locomotion.frame import (
     L_FOOT_ARM,
     SIDE,
@@ -260,6 +260,8 @@ def test_only_the_centre_beam_and_its_pins_cross_the_middle(walker_table):
             lo, hi = _x_range(sub, part.id)
             if part.id == "centre_beam":
                 assert (lo, hi) == pytest.approx((-10, 10), abs=1)
+            elif part.id == "brick":
+                assert (lo, hi) == pytest.approx((-90, 90), abs=1)
             elif part.id.startswith("pin_centre_"):
                 assert (lo, hi) == pytest.approx((-30, 30), abs=1)
             elif part.id.startswith("left_"):
@@ -279,6 +281,55 @@ def test_a_narrower_frame_collides(walker_table):
         side.motor()
     sub = SubModel(parts=b.parts, joints=b.joints)
     assert "GEOM_COLLISION" in {e.code for e in _errors(sub)}
+
+
+def _box(sub: SubModel, pid: str) -> tuple[tuple, tuple]:
+    """A placed part's world bounds (LDU)."""
+    part = next(q for q in sub.parts if q.id == pid)
+    corners = [FloatFrame.of(part.pose).apply(c) for b in load_table().parts[part.ldraw_id].boxes
+               for c in itertools.product(*zip(b.min, b.max))]
+    return (tuple(min(c[i] for c in corners) / H for i in range(3)),
+            tuple(max(c[i] for c in corners) / H for i in range(3)))
+
+
+def _joined(sub: SubModel, a: str, b: str) -> int:
+    return sum({j.a, j.b} == {a, b} for j in sub.joints)
+
+
+def test_the_brick_sits_on_both_rails_above_the_motors(walker_table):
+    sub, _ = _build()
+    bottom = _box(sub, "brick")[1][1]  # LDraw -Y is up: the brick's largest Y
+    for side in ("left", "right"):
+        assert _joined(sub, f"{side}_rail", "brick") >= 4
+        assert bottom <= _box(sub, f"{side}_motor")[0][1]
+
+
+def test_the_brick_mount_is_a_triangle_on_the_riser(walker_table):
+    sub, _ = _build()
+    for side in ("left", "right"):
+        def n(a: str, b: str, side=side) -> int:
+            return _joined(sub, f"{side}_{a}", f"{side}_{b}")
+
+        assert n("strut", "riser") == 3 and n("brace", "riser") == 1
+        assert n("top_tie", "strut") == 1 and n("top_tie", "brace") == 1 and n("top_tie", "rail") == 2
+
+
+def test_the_centre_of_mass_estimate_is_near_its_target(walker_table):
+    m = _build()[0].measured
+    assert m["brick_x_studs"] in frame.BRICK_X_CHOICES
+    assert m["com_x_studs"] == pytest.approx(frame.COM_X_TARGET_STUDS, abs=0.5)
+    assert 6 < m["com_up_studs"] < 12
+
+
+def test_a_lighter_brick_moves_back(walker_table, monkeypatch):
+    # The motors sit ahead of the crankshafts, so a lighter brick must go
+    # further back to keep the estimate near its target.
+    monkeypatch.setattr(walker4, "BRICK_MASS_G", 100.0)
+    walker4._cache.clear()
+    try:
+        assert _build()[0].measured["brick_x_studs"] == min(frame.BRICK_X_CHOICES)
+    finally:
+        walker4._cache.clear()
 
 
 def test_the_walker_fits_the_kit(walker_table):

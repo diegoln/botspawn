@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import Any
 
 from botspawn.geometry.gears import gear_ratio
+from botspawn.geometry.pose import Pose
 from botspawn.geometry.table import GeometryTable, load_table
 from botspawn.geometry.types import DevicePlacement, SubModel
 from botspawn.model.linkage import LegTemplate, lambda_linkage, solve
@@ -35,16 +36,26 @@ from botspawn.modules.locomotion.frame import (
     AXIAL_OUT,
     BEAM9,
     BLUE,
+    BRICK,
+    BRICK_MASS_G,
+    BRICK_ROW_Y,
+    BRICK_X_CHOICES,
     CENTRE_PINS,
+    COM_X_TARGET_STUDS,
     DARK_GREY,
     GEAR_TEETH,
     L_MOUNT_IN,
     MOTOR_L,
+    MOTOR_L_MASS_G,
     PIN3,
+    REST_AT,
     W_STUDS,
+    H,
     SideBuilder,
+    com_estimate,
     leg_point,
     module_rot,
+    part_centre,
 )
 from botspawn.modules.locomotion.links import leg_parts, place_leg
 from botspawn.modules.placed import _Builder
@@ -66,8 +77,9 @@ PARAM_OF = {
 SIDES = (("left", 1), ("right", -1))
 
 # Parts every walker uses whatever its legs (the frame, drive and mount).
-FRAME_PARTS = ("40490", "32525", "60484", "32526", "2780", "6558", "3749", "32073", "3706", "44294",
-               "55013", "3737", "3713", "32123b", "3649", "3648b", "95658", "6632")
+FRAME_PARTS = ("40490", "32525", "32524", "60484", "32526", "2780", "6558", "3749", "32073", "3706", "44294",
+               "55013", "3737", "3713", "32123b", "3649", "3648b", "95658", "6632", "95646c01")
+REST_MASS_G = 300.0  # everything but the brick and the motors
 
 
 class MissingParts(ValueError):
@@ -139,6 +151,13 @@ def _build(p: dict[str, Any], table: GeometryTable) -> tuple[SubModel, Mechanism
         b.pin(f"pin_centre_{x}", leg_point(left.front, (x, y), centre_layer), "left_mount_in", "centre_beam",
               ldraw=PIN3, rot=module_rot(left.front, AXIAL_OUT), colour=BLUE, extra="right_mount_in")
 
+    # The brick on top, at the rail position that brings the centre of mass
+    # nearest its target.
+    brick_x, com = _brick_x(table, left)
+    b.add("brick", BRICK, Pose().rot, leg_point(left.front, (brick_x, BRICK_ROW_Y), centre_layer))
+    for side in sides.values():
+        side.brick_mount("brick", brick_x)
+
     mechanism = [pid for s in sides.values() for pid in s.mechanism]
     meshes = [m for s in sides.values() for m in s.meshes]
     sub = SubModel(
@@ -161,6 +180,9 @@ def _build(p: dict[str, Any], table: GeometryTable) -> tuple[SubModel, Mechanism
         "outer_track_studs": float(W_STUDS + 8),
         "inner_track_studs": float(W_STUDS - 8),
         "crank_gear_ratio": crankshafts[0].ratio,
+        "brick_x_studs": float(brick_x),
+        "com_x_studs": round(com[0], 3),
+        "com_up_studs": round(com[1], 3),
     }})
     fragment = MechanismFragment(
         module=MODULE_ID,
@@ -171,6 +193,22 @@ def _build(p: dict[str, Any], table: GeometryTable) -> tuple[SubModel, Mechanism
         param_of=PARAM_OF,
     )
     return sub, fragment
+
+
+def _brick_x(table: GeometryTable, left: SideBuilder) -> tuple[int, tuple[float, float]]:
+    """Of BRICK_X_CHOICES, the brick's leg x whose centre-of-mass estimate
+    is nearest COM_X_TARGET_STUDS, and that estimate (leg x and height above
+    the crankshafts, studs). Both motors sit at the same leg x and y."""
+    motor = part_centre(table, MOTOR_L, left.b._by_id["left_motor"].pose)
+    best = None
+    for x in BRICK_X_CHOICES:
+        at = leg_point(left.front, (x, BRICK_ROW_Y), -W_STUDS * 10)
+        pose = Pose(pos=tuple(round(c * H) for c in at))
+        com = com_estimate([(BRICK_MASS_G, part_centre(table, BRICK, pose)),
+                            (2 * MOTOR_L_MASS_G, motor), (REST_MASS_G, REST_AT)])
+        if best is None or abs(com[0] - COM_X_TARGET_STUDS) < abs(best[1][0] - COM_X_TARGET_STUDS):
+            best = (x, com)
+    return best
 
 
 def place(p: dict[str, Any]) -> SubModel:
@@ -191,7 +229,8 @@ def resolve(p: dict[str, Any]) -> ResolvedModule:
             Device(role="left_drive", kind=DeviceKind.MOTOR_LARGE),
             Device(role="right_drive", kind=DeviceKind.MOTOR_LARGE),
         ],
-        geometry={"crank_gear_ratio": -GEAR_TEETH["3648b"] / GEAR_TEETH["3649"], "mass_g": 300.0},
+        geometry={"crank_gear_ratio": -GEAR_TEETH["3648b"] / GEAR_TEETH["3649"],
+                  "mass_g": REST_MASS_G + BRICK_MASS_G + 2 * MOTOR_L_MASS_G},
         load="heavy",
     )
 
