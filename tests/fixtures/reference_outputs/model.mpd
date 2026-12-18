@@ -1,0 +1,99 @@
+0 FILE model.ldr
+0 model
+0 Name: model.ldr
+0 Author: Botspawn
+0 !BOTSPAWN SCHEMA 1
+0 !BOTSPAWN SPEC reference
+0 !BOTSPAWN GEOMETRY 7d814589c4a9f7166331251fc5f7542a3089c6900968cdfe42b1b271e806e861
+0 !BOTSPAWN LDRAW 2026-11
+0 !BOTSPAWN SHADOW 9b1131fb1991f8c0bfc072325e4e12f6271aba35
+0 !BOTSPAWN PYLDRAW3 1.7.0
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 drive.ldr
+1 16 80 -40 -80 0 1 0 -1 0 0 0 0 1 eye.ldr
+0 NOFILE
+0 FILE drive.ldr
+0 drive (drivebase.2wd)
+0 Name: drive.ldr
+0 Author: Botspawn
+0 !BOTSPAWN ID drive/brick
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 95646c01.dat
+0 !BOTSPAWN ID drive/motor_right
+1 16 80 220 -120 -1 0 0 0 1 0 0 0 -1 95658.dat
+0 !BOTSPAWN ID drive/strut_right_front
+1 0 100 60 -80 0 1 0 0 0 1 1 0 0 32525.dat
+0 !BOTSPAWN ID drive/pin_right_0_brick_0
+1 0 90 0 -80 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/pin_right_0_brick_20
+1 0 90 20 -80 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/pin_right_0_brick_40
+1 0 90 40 -80 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/pin_right_0_motor
+1 0 90 160 -80 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/strut_right_rear
+1 0 100 60 -40 0 1 0 0 0 1 1 0 0 32525.dat
+0 !BOTSPAWN ID drive/pin_right_1_brick_0
+1 0 90 0 -40 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/pin_right_1_motor
+1 0 90 160 -40 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/axle_right
+1 71 100 220 -120 1 0 0 0 1 0 0 0 1 32073.dat
+0 !BOTSPAWN ID drive/wheel_right
+1 16 150 220 -120 0 0 1 0 1 0 -1 0 0 56145.dat
+1 256 150 220 -120 0 0 1 0 1 0 -1 0 0 44309.dat
+0 !BOTSPAWN ID drive/motor_left
+1 16 -80 220 -120 -1 0 0 0 1 0 0 0 -1 95658.dat
+0 !BOTSPAWN ID drive/strut_left_front
+1 0 -100 60 -80 0 1 0 0 0 1 1 0 0 32525.dat
+0 !BOTSPAWN ID drive/pin_left_0_brick_0
+1 0 -90 0 -80 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/pin_left_0_brick_20
+1 0 -90 20 -80 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/pin_left_0_brick_40
+1 0 -90 40 -80 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/pin_left_0_motor
+1 0 -90 160 -80 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/strut_left_rear
+1 0 -100 60 -40 0 1 0 0 0 1 1 0 0 32525.dat
+0 !BOTSPAWN ID drive/pin_left_1_brick_0
+1 0 -90 0 -40 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/pin_left_1_motor
+1 0 -90 160 -40 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/axle_left
+1 71 -100 220 -120 1 0 0 0 1 0 0 0 1 32073.dat
+0 !BOTSPAWN ID drive/wheel_left
+1 16 -150 220 -120 0 0 -1 0 1 0 1 0 0 56145.dat
+1 256 -150 220 -120 0 0 -1 0 1 0 1 0 0 44309.dat
+0 !BOTSPAWN ID drive/caster_beam_inner
+1 0 20 220 60 0 1 0 -1 0 0 0 0 1 32524.dat
+0 !BOTSPAWN ID drive/caster_beam_outer
+1 0 40 220 60 0 1 0 -1 0 0 0 0 1 32524.dat
+0 !BOTSPAWN ID drive/pin_caster_20
+1 1 40 220 20 1 0 0 0 1 0 0 0 1 6558.dat
+0 !BOTSPAWN ID drive/pin_caster_60
+1 1 40 220 60 1 0 0 0 1 0 0 0 1 6558.dat
+0 !BOTSPAWN ID drive/caster_socket
+1 0 0 260 100 0 1 0 0 0 -1 -1 0 0 92911.dat
+0 !BOTSPAWN ID drive/pin_socket_80
+1 0 10 220 80 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/pin_socket_120
+1 0 10 220 120 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BOTSPAWN ID drive/caster_ball
+1 15 0 260 100 1 0 0 0 -1 0 0 0 -1 99948.dat
+0 NOFILE
+0 FILE eye.ldr
+0 eye (sensor.ir_front)
+0 Name: eye.ldr
+0 Author: Botspawn
+0 !BOTSPAWN ID eye/beam
+1 0 0 0 0 1 0 0 0 1 0 0 0 1 32316.dat
+0 !BOTSPAWN ID eye/sensor
+1 16 0 -20 0 0 -1 0 1 0 0 0 0 1 95654.dat
+0 !BOTSPAWN ID eye/pin_sensor_1
+1 0 0 -10 -20 0 -1 0 1 0 0 0 0 1 2780.dat
+0 !BOTSPAWN ID eye/pin_sensor_2
+1 0 0 -10 20 0 -1 0 1 0 0 0 0 1 2780.dat
+0 !BOTSPAWN ID eye/pin_mount_1
+1 0 0 10 0 0 -1 0 1 0 0 0 0 1 2780.dat
+0 !BOTSPAWN ID eye/pin_mount_2
+1 0 0 10 40 0 -1 0 1 0 0 0 0 1 2780.dat
+0 NOFILE
