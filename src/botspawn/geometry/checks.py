@@ -26,6 +26,7 @@ from botspawn.geometry.units import (
     COLLISION_TOLERANCE_LDU,
     GEAR_MESH_TOLERANCE_LDU,
     HALF_LDU_PER_LDU,
+    MAX_TILT_DEG,
     POSE_TOLERANCE_LDU,
     gear_center_distance_ldu,
 )
@@ -333,7 +334,115 @@ def _check_gears(ctx: _Ctx) -> list[ValidationError]:
     return out
 
 
-def check_assembly(assembly: Assembly, table: GeometryTable) -> list[ValidationError]:
-    """Run the geometry checks in order: data, joints, collisions, gear meshes."""
+# --------------------------------------------------------------------------
+# GEOM_STANCE
+# --------------------------------------------------------------------------
+# The parts a robot stands on. Step 1 has one wheel and one caster ball.
+GROUND_WHEELS = frozenset({"56145c02"})
+GROUND_CASTERS = frozenset({"99948"})
+
+
+def _cross(a: tuple, b: tuple) -> tuple:
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _corners(lo: tuple, hi: tuple) -> list[tuple]:
+    return [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+
+
+def _contact(ctx: _Ctx, part: PlacedPart) -> tuple:
+    """The lowest point of a wheel or ball: the bottom centre of its lowest
+    world box (+y is down in LDraw)."""
+    lo, hi = max(
+        (_world_box(b, part.pose) for b in ctx.table.parts[part.ldraw_id].boxes),
+        key=lambda box: box[1][1],
+    )
+    return ((lo[0] + hi[0]) / 2, hi[1], (lo[2] + hi[2]) / 2)
+
+
+def _check_stance(ctx: _Ctx) -> list[ValidationError]:
+    """The robot rests on its two wheels and its caster. That floor plane may
+    lean at most MAX_TILT_DEG, and no other part may reach below it."""
+    wheels = [p for p in ctx.assembly.parts if p.ldraw_id in GROUND_WHEELS and ctx.has_data(p.id)]
+    casters = [p for p in ctx.assembly.parts if p.ldraw_id in GROUND_CASTERS and ctx.has_data(p.id)]
+    if len(wheels) < 2 or not casters:
+        return []
+    w1, w2, cst = wheels[0], wheels[1], casters[0]
+    a, b, c = _contact(ctx, w1), _contact(ctx, w2), _contact(ctx, cst)
+    n = _cross(_sub(b, a), _sub(c, a))
+    size = math.sqrt(_dot(n, n))
+    if size == 0:
+        return []
+    n = tuple(x / size for x in n)
+    if n[1] < 0:
+        n = tuple(-x for x in n)  # point the normal down, into the floor
+    tilt = math.degrees(math.acos(min(1.0, n[1])))
+    out = []
+    inst = ctx.instance(cst.id)
+    if tilt > MAX_TILT_DEG:
+        out.append(
+            ValidationError(
+                code="GEOM_STANCE",
+                message=(
+                    f"the robot leans {tilt:.1f}° on {w1.id}, {w2.id} and {cst.id} "
+                    f"(at most {MAX_TILT_DEG:g}°)"
+                ),
+                module=inst,
+                hint=ctx.module_author_hint(inst),
+                route="module_author",
+                location=Location(
+                    instances=sorted({ctx.instance(w1.id), ctx.instance(w2.id), inst}),
+                    parts=[w1.id, w2.id, cst.id],
+                    at_ldu=_ldu(c),
+                ),
+            )
+        )
+    ground = {w1.id, w2.id, cst.id}
+    for p in ctx.assembly.parts:
+        if p.id in ground or not ctx.has_data(p.id):
+            continue
+        deepest, at = 0.0, None
+        for box in ctx.table.parts[p.ldraw_id].boxes:
+            for q in _corners(*_world_box(box, p.pose)):
+                d = _dot(n, _sub(q, a))
+                if d > deepest:
+                    deepest, at = d, q
+        if at is None or deepest <= _COLLISION_TOL:
+            continue
+        pi = ctx.instance(p.id)
+        out.append(
+            ValidationError(
+                code="GEOM_STANCE",
+                message=f"{p.id} reaches {deepest / HALF_LDU_PER_LDU:g} LDU below the floor",
+                module=pi,
+                hint=ctx.module_author_hint(pi),
+                route="module_author",
+                location=Location(instances=[pi], parts=[p.id], at_ldu=_ldu(at)),
+            )
+        )
+    return out
+
+
+def stance_tilt_deg(assembly: Assembly, table: GeometryTable) -> float | None:
+    """How far the robot leans on its wheels and caster, or None without them."""
     ctx = _Ctx(assembly, table)
-    return _check_data(ctx) + _check_joints(ctx) + _check_collisions(ctx) + _check_gears(ctx)
+    wheels = [p for p in assembly.parts if p.ldraw_id in GROUND_WHEELS and ctx.has_data(p.id)]
+    casters = [p for p in assembly.parts if p.ldraw_id in GROUND_CASTERS and ctx.has_data(p.id)]
+    if len(wheels) < 2 or not casters:
+        return None
+    a, b, c = (_contact(ctx, p) for p in (wheels[0], wheels[1], casters[0]))
+    n = _cross(_sub(b, a), _sub(c, a))
+    return math.degrees(math.acos(min(1.0, abs(n[1]) / math.sqrt(_dot(n, n)))))
+
+
+def check_assembly(assembly: Assembly, table: GeometryTable) -> list[ValidationError]:
+    """Run the geometry checks in order: data, joints, collisions, gear
+    meshes, stance."""
+    ctx = _Ctx(assembly, table)
+    return (
+        _check_data(ctx)
+        + _check_joints(ctx)
+        + _check_collisions(ctx)
+        + _check_gears(ctx)
+        + _check_stance(ctx)
+    )

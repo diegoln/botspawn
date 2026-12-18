@@ -15,6 +15,7 @@ GRID_LDU = 10  # half a stud: socket and mount origins sit on this grid
 POSE_TOLERANCE_LDU = 0.5
 COLLISION_TOLERANCE_LDU = 2
 GEAR_MESH_TOLERANCE_LDU = 0.5
+MAX_TILT_DEG = 3.0  # a robot on wheels + caster may lean this much, no more
 
 
 def gear_center_distance_ldu(t1: int, t2: int) -> float:

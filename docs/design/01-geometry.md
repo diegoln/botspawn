@@ -567,6 +567,7 @@ the new field `ResolvedSpec.checks_run`.
 | `GEOM_CONNECTION_MISSING` | A declared joint is not held: the `via` part is missing, or a hole is not on its axis | `module_author` | error |
 | `GEOM_COLLISION` | Two placed parts' boxes overlap by more than `COLLISION_TOLERANCE_LDU = 2` on every axis, and the pair is not exempt (below) | `module_author` if both parts are in one instance; `designer` between instances | error |
 | `GEOM_GEAR_MESH` | A declared gear mesh is not parallel, or its centre distance is not `(t1 + t2) × 1.25` LDU (that is `(t1 + t2) / 16` studs) within 0.5 LDU, or the two gears' centre planes are more than 0.5 LDU apart | `module_author` | error |
+| `GEOM_STANCE` | The floor plane through the two wheels' and the caster ball's lowest points leans more than 3° (`MAX_TILT_DEG`), or another part reaches more than 2 LDU below that plane | `module_author` | error |
 | `GEOM_NO_GEOMETRY_DATA` | A placed part has no entry in `table.json` | `module_author` | error |
 | `GEOM_NOT_PLACED` | An instance's module has no `place()`; its parts are not geometry-checked | `module_author` | warning |
 | `DESIGN_CHECK_FAILED` | A check or a `place()` raised an exception, or a `SubModel` does not match its module's names | `module_author` | error |
@@ -781,7 +782,10 @@ Recorded 2026-12-18, after stages 1 to 5:
 *   **Caster.** The caster ball is the steel ball `99948` in the socket
     `92911`. Its centre sits 22.5 LDU from its surface, so its bottom is
     about 8.5 LDU (3.4 mm) below the wheels' bottom: the robot would tilt
-    about 2° on a flat floor. No check covers ground contact yet.
+    about 2.2° on a flat floor. `GEOM_STANCE` (added 2026-12-18) checks
+    this: the plane through the two tyres' and the ball's bottoms may lean at
+    most 3° (`MAX_TILT_DEG`), and no other part may reach more than 2 LDU
+    below it.
 *   **Module frame.** A placed module's frame is the brick's own frame
     (brick at the identity pose), not a separate module origin.
 *   **Box regions.** `boxes.json` splits a part with regions (2 to 4 boxes,

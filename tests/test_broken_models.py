@@ -80,3 +80,30 @@ def test_track_13_collides(table, monkeypatch):
     sm = placed.place_drivebase_2wd({"axle_track_studs": 13})
     errs = check_assembly(Assembly(parts=sm.parts, joints=sm.joints, contacts=sm.allowed_contacts), table)
     assert errs and {e.code for e in errs} == {"GEOM_COLLISION"}
+
+
+def test_the_base_leans_about_two_degrees_on_its_caster(base, table):
+    from botspawn.geometry.checks import stance_tilt_deg
+
+    # The steel ball's bottom sits 8.5 LDU below the tyres', 220 LDU behind them.
+    assert stance_tilt_deg(Assembly(parts=base.parts), table) == pytest.approx(2.21, abs=0.01)
+
+
+def test_caster_too_low_leans_the_robot_too_far(base, table):
+    parts = base.parts
+    for pid in ("caster_ball", "caster_socket", "pin_socket_80", "pin_socket_120"):
+        parts = _moved(base.model_copy(update={"parts": parts}), pid, (0, 40, 0))
+    errs = [e for e in _check(base, parts, table) if e.code == "GEOM_STANCE"]
+    assert len(errs) == 1
+    assert "leans 12.4°" in errs[0].message
+    assert errs[0].location.parts == ["wheel_right", "wheel_left", "caster_ball"]
+
+
+def test_part_below_the_floor_is_named(base, table):
+    errs = [
+        e
+        for e in _check(base, _moved(base, "caster_beam_outer", (0, 80, 0)), table)
+        if e.code == "GEOM_STANCE"
+    ]
+    assert [e.location.parts for e in errs] == [["caster_beam_outer"]]
+    assert "below the floor" in errs[0].message
