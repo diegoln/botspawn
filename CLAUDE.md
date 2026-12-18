@@ -1,1 +1,1 @@
-EGM artifact directory: docs/design/01-geometry
+EGM artifact directory: docs/design/02-legs
