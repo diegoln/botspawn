@@ -29,6 +29,20 @@
   "41239": "13-hole beam (drive base, axle_track_studs)",
   "32278": "15-hole beam (axle_track_studs, provisional)",
   "32270": "12-tooth double-bevel gear (gear test)",
-  "32498": "36-tooth double-bevel gear (gear test)"
+  "32498": "36-tooth double-bevel gear (gear test)",
+  "6632": "thin liftarm 1x3 (walker crank)",
+  "60484": "T-beam 3x3 (walker side frame)",
+  "3749": "axle-pin (walker crank pin)",
+  "55013": "8L axle with stop (walker rocker pivot)",
+  "3649": "40T gear (walker crankshaft)",
+  "3648b": "24T gear (walker transfer axle)",
+  "32523": "3-hole beam (walker search range)",
+  "32449": "thin liftarm 1x4 (walker search range)",
+  "32140": "L-beam 2x4 (walker foot arm)",
+  "44294": "7L axle (walker side frame)",
+  "4519": "3L axle (walker coupler-rocker fallback)",
+  "3706": "6L axle (walker mount ties)",
+  "3737": "10L axle (walker transfer axle)",
+  "32123b": "half bush (walker crank spacers)"
  }
 }
