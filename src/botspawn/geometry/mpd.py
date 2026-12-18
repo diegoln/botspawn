@@ -14,6 +14,16 @@ from botspawn.geometry.types import Assembly
 from botspawn.geometry.units import HALF_LDU_PER_LDU
 
 INHERIT = 16  # LDraw colour code for "use the parent's colour"
+RUBBER_BLACK = 256
+
+# Composite LDraw parts written as their pieces, at the pieces' own placement
+# in the composite file. BrickLink Studio's bundled library predates 56145c02
+# (added to LDraw in 2023-06) and silently drops it; the kit has the two
+# pieces separately anyway. Each piece: (LDraw id, colour, its pose in the
+# composite's frame).
+SPLIT_ON_WRITE: dict[str, list[tuple[str, int, Pose]]] = {
+    "56145c02": [("56145", INHERIT, Pose()), ("44309", RUBBER_BLACK, Pose())],
+}
 
 
 def _num(half: int) -> str:
@@ -46,6 +56,13 @@ def write_mpd(assembly: Assembly, header: dict[str, str], name: str = "model") -
             if assembly.instance_of(part.id) != inst:
                 continue
             lines.append(f"0 !BOTSPAWN ID {part.id}")
-            lines.append(_type1(part.colour, to_local @ part.pose, f"{part.ldraw_id}.dat"))
+            local = to_local @ part.pose
+            pieces = SPLIT_ON_WRITE.get(part.ldraw_id)
+            if pieces is None:
+                lines.append(_type1(part.colour, local, f"{part.ldraw_id}.dat"))
+                continue
+            for ldraw, colour, at in pieces:
+                c = part.colour if colour == INHERIT else colour
+                lines.append(_type1(c, local @ at, f"{ldraw}.dat"))
         lines.append("")
     return "\n".join(lines)

@@ -69,3 +69,29 @@ def test_ir_sensor_on_a_drive_base_socket(socket):
     geom = [e for e in rs.errors if e.code.startswith("GEOM_")]
     assert geom == []
     assert {"name": "check_geometry", "status": "ran"} in [c.model_dump() for c in rs.checks_run]
+
+
+def test_wheels_are_written_as_hub_and_tyre():
+    """Studio's bundled library has no 56145c02, so the .mpd carries its two
+    pieces, each at the composite's pose."""
+    from pathlib import Path
+
+    from botspawn.geometry.mpd import SPLIT_ON_WRITE, write_mpd
+
+    spec = RobotSpec(name="t", task="drive", kit="45544-45560",
+                     modules=[ModuleInstance(id="drive", module="drivebase.2wd",
+                                             ports={"left_motor": "B", "right_motor": "C"})])
+    text = write_mpd(validate(spec).assembly, {})
+    lines = text.splitlines()
+    assert "56145c02.dat" not in text
+    for side in ("left", "right"):
+        i = lines.index(f"0 !BOTSPAWN ID drive/wheel_{side}")
+        hub, tyre = lines[i + 1].split(), lines[i + 2].split()
+        assert (hub[-1], tyre[-1]) == ("56145.dat", "44309.dat")
+        assert hub[2:14] == tyre[2:14]
+    # The split matches the composite file in the committed library.
+    lib = Path(__file__).parents[1] / "data/ldraw/library/parts"
+    for composite, pieces in SPLIT_ON_WRITE.items():
+        refs = [ln.split() for ln in (lib / f"{composite}.dat").read_text().splitlines() if ln.startswith("1 ")]
+        assert [(r[-1], int(r[1])) for r in refs] == [(f"{p}.dat", c) for p, c, _ in pieces]
+        assert all(r[2:14] == ["0", "0", "0", "1", "0", "0", "0", "1", "0", "0", "0", "1"] for r in refs)
