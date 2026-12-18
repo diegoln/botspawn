@@ -611,12 +611,13 @@ mount (Open Questions 1 and 2).
         pins into the riser's long arm at (3, 5), (3, 6) and (3, 7);
     *   a brace, 9L `40490` in the same layer, x = 1, y 7 to 15, with a 2L
         pin into the riser's short arm at (1, 8);
-    *   a top tie, 7L `32524` at −90 to −110, y = 15, x −3 to 3, pinned to
-        the strut's and the brace's top holes and to the rail at x = −3 and
-        −1;
-    *   a rail, 9L `40490` at −110 to −130, y = 15, x −8 to 0, with a 2L
-        pin into every brick side hole it crosses (a 3L pin at x = −1,
-        where the top tie's pin shares the hole).
+    *   a top tie, 9L `40490` at −90 to −110, y = 15, x −1 to 7, pinned to
+        the strut's and the brace's top holes and to the rail at x = −1 and
+        0; it runs on past the brick's front, and its holes at x = 7 and 5
+        are the sensor socket;
+    *   a rail, 7L `32524` at −110 to −130, y = 15, x −6 to 0, with a 2L
+        pin into every brick side hole it crosses (a 3L pin where the top
+        tie's pin shares the hole).
 
     The top tie, the strut and the brace pin to each other at (3, 15),
     (1, 15) and (1, 8), a triangle, so the rail and the brick cannot
@@ -660,9 +661,13 @@ mount (Open Questions 1 and 2).
     At W = 22 the safe range is +0.75 to −1.25. Tier 1 checks the estimate
     ± `COM_X_BAND_STUDS = 0.75`, sampled at the estimate and both edges,
     which at the target spans +0.35 to −1.15.
-*   **Sensor socket.** The front frame-to-frame member provides a
-    `beam_face` socket, so `sensor.ir_front` attaches unchanged, and a test
-    proves it.
+*   **Sensor socket (stage 4).** The walker has no front frame-to-frame
+    member, so its `front` socket (`beam_face`) is the right top tie's
+    inner face at x = 7 and 5, y = 15, with x toward the rear and z
+    inward, as drivebase.2wd's `top`. `sensor.ir_front` attaches
+    unchanged: its beam lies against the tie, in front of the brick, and
+    the sensor faces forward. A test validates a walker with the sensor on
+    it.
 
 ### Motor, mount and frame spacing
 
@@ -673,8 +678,8 @@ are LDU from the side frame's centre plane, negative inward.
 | Offset (LDU) | Part | Where in the leg plane |
 |---|---|---|
 | −90 to −110 | riser, L-beam `32526` 3x5 | long arm (3, 4) to (3, 8), short arm to (1, 8) |
-| −90 to −110 | top tie `32524` 7L (stage 4) | (−3, 15) to (3, 15) |
-| −110 to −130 | strut `32525` 11L, brace `40490` 9L, rail `40490` 9L (stage 4) | strut (3, 5) to (3, 15), brace (1, 7) to (1, 15), rail (−8, 15) to (0, 15) |
+| −90 to −110 | top tie `40490` 9L (stage 4) | (−1, 15) to (7, 15) |
+| −110 to −130 | strut `32525` 11L, brace `40490` 9L, rail `32524` 7L (stage 4) | strut (3, 5) to (3, 15), brace (1, 7) to (1, 15), rail (−6, 15) to (0, 15) |
 | −110 to −130 | outer mount beam `32525` 11L | (−1, 4) to (9, 4) |
 | −130 to −210 | large motor `95658`, output on (0, 4), body forward | hub (−1.5 to 5, 2.5 to 6.5), body (5 to 12, 4.5 to 9.5) |
 | −190 to −210 | inner mount beam `32525` 11L | (−1, 4) to (9, 4) |

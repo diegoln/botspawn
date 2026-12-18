@@ -39,6 +39,8 @@ from botspawn.modules.locomotion.frame import (
 )
 from botspawn.modules.locomotion.links import UnbuildableLeg, leg_parts
 from botspawn.modules.placed import _Builder
+from botspawn.spec import ModuleInstance, RobotSpec
+from botspawn.validators.base import validate
 
 DEFAULTS = {p.name: p.default for p in walker4.WALKER4.info.params}
 
@@ -355,3 +357,25 @@ def test_an_unbuildable_leg_names_its_field(field, value):
     with pytest.raises(UnbuildableLeg) as e:
         leg_parts(DEFAULT_LEG.with_field(field, value))
     assert e.value.field == field
+
+
+def test_the_ir_sensor_attaches_to_the_front_socket(walker_table):
+    spec = RobotSpec(
+        name="t",
+        task="walk forward and stop before a wall",
+        kit="45544-45560",
+        modules=[
+            ModuleInstance(id="walker", module=walker4.MODULE_ID,
+                           ports={"left_drive": "B", "right_drive": "C"}),
+            ModuleInstance(id="eye", module="sensor.ir_front", attach_to="walker.front", ports={"distance": "S4"}),
+        ],
+    )
+    rs = validate(spec)
+    assert [e for e in rs.errors if e.code.startswith("GEOM_")] == []
+    assert {"name": "check_geometry", "status": "ran"} in [c.model_dump() for c in rs.checks_run]
+    eye = [p for p in rs.assembly.parts if p.id.startswith("eye/")]
+    assert eye and all(_x(rs.assembly, p) > 0 for p in eye)  # on the right, in front of the brick
+
+
+def _x(asm: Assembly, part: PlacedPart) -> float:
+    return FloatFrame.of(part.pose).apply((0, 0, 0))[0]

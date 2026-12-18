@@ -30,6 +30,7 @@ from botspawn.modules.base import (
     ModuleInfo,
     ParamSpec,
     ResolvedModule,
+    Socket,
 )
 from botspawn.modules.locomotion.frame import (
     ALONG_X,
@@ -45,10 +46,12 @@ from botspawn.modules.locomotion.frame import (
     DARK_GREY,
     GEAR_TEETH,
     L_MOUNT_IN,
+    L_TIE,
     MOTOR_L,
     MOTOR_L_MASS_G,
     PIN3,
     REST_AT,
+    SOCKET_HOLES_X,
     W_STUDS,
     H,
     SideBuilder,
@@ -58,7 +61,7 @@ from botspawn.modules.locomotion.frame import (
     part_centre,
 )
 from botspawn.modules.locomotion.links import leg_parts, place_leg
-from botspawn.modules.placed import _Builder
+from botspawn.modules.placed import _Builder, _socket
 
 MODULE_ID = "locomotion.walker4_crank"
 
@@ -158,6 +161,14 @@ def _build(p: dict[str, Any], table: GeometryTable) -> tuple[SubModel, Mechanism
     for side in sides.values():
         side.brick_mount("brick", brick_x)
 
+    # The sensor socket: the right top tie's inner face at its two front
+    # holes, x toward the rear and z inward, as drivebase.2wd's `top`.
+    right = sides["right"]
+    hole_at = [right.point(right.front, (x, BRICK_ROW_Y), L_TIE) for x in SOCKET_HOLES_X]
+    socket = _socket(b, "front", [("right_top_tie", at) for at in hole_at],
+                     origin=right.point(right.front, (SOCKET_HOLES_X[0], BRICK_ROW_Y), L_TIE - 10),
+                     x=(0, 0, 1), z=(-1, 0, 0))
+
     mechanism = [pid for s in sides.values() for pid in s.mechanism]
     meshes = [m for s in sides.values() for m in s.meshes]
     sub = SubModel(
@@ -169,6 +180,7 @@ def _build(p: dict[str, Any], table: GeometryTable) -> tuple[SubModel, Mechanism
             "right_drive": DevicePlacement(part="right_motor", facing=(1, 0, 0)),
         },
         mechanism_parts=mechanism,
+        sockets=[socket],
     )
     crankshafts = []
     for name, _ in SIDES:
@@ -225,6 +237,7 @@ def resolve(p: dict[str, Any]) -> ResolvedModule:
     return ResolvedModule(
         module_id=MODULE_ID,
         parts={MOTOR_L: 2},
+        sockets=[Socket(name="front", kind="beam_face", load_capacity="light")],
         devices=[
             Device(role="left_drive", kind=DeviceKind.MOTOR_LARGE),
             Device(role="right_drive", kind=DeviceKind.MOTOR_LARGE),
@@ -260,6 +273,7 @@ WALKER4 = Module(
                       description="Left crank angle the model is built at, degrees.", default=0.0, min=0.0, max=360.0),
         ],
         mounts_on=None,
+        provides_sockets=["front:beam_face"],
     ),
     resolve=resolve,
     tags=["drive", "root", "legs"],

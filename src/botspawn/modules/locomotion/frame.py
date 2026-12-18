@@ -78,14 +78,16 @@ CENTRE_PINS = ((0, 4), (3, 4), (5, 4))
 # plane with its side-hole row at leg y = BRICK_ROW_Y, its bottom just above
 # the motors (y 9.5). Each side holds it by a rail pinned into the brick's
 # side wall, tied to the riser through a strut, a brace and a top tie that
-# make a triangle: (3, 15), (1, 15), (1, 8).
+# make a triangle: (3, 15), (1, 15), (1, 8). The top tie runs on past the
+# brick's front; its holes at x = 7 and 5 are the IR sensor's socket.
 BRICK_ROW_Y = 15
 L_TIE, L_RAIL = -100, -120  # the top tie beside the riser; strut, brace and rail beside the mount
 STRUT_AT, BRACE_AT = 3, 1  # x of the 11L strut (y 5 to 15) and the 9L brace (y 7 to 15)
 STRUT_PINS_Y = (5, 6, 7)  # into the riser's long arm
-RAIL_HOLES_X = tuple(range(-8, 1))  # the 9L rail
-TIE_HOLES_X = tuple(range(-3, 4))  # the 7L top tie
-TIE_RAIL_PINS_X = (-3, -1)
+RAIL_HOLES_X = tuple(range(-6, 1))  # the 7L rail
+TIE_HOLES_X = tuple(range(-1, 8))  # the 9L top tie
+TIE_RAIL_PINS_X = (-1, 0)
+SOCKET_HOLES_X = (7, 5)  # the top tie's holes for the sensor socket, front first
 BRICK_HOLES_STUDS = (-4, -3, -2, 2, 3, 4)  # the brick's side holes at its top row, fore (+) of its centre
 BRICK_X_CHOICES = (-5, -4, -3)  # the brick's centre along the rail, leg x
 
@@ -323,11 +325,13 @@ class SideBuilder:
         strut's and the brace's top holes and the rail's; the rail takes a
         pin into every brick side hole it crosses (a 3L pin where the top
         tie's pin is in the same hole)."""
+        assert {STRUT_AT, BRACE_AT, *TIE_RAIL_PINS_X, *SOCKET_HOLES_X} <= set(TIE_HOLES_X)
         S = self.front
         self.plain("strut", BEAM11, S, (STRUT_AT, BRICK_ROW_Y - 5), L_RAIL, VERTICAL, colour=DARK_GREY)
         self.plain("brace", BEAM9, S, (BRACE_AT, BRICK_ROW_Y - 4), L_RAIL, VERTICAL, colour=DARK_GREY)
-        self.plain("top_tie", BEAM7, S, (0, BRICK_ROW_Y), L_TIE, ALONG_X, colour=DARK_GREY)
-        self.plain("rail", BEAM9, S, (-4, BRICK_ROW_Y), L_RAIL, ALONG_X, colour=DARK_GREY)
+        mid = lambda holes: (holes[0] + holes[-1]) // 2
+        self.plain("top_tie", BEAM9, S, (mid(TIE_HOLES_X), BRICK_ROW_Y), L_TIE, ALONG_X, colour=DARK_GREY)
+        self.plain("rail", BEAM7, S, (mid(RAIL_HOLES_X), BRICK_ROW_Y), L_RAIL, ALONG_X, colour=DARK_GREY)
         between = (L_TIE + L_RAIL) / 2
         for y in STRUT_PINS_Y:
             self.pin(f"pin_strut_{y}", S, (STRUT_AT, y), between, "riser", "strut")
