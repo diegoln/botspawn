@@ -42,15 +42,23 @@ def _file_name(instance: str) -> str:
     return instance.replace("/", "_") + ".ldr"
 
 
+def _file_header(file_name: str) -> list[str]:
+    # Studio's importer only resolves a sub-model reference when the sub-file
+    # carries the standard `0 Name:` header; without it the reference falls
+    # through to the parts library and the import hangs.
+    return [f"0 Name: {file_name}", "0 Author: Botspawn"]
+
+
 def write_mpd(assembly: Assembly, header: dict[str, str], name: str = "model") -> str:
     """The .mpd text. `header` becomes `0 !BOTSPAWN <KEY> <value>` lines."""
-    lines = [f"0 FILE {name}.ldr", f"0 {name}", "0 !BOTSPAWN SCHEMA 1"]
+    lines = [f"0 FILE {name}.ldr", f"0 {name}", *_file_header(f"{name}.ldr"), "0 !BOTSPAWN SCHEMA 1"]
     lines += [f"0 !BOTSPAWN {k.upper()} {v}" for k, v in header.items()]
     for inst, placement in assembly.instances.items():
         lines.append(_type1(INHERIT, placement.pose, _file_name(inst)))
-    lines.append("")
+    lines.append("0 NOFILE")
     for inst, placement in assembly.instances.items():
         lines += [f"0 FILE {_file_name(inst)}", f"0 {inst} ({placement.module_type})"]
+        lines += _file_header(_file_name(inst))
         to_local = placement.pose.inverse()
         for part in assembly.parts:
             if assembly.instance_of(part.id) != inst:
@@ -64,5 +72,5 @@ def write_mpd(assembly: Assembly, header: dict[str, str], name: str = "model") -
             for ldraw, colour, at in pieces:
                 c = part.colour if colour == INHERIT else colour
                 lines.append(_type1(c, local @ at, f"{ldraw}.dat"))
-        lines.append("")
-    return "\n".join(lines)
+        lines.append("0 NOFILE")
+    return "\n".join(lines) + "\n"

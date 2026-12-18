@@ -27,7 +27,9 @@ def test_reference_spec_validates_ok(tmp_path, capsys):
     assert bom["schema_version"] == 1 and bom["parts"]
     assert findings["schema_version"] == 1
     assert {c["name"] for c in findings["checks_run"]} >= {"check_ports", "check_geometry"}
-    assert (out / "model.mpd").read_text().startswith("0 FILE model.ldr\n0 model\n0 !BOTSPAWN SCHEMA 1\n")
+    assert (out / "model.mpd").read_text().startswith(
+        "0 FILE model.ldr\n0 model\n0 Name: model.ldr\n0 Author: Botspawn\n0 !BOTSPAWN SCHEMA 1\n"
+    )
 
 
 def test_exit_code_is_1_on_an_error(tmp_path):
