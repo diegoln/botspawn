@@ -2,11 +2,11 @@
   "_comment": "Seed catalog of the Technic parts the module library uses. LDraw ids are the standard ones; geometry is in studs/teeth/mm. Extend as modules need more parts.",
   "parts": [
     {"ldraw_id": "95646c01", "name": "EV3 Intelligent Brick", "kind": "brick"},
-    {"ldraw_id": "95658c01", "name": "EV3 Large Motor", "kind": "motor_large"},
+    {"ldraw_id": "95658", "name": "EV3 Large Motor", "kind": "motor_large"},
     {"ldraw_id": "99455c01", "name": "EV3 Medium Motor", "kind": "motor_medium"},
     {"ldraw_id": "95650c01", "name": "EV3 Color Sensor", "kind": "sensor_color"},
     {"ldraw_id": "95648c01", "name": "EV3 Touch Sensor", "kind": "sensor_touch"},
-    {"ldraw_id": "95654c01", "name": "EV3 Infrared Sensor", "kind": "sensor_ir"},
+    {"ldraw_id": "95654", "name": "EV3 Infrared Sensor", "kind": "sensor_ir"},
     {"ldraw_id": "95652c01", "name": "EV3 Ultrasonic Sensor", "kind": "sensor_ultrasonic"},
     {"ldraw_id": "99380c01", "name": "EV3 Gyro Sensor", "kind": "sensor_gyro"},
 

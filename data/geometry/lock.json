@@ -3,15 +3,15 @@
  "_comment": "Pins for the geometry inputs and the parts to extract. `collect` (run by the owner on a full library) fills the ldraw and shadow pins; the part list grows in stage 5 when place() is written.",
  "pyldraw3": "1.7.0",
  "ldraw": {
-  "release": null,
-  "archive_sha256": null
+  "release": "2026-11",
+  "archive_sha256": "5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241"
  },
  "shadow": {
-  "commit": null
+  "commit": "9b1131fb1991f8c0bfc072325e4e12f6271aba35"
  },
  "parts": {
   "95646c01": "EV3 brick (drive base)",
-  "95658c01": "EV3 large motor (drive base)",
+  "95658": "EV3 large motor (drive base)",
   "56145c02": "wheel 43.2 x 22 with tyre (drive base)",
   "32474": "caster ball (drive base)",
   "92911": "caster ball socket (drive base)",
@@ -19,7 +19,7 @@
   "6558": "3L pin (drive base)",
   "32073": "5L axle (drive base)",
   "3713": "bush (drive base)",
-  "95654c01": "EV3 IR sensor (sensor.ir_front)",
+  "95654": "EV3 IR sensor (sensor.ir_front)",
   "32316": "5-hole beam (sensor.ir_front)",
   "2780": "pin (drive base, sensor.ir_front)",
   "32524": "7-hole beam (drive base)",

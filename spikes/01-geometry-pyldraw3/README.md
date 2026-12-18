@@ -49,8 +49,8 @@ python -I model.py <ldraw-library> <shadow-library>
    still says "complete". Tests must assert the expected connector count per
    part, and the official part files are required.
 4. **29 of our 49 catalog parts have shadow data.** Missing: every EV3
-   assembly (brick 95646c01, motors 95658c01 and 99455c01, sensors 95648c01,
-   95650c01, 95652c01, 95654c01, 99380c01), the cables, wheels 56145c02 and
+   assembly (brick 95646c01, motors 95658 and 99455c01, sensors 95648c01,
+   95650c01, 95652c01, 95654, 99380c01), the cables, wheels 56145c02 and
    56908c01, and 32039, 32123b, 32270, 3647, 3648, 3713, 4716. Some EV3
    sub-parts (motor hubs and backs, sensor backs, brick shell) do have shadow
    files, so part of the EV3 data can be assembled from them; the rest is our

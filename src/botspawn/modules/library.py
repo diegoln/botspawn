@@ -25,11 +25,11 @@ from botspawn.modules.base import (
 
 # ldraw ids used below (see data/parts.json)
 BRICK = "95646c01"
-MOTOR_L = "95658c01"
+MOTOR_L = "95658"
 MOTOR_M = "99455c01"
 COLOR = "95650c01"
 TOUCH = "95648c01"
-IR = "95654c01"
+IR = "95654"
 ULTRA = "95652c01"
 GYRO = "99380c01"
 BEAM5, BEAM7, BEAM9, BEAM11, BEAM13 = "32316", "32524", "40490", "32525", "41239"

@@ -485,7 +485,7 @@ and four pins, with `place(params)` like any module (it takes no parameters
 today). Two pins hold the sensor to the beam; the other two stick out of the
 beam's far face and form the mount. It is the only module that exercises a
 socket frame, the attach formula and checks between two modules in step 1.
-The IR sensor part (`95654c01`) needs override connectors, which the
+The IR sensor part (`95654`) needs override connectors, which the
 override file has to cover anyway for the motors and the brick.
 
 ### Attaching a module to a socket
@@ -685,7 +685,7 @@ Changes to `loop.py`, kept small because the engine extraction is deferred:
     colours, because no check in step 1 needs colour; `PlacedPart.colour` is
     used only by the viewer.
 *   `data/idmap.json` maps Rebrickable ids to LDraw ids where they differ
-    (assemblies such as `95658c01`, variants such as `32123b`) and names the
+    (assemblies, variants such as `32123b`) and names the
     cables, which are inventory lines with no LDraw file and are never placed.
     The made-up ids `ev3cable25/35/50` are replaced by the real ones.
 *   `load_inventory` stops raising when the inventory lists a part the catalog

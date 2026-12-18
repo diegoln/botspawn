@@ -4,11 +4,11 @@
   "source": "SEED — approximate counts from memory of the 31313 inventory. Verify against Rebrickable (set 31313-1) before trusting the inventory validator for a real build.",
   "lines": [
     {"ldraw_id": "95646c01", "qty": 1},
-    {"ldraw_id": "95658c01", "qty": 2},
+    {"ldraw_id": "95658", "qty": 2},
     {"ldraw_id": "99455c01", "qty": 1},
     {"ldraw_id": "95650c01", "qty": 1},
     {"ldraw_id": "95648c01", "qty": 1},
-    {"ldraw_id": "95654c01", "qty": 1},
+    {"ldraw_id": "95654", "qty": 1},
     {"ldraw_id": "ev3cable25", "qty": 4},
     {"ldraw_id": "ev3cable35", "qty": 2},
     {"ldraw_id": "ev3cable50", "qty": 1},
