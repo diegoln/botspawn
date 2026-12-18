@@ -125,7 +125,7 @@ per-part geometry table (`data/geometry/table.json`). See
 
 ```bash
 uv run botspawn validate examples/reference.json --out out/reference
-# writes model.mpd (open it in Studio or LDCad), bom.json and findings.json
+# writes model.mpd (open it in LeoCAD or LDCad), bom.json and findings.json
 ```
 
 The table is derived from LDraw files committed in `data/ldraw/`:

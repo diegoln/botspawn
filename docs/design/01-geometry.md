@@ -7,9 +7,9 @@
     owner's own sets (45544 + 45560, see "Departures found during
     implementation"), imported from Rebrickable; `table.json` is generated
     from the owner's `collect` run; `drivebase.2wd` and `sensor.ir_front` are
-    placed and the reference validates with no findings. Still open: the
-    inventory's `NOTICE.md`, the placed-module and broken-model test files,
-    and stage 6 (the owner's one look).
+    placed and the reference validates with no findings. Stage 6 done on
+    2026-12-18: the owner opened `model.mpd` in LeoCAD and signed off ("all
+    good"). Step 1 is complete.
 *   **Date:** 2026-12-03
 *   **Inputs:** [brainstorm_intake.md](01-geometry/brainstorm_intake.md) (context, spike,
     the owner's four brainstorm answers),
@@ -168,6 +168,10 @@ The proposed solution:
 *   **Q3. Viewer.** G1 names BrickLink Studio because it runs on macOS and
     opens `.mpd` files. If the owner prefers another viewer, the only change
     is the README line that names it.
+    **Answered 2026-12-18:** LeoCAD. Studio 2.0 (2.26.11) on the owner's Mac
+    hung at 100% on Import model for every file, even a one-brick `3001`
+    file, so the one look was done in LeoCAD 26.09, which opens `.mpd`
+    directly with its own parts library.
 
 ## Critical User Journeys (CUJs)
 
@@ -179,7 +183,7 @@ The proposed solution:
     out/reference`.
 *   **Then**: the command prints `OK` and the list of checks with their status
     (`ran`, `failed` or `skipped`); it writes `model.mpd`, `bom.json` and
-    `findings.json` to `out/reference/`; `model.mpd` opens in Studio as one
+    `findings.json` to `out/reference/`; `model.mpd` opens in an LDraw viewer as one
     model with the drive base and the IR sensor as two sub-models; the owner
     checks the G1 list. This is a one-time sign-off. Later changes are covered
     by the tests.
@@ -791,6 +795,12 @@ Recorded 2026-12-18, after stages 1 to 5:
 *   **Track choices.** `drivebase.2wd`'s axle track is 14 to 17 studs. At 13
     the wheels collide with the frame; 18 passes the checks but leaves too
     little of the hub engaged, so it is left out.
+*   **Wheels written as hub + tyre.** Studio's bundled library has no
+    `56145c02`, so `write_mpd` writes each wheel as `56145` plus `44309`
+    (colour 256) at the same pose (`SPLIT_ON_WRITE`). The table and the
+    checks still use `56145c02`.
+*   **Sub-file headers.** Each `0 FILE` sub-model now carries `0 Name:` and
+    `0 Author:` lines and ends with `0 NOFILE`, as the LDraw MPD spec expects.
 
 ## Alternatives Considered
 
