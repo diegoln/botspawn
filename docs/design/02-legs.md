@@ -429,8 +429,14 @@ branch (a guard against solver bugs and near-singular samples), and checks
 every link length within `LENGTH_TOL_STUDS = 0.01`.
 
 `nearest_passing(template, field, gate)` tries one field's values across
-its `links.py` range, nearest first, and returns the first that passes.
-Tier 1's hints and the search both use it.
+its `links.py` range, nearest first (on a tie, the larger value first),
+and returns the first that passes. Tier 1's hints and the search both use
+it. Until `links.py` exists (stage 4) the ranges are the search space's,
+`FIELD_RANGES` in `model/linkage.py`.
+
+For the search, `planar_family` solves each four-bar once with the same
+circle intersection as `solve` and measures every foot choice as a
+transform of the solved joints; a test checks it against `planar_metrics`.
 
 `place()`, tier 1 and the search call `solve`, so the LDraw file at the
 build angle is the state tier 1 starts from.
@@ -820,8 +826,11 @@ fake gates.
 *   **Records**: `search.jsonl` has one line per candidate that reached a
     gate (pruned templates are counted, not listed): parameters, last gate
     passed, metrics, codes.
-*   **Budget**: `budget_s = 120`. Stage 0 times the planar gate in pure
-    Python; the result says whether the space was exhausted.
+*   **Budget**: `budget_s = 120`. Stage 0 timed the planar gate in pure
+    Python (`scripts/time_planar_gate.py`): the whole space takes about
+    5.5 s on the cloud session; 1,310 of the 2,695 four-bars classify and
+    21 templates pass the planar gate, so the later gates see few
+    candidates and the space is exhausted well inside the budget.
 
 ### Outputs
 
@@ -1111,8 +1120,9 @@ Code:
     no tipping with the centre of mass at both band edges.
 6.  **Broken copies**, each a spec fixture in `tests/fixtures/`:
     *   rocker 6: `SIM_LINKAGE_LOCK`, `rocker_span_studs`, increase, phase;
-    *   coupler 3, rocker 9 (transmission under 20°, found in stage 0):
-        `SIM_LOW_TRANSMISSION`;
+    *   pivot dy 7 (transmission 7.9°, found in stage 0; draft 3's
+        coupler 3, rocker 9 keeps 39°): `SIM_LOW_TRANSMISSION`, nearest
+        passing pivot dy 8;
     *   foot along 4, across 1 (lift under 1): `SIM_RANGE_SHORT`;
     *   side phase 0: `SIM_TIPS`;
     *   centre-of-mass target +1.5 (a test-only override): `SIM_TIPS`;
