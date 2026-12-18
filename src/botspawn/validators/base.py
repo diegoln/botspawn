@@ -20,7 +20,7 @@ from botspawn.core.findings import (  # re-exported: imports keep working
     ValidationError,
 )
 from botspawn.geometry.units import gear_center_distance_studs
-from botspawn.inventory.catalog import load_catalog, load_inventory
+from botspawn.inventory.catalog import expand_assemblies, load_catalog, load_inventory
 from botspawn.inventory.parts import Inventory
 from botspawn.modules.base import (
     DeviceKind,
@@ -289,11 +289,13 @@ def check_inventory(rs: ResolvedSpec, inventory: Inventory | None = None) -> lis
     inv = inventory or load_inventory(rs.spec.kit)
     catalog = load_catalog()
     errors: list[ValidationError] = []
-    for pid, need in sorted(rs.total_parts().items()):
+    for pid, need in sorted(expand_assemblies(rs.total_parts()).items()):
         have = inv.qty(pid)
         if need > have:
             name = catalog.get(pid).name if pid in catalog else pid
-            culprits = [i for i, r in rs.resolved.items() if pid in r.parts]
+            culprits = [
+                i for i, r in rs.resolved.items() if pid in expand_assemblies(dict(r.parts))
+            ]
             errors.append(
                 ValidationError(
                     code="INVENTORY_SHORT",
@@ -441,7 +443,7 @@ def check_task_coverage(rs: ResolvedSpec) -> list[ValidationError]:
             ValidationError(
                 code="TASK_NEEDS_DISTANCE_SENSOR",
                 message="sumo needs to find the opponent",
-                hint="Add sensor.ir_front (31313) or sensor.ultrasonic_front (45544).",
+                hint="Add sensor.ir_front or sensor.ultrasonic_front.",
                 severity="warning",
             )
         )

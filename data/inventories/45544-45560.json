@@ -1,0 +1,691 @@
+{
+  "id": "45544-45560",
+  "name": "LEGO MINDSTORMS EV3 Education Core 45544 + Expansion 45560, with an extra Medium Motor 99455, IR Beacon 45508 and IR Sensor 45509",
+  "source": "Rebrickable CSV downloads, sets 45544-1 (inventory version 2), 45560-1 (v1), 45508-1 (v1) and 45509-1 (v1), downloaded 2026-12-17; sha256 inventories.csv.gz=d6940d9c38f66e199d2ec311b5db8eb60ad0265a8638f7a962f1108e70820087, inventory_parts.csv.gz=6b81701ff50907356639b01e32ace11519768a4e7ac98d84a0f0884335850db8, parts.csv.gz=f2dc9e524c3a10bef698f4c4c15bde48a5f56f728daa730558c762e3e46c38a0. Plus one 99455 (Medium Motor) bought separately. Spare parts excluded; counts summed over colours and sets. Terms: data/inventories/NOTICE.md.",
+  "lines": [
+    {
+      "ldraw_id": "10197",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "10288",
+      "qty": 5
+    },
+    {
+      "ldraw_id": "10916",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "10928",
+      "qty": 6
+    },
+    {
+      "ldraw_id": "11145",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "11478",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "11946",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "11947",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "11954",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "13971",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "14149",
+      "qty": 28
+    },
+    {
+      "ldraw_id": "15038",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "2654",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "2736",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "2780",
+      "qty": 230
+    },
+    {
+      "ldraw_id": "2815",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "32002",
+      "qty": 6
+    },
+    {
+      "ldraw_id": "32005a",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "32009",
+      "qty": 10
+    },
+    {
+      "ldraw_id": "32013",
+      "qty": 10
+    },
+    {
+      "ldraw_id": "32014",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "32015",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "32016",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "32034",
+      "qty": 9
+    },
+    {
+      "ldraw_id": "32039",
+      "qty": 22
+    },
+    {
+      "ldraw_id": "32054",
+      "qty": 22
+    },
+    {
+      "ldraw_id": "32062",
+      "qty": 32
+    },
+    {
+      "ldraw_id": "32072",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "32073",
+      "qty": 14
+    },
+    {
+      "ldraw_id": "32123b",
+      "qty": 26
+    },
+    {
+      "ldraw_id": "32138",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "32140",
+      "qty": 18
+    },
+    {
+      "ldraw_id": "32184",
+      "qty": 12
+    },
+    {
+      "ldraw_id": "32198",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "32269",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "32270",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "32271",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "32278",
+      "qty": 19
+    },
+    {
+      "ldraw_id": "32291",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "32316",
+      "qty": 9
+    },
+    {
+      "ldraw_id": "32348",
+      "qty": 6
+    },
+    {
+      "ldraw_id": "32449",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "32494",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "32498",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "32523",
+      "qty": 31
+    },
+    {
+      "ldraw_id": "32524",
+      "qty": 20
+    },
+    {
+      "ldraw_id": "32525",
+      "qty": 10
+    },
+    {
+      "ldraw_id": "32526",
+      "qty": 12
+    },
+    {
+      "ldraw_id": "32556",
+      "qty": 20
+    },
+    {
+      "ldraw_id": "32557",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "33299a",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "3648b",
+      "qty": 7
+    },
+    {
+      "ldraw_id": "3649",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "3673",
+      "qty": 10
+    },
+    {
+      "ldraw_id": "3705",
+      "qty": 9
+    },
+    {
+      "ldraw_id": "3706",
+      "qty": 5
+    },
+    {
+      "ldraw_id": "3707",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "3708",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "3713",
+      "qty": 55
+    },
+    {
+      "ldraw_id": "3737",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "3749",
+      "qty": 14
+    },
+    {
+      "ldraw_id": "3941",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "4032a",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "40490",
+      "qty": 13
+    },
+    {
+      "ldraw_id": "41239",
+      "qty": 6
+    },
+    {
+      "ldraw_id": "41669",
+      "qty": 7
+    },
+    {
+      "ldraw_id": "41677",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "41678",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "4185",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "41897",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "42003",
+      "qty": 12
+    },
+    {
+      "ldraw_id": "42610",
+      "qty": 7
+    },
+    {
+      "ldraw_id": "42806",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "43093",
+      "qty": 77
+    },
+    {
+      "ldraw_id": "43857",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "44294",
+      "qty": 7
+    },
+    {
+      "ldraw_id": "44309",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "44771",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "44809",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "4519",
+      "qty": 26
+    },
+    {
+      "ldraw_id": "45544bc",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "45590",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "4716",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "48989",
+      "qty": 16
+    },
+    {
+      "ldraw_id": "50163",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "54187",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "54190",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "54572",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "55013",
+      "qty": 8
+    },
+    {
+      "ldraw_id": "55615",
+      "qty": 8
+    },
+    {
+      "ldraw_id": "55805",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "55806",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "55982",
+      "qty": 5
+    },
+    {
+      "ldraw_id": "56145",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "56908",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "57519",
+      "qty": 6
+    },
+    {
+      "ldraw_id": "57539",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "57585",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "59426",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "59443",
+      "qty": 10
+    },
+    {
+      "ldraw_id": "59900",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "60483",
+      "qty": 10
+    },
+    {
+      "ldraw_id": "60484",
+      "qty": 6
+    },
+    {
+      "ldraw_id": "60485",
+      "qty": 7
+    },
+    {
+      "ldraw_id": "61903",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "62462",
+      "qty": 6
+    },
+    {
+      "ldraw_id": "62821b",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "63869",
+      "qty": 8
+    },
+    {
+      "ldraw_id": "64178",
+      "qty": 7
+    },
+    {
+      "ldraw_id": "64179",
+      "qty": 12
+    },
+    {
+      "ldraw_id": "64391",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "64392",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "64393",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "64394",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "64680",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "64681",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "64682",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "64683",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "64781",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "6536",
+      "qty": 12
+    },
+    {
+      "ldraw_id": "6538b",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "6539",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "6542b",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "6553",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "6558",
+      "qty": 63
+    },
+    {
+      "ldraw_id": "6575",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "6587",
+      "qty": 18
+    },
+    {
+      "ldraw_id": "6589",
+      "qty": 5
+    },
+    {
+      "ldraw_id": "6628",
+      "qty": 8
+    },
+    {
+      "ldraw_id": "6629",
+      "qty": 6
+    },
+    {
+      "ldraw_id": "6632",
+      "qty": 10
+    },
+    {
+      "ldraw_id": "6641",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "72156",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "78c19",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "85543",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "85544",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "85545",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "85546",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "87080",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "87082",
+      "qty": 6
+    },
+    {
+      "ldraw_id": "87083",
+      "qty": 10
+    },
+    {
+      "ldraw_id": "87086",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "87407",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "87408",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "88323",
+      "qty": 59
+    },
+    {
+      "ldraw_id": "89201",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "92906",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "92908",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "92909",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "92910",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "92911",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "94925",
+      "qty": 4
+    },
+    {
+      "ldraw_id": "95646c01",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "95648",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "95650",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "95652",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "95654",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "95656",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "95658",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "98138",
+      "qty": 6
+    },
+    {
+      "ldraw_id": "98578",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "98585",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "98989",
+      "qty": 3
+    },
+    {
+      "ldraw_id": "99008",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "99009",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "99010",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "99143",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "99380",
+      "qty": 1
+    },
+    {
+      "ldraw_id": "99455",
+      "qty": 2
+    },
+    {
+      "ldraw_id": "99773",
+      "qty": 9
+    },
+    {
+      "ldraw_id": "99948",
+      "qty": 1
+    }
+  ]
+}

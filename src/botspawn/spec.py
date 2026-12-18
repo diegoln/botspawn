@@ -39,5 +39,5 @@ class ModuleInstance(BaseModel):
 class RobotSpec(BaseModel):
     name: str
     task: str = Field(description="The user's task description")
-    kit: str = Field(default="31313", description="Inventory id")
+    kit: str = Field(default="45544-45560", description="Inventory id")
     modules: list[ModuleInstance]

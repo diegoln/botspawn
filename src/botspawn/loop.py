@@ -187,7 +187,7 @@ def run_design_loop(
     task: str,
     proposer: Proposer,
     *,
-    kit: str = "31313",
+    kit: str = "45544-45560",
     max_iters: int = 6,
     trace: Trace | None = None,
     lessons: Lessons | None = None,

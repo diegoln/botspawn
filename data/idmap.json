@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
-  "_comment": "Rebrickable part ids -> LDraw ids where they differ, and the cables (inventory lines with no LDraw file, never placed). Filled from the mapping report of scripts/import_31313.py when the real inventory is imported (docs/design/01-geometry.md, stage 2).",
+  "_comment": "Rebrickable part ids -> LDraw ids where they differ; the cables (inventory lines with no LDraw file, never placed); and assemblies: an LDraw composite part that a kit ships as separate parts, counted against those parts.",
   "rebrickable_to_ldraw": {},
-  "cables": {}
+  "cables": {
+    "10916": "Cable, USB, 2m for EV3",
+    "11145": "Cable, Connector, 25cm for EV3",
+    "55805": "Cable, Connector, 35cm for NXT",
+    "55806": "Cable, Connector, 50cm for NXT"
+  },
+  "assemblies": {
+    "56145c02": {
+      "56145": 1,
+      "44309": 1
+    }
+  }
 }

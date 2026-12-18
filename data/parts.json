@@ -3,12 +3,12 @@
   "parts": [
     {"ldraw_id": "95646c01", "name": "EV3 Intelligent Brick", "kind": "brick"},
     {"ldraw_id": "95658", "name": "EV3 Large Motor", "kind": "motor_large"},
-    {"ldraw_id": "99455c01", "name": "EV3 Medium Motor", "kind": "motor_medium"},
-    {"ldraw_id": "95650c01", "name": "EV3 Color Sensor", "kind": "sensor_color"},
-    {"ldraw_id": "95648c01", "name": "EV3 Touch Sensor", "kind": "sensor_touch"},
+    {"ldraw_id": "99455", "name": "EV3 Medium Motor", "kind": "motor_medium"},
+    {"ldraw_id": "95650", "name": "EV3 Color Sensor", "kind": "sensor_color"},
+    {"ldraw_id": "95648", "name": "EV3 Touch Sensor", "kind": "sensor_touch"},
     {"ldraw_id": "95654", "name": "EV3 Infrared Sensor", "kind": "sensor_ir"},
-    {"ldraw_id": "95652c01", "name": "EV3 Ultrasonic Sensor", "kind": "sensor_ultrasonic"},
-    {"ldraw_id": "99380c01", "name": "EV3 Gyro Sensor", "kind": "sensor_gyro"},
+    {"ldraw_id": "95652", "name": "EV3 Ultrasonic Sensor", "kind": "sensor_ultrasonic"},
+    {"ldraw_id": "99380", "name": "EV3 Gyro Sensor", "kind": "sensor_gyro"},
 
     {"ldraw_id": "32523", "name": "Technic Beam 3", "kind": "beam", "length": 3, "holes": 3},
     {"ldraw_id": "32316", "name": "Technic Beam 5", "kind": "beam", "length": 5, "holes": 5},
@@ -52,6 +52,7 @@
     {"ldraw_id": "56145c02", "name": "Wheel 43.2mm D. x 26mm with Tire", "kind": "wheel", "diameter_mm": 43.2, "width_mm": 26},
     {"ldraw_id": "56908c01", "name": "Wheel 30.4mm D. x 20mm with Tire", "kind": "wheel", "diameter_mm": 30.4, "width_mm": 20},
     {"ldraw_id": "32474", "name": "Technic Ball Joint (caster ball)", "kind": "ball_caster"},
+    {"ldraw_id": "99948", "name": "Technic Steel Ball 18 mm (caster ball)", "kind": "ball_caster"},
     {"ldraw_id": "92911", "name": "Technic Steering Ball Socket", "kind": "ball_caster"},
 
     {"ldraw_id": "ev3cable25", "name": "EV3 Cable 25 cm", "kind": "cable", "length": 25},

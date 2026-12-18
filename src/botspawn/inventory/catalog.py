@@ -34,6 +34,28 @@ def load_catalog() -> Catalog:
     return Catalog([Part(**p) for p in raw["parts"]])
 
 
+@lru_cache(maxsize=1)
+def load_assemblies() -> dict[str, dict[str, int]]:
+    """LDraw composite parts that kits ship as separate parts (data/idmap.json).
+
+    Rebrickable lists the wheel 56145 and its tyre 44309 apart; LDraw's
+    56145c02 is the two together. A need for the composite is counted
+    against its parts.
+    """
+    raw = json.loads((DATA_DIR / "idmap.json").read_text())
+    return {k: dict(v) for k, v in raw.get("assemblies", {}).items()}
+
+
+def expand_assemblies(counts: dict[str, int]) -> dict[str, int]:
+    """Replace each composite part in `counts` by the parts it is made of."""
+    assemblies = load_assemblies()
+    out: dict[str, int] = {}
+    for pid, n in counts.items():
+        for sub, k in assemblies.get(pid, {pid: 1}).items():
+            out[sub] = out.get(sub, 0) + n * k
+    return out
+
+
 @lru_cache(maxsize=8)
 def load_inventory(kit_id: str) -> Inventory:
     path = DATA_DIR / "inventories" / f"{kit_id}.json"

@@ -1,7 +1,7 @@
 {
   "name": "reference",
   "task": "Drive forward and stop before hitting a wall.",
-  "kit": "31313",
+  "kit": "45544-45560",
   "modules": [
     {
       "id": "drive",

@@ -79,6 +79,32 @@
     }
    ],
    "note": "The socket's centre, at the part origin, where LDCad's generic ball snap sits; the cup opens toward -z."
+  },
+  "99948": {
+   "ldraw_id": "99948",
+   "connectors": [
+    {
+     "kind": "ball",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 0,
+     "source": "override"
+    }
+   ],
+   "note": "The steel ball's centre, at the part origin (a sphere of radius 22.5 LDU; the shadow library's SNAP_GEN sph 22.5 says the same)."
   }
  }
 }

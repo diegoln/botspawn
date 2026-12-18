@@ -2,7 +2,7 @@
  "schema_version": 1,
  "inputs": {
   "manifest_sha256": "3ceed7cef555a62f6b9d5b3865097bee5bbe1c8369959880e4ae2dd664da9475",
-  "ev3_overrides_sha256": "f9ffb62188ca44f5a990eb148373fcaeb7ed5d17f40ec4219660c56b25c27317",
+  "ev3_overrides_sha256": "3c845767f221ecb5db8a9dbc11202f31567ed469fab32e24efa83a2404aff405",
   "box_splits_sha256": "e1fb290f657ccc6f769c7b289694cceaa5c0d381010eb7535bae43fe3825e423",
   "lock_sha256": "45e3362f02107cef95eb7a13a4cc2684a8198669bef9a1d00269e55301308beb",
   "pyldraw3": "1.7.0"
@@ -3442,7 +3442,28 @@
   },
   "99948": {
    "ldraw_id": "99948",
-   "connectors": [],
+   "connectors": [
+    {
+     "kind": "ball",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 0,
+     "source": "override"
+    }
+   ],
    "boxes": [
     {
      "min": [

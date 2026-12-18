@@ -12,6 +12,7 @@ of in the checks.
 
 from __future__ import annotations
 
+import itertools
 from typing import Any
 
 from botspawn.core.findings import HoleRef
@@ -30,7 +31,7 @@ from botspawn.geometry.units import HALF_LDU_PER_LDU, MM_PER_LDU
 BRICK, MOTOR_L, IR = "95646c01", "95658", "95654"
 BEAM5, BEAM7, BEAM11 = "32316", "32524", "32525"
 PIN, PIN3, AXLE5 = "2780", "6558", "32073"
-WHEEL, BALL, SOCKET = "56145c02", "32474", "92911"
+WHEEL, BALL, SOCKET = "56145c02", "99948", "92911"
 
 # LDraw colours (the viewer only).
 INHERIT, BLACK, BLUE, GREY, WHITE = 16, 0, 1, 71, 15
@@ -52,7 +53,7 @@ AXLE_TRACK_STUDS_CHOICES = [14, 15, 16, 17]
 
 
 def _h(*ldu: float) -> tuple[int, int, int]:
-    return tuple(int(round(v * HALF_LDU_PER_LDU)) for v in ldu)  # type: ignore[return-value]
+    return tuple(round(v * HALF_LDU_PER_LDU) for v in ldu)  # type: ignore[return-value]
 
 
 def _ldu(half: tuple) -> tuple[float, ...]:
@@ -104,7 +105,7 @@ class _Builder:
         for h in holders:
             n = self._hole_on_line(h, centre, half)
             found.append((h, n))
-        for (p1, n1), (p2, n2) in zip(found, found[1:]):
+        for (p1, n1), (p2, n2) in itertools.pairwise(found):
             self.joints.append(Joint(a=p1, a_hole=n1, b=p2, b_hole=n2, via=pid, kind="pin"))
 
     def _hole_on_line(self, pid: str, centre: tuple[float, float, float], half: float) -> int:

@@ -27,19 +27,19 @@ from botspawn.modules.base import (
 # ldraw ids used below (see data/parts.json)
 BRICK = "95646c01"
 MOTOR_L = "95658"
-MOTOR_M = "99455c01"
-COLOR = "95650c01"
-TOUCH = "95648c01"
+MOTOR_M = "99455"
+COLOR = "95650"
+TOUCH = "95648"
 IR = "95654"
-ULTRA = "95652c01"
-GYRO = "99380c01"
+ULTRA = "95652"
+GYRO = "99380"
 BEAM5, BEAM7, BEAM9, BEAM11, BEAM13 = "32316", "32524", "40490", "32525", "41239"
 BEAM_L35 = "32526"
 PIN, PIN3, AXLEPIN = "2780", "6558", "43093"
 AXLE3, AXLE5, AXLE7 = "4519", "32073", "44294"
 BUSH, HALFBUSH = "3713", "32123b"
 WHEEL_43 = "56145c02"
-CASTER_BALL, CASTER_SOCKET = "32474", "92911"
+CASTER_BALL, CASTER_SOCKET = "99948", "92911"
 G8, G12, G20, G24, G36 = "3647", "32270", "32269", "3648", "32498"
 
 GEAR_BY_TEETH = {8: G8, 12: G12, 20: G20, 24: G24, 36: G36}
@@ -181,7 +181,7 @@ def _sensor_forward(kind: DeviceKind, ldraw: str, mid: str):
 SENSOR_IR_FRONT = Module(
     info=ModuleInfo(
         id="sensor.ir_front",
-        summary="Infrared sensor facing forward (proximity ~5-70cm, also IR beacon). Retail 31313 has this.",
+        summary="Infrared sensor facing forward (proximity ~5-70cm, also IR beacon). Bought separately as 45509.",
         params=[],
         mounts_on="beam_face",
     ),

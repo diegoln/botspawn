@@ -132,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("design", help="run the design loop with Claude")
     s.add_argument("task")
-    s.add_argument("--kit", default="31313")
+    s.add_argument("--kit", default="45544-45560")
     s.add_argument("--iters", type=int, default=6)
     s.add_argument("--model", default=None)
     s.add_argument("--out", default="out")
