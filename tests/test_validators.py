@@ -205,4 +205,5 @@ def test_crashing_validator_becomes_a_finding_and_the_rest_still_run():
     status = {c.name: c.status for c in rs.checks_run}
     assert status["check_boom"] == "failed"
     assert status["check_ports"] == "ran"
-    assert len(rs.checks_run) == 1 + len(DEFAULT_VALIDATORS)
+    # check_tier1 adds no CheckRun to a robot without legs
+    assert len(rs.checks_run) == 1 + len(DEFAULT_VALIDATORS) - 1

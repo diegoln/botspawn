@@ -18,7 +18,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from botspawn.geometry.types import SubModel
-from botspawn.model.mechanism import MechanismFragment
+from botspawn.model.mechanism import MechanismFragment, PlanarMechanism
 
 
 class DeviceKind(str, Enum):
@@ -98,6 +98,24 @@ class ResolvedModule(BaseModel):
     placed: SubModel | None = Field(
         default=None, description="Where the parts sit, from Module.place; None if the module has no place()"
     )
+    not_placed: str | None = Field(
+        default=None, description="Why place() could not place this design (CannotPlace); None otherwise"
+    )
+    missing_parts: list[str] = Field(
+        default_factory=list, description="Parts the geometry table lacks, when that is why it is not placed"
+    )
+
+
+class CannotPlace(ValueError):
+    """Raised by place() when this design cannot be placed but the module is
+    not at fault: its parts are not collected yet, or its legs do not close
+    at the build angle. The module resolves without a placement, geometry
+    warns, and tier 1 still runs its planar steps (docs/design/02-legs.md,
+    CUJ 2 and CUJ 5)."""
+
+    def __init__(self, message: str, missing: list[str] | None = None):
+        super().__init__(message)
+        self.missing = list(missing or [])
 
 
 class ModuleParamError(ValueError):
@@ -135,6 +153,12 @@ class Module:
     # moves, and the parameters the search may change.
     mechanism: Callable[[dict[str, Any]], MechanismFragment] | None = None
     search_space: Callable[[dict[str, Any]], Any] | None = None
+    # Tier 1's planar view (legs, where they sit, centre of mass), from the
+    # parameters alone, so it works without the collected parts.
+    planar: Callable[[dict[str, Any]], PlanarMechanism] | None = None
+
+    def with_defaults(self, params: dict[str, Any]) -> dict[str, Any]:
+        return {**{p.name: p.default for p in self.info.params if p.default is not None}, **params}
 
     def resolve_with_defaults(self, params: dict[str, Any]) -> ResolvedModule:
         merged = {p.name: p.default for p in self.info.params if p.default is not None}
@@ -164,6 +188,8 @@ class Module:
             return resolved
         try:
             sub = self.place(merged)
+        except CannotPlace as e:
+            return resolved.model_copy(update={"not_placed": str(e), "missing_parts": e.missing})
         except Exception as e:
             raise ModulePlaceError(
                 f"{self.info.id}: place() raised {type(e).__name__}: {e}", resolved

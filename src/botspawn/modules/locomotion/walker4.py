@@ -20,10 +20,13 @@ from botspawn.model.linkage import LegTemplate, lambda_linkage, solve
 from botspawn.model.mechanism import (
     Crankshaft,
     LegInstance,
+    LegSpot,
     LinkageOpen,
     MechanismFragment,
+    PlanarMechanism,
 )
 from botspawn.modules.base import (
+    CannotPlace,
     Device,
     DeviceKind,
     Module,
@@ -60,7 +63,7 @@ from botspawn.modules.locomotion.frame import (
     module_rot,
     part_centre,
 )
-from botspawn.modules.locomotion.links import leg_parts, place_leg
+from botspawn.modules.locomotion.links import UnbuildableLeg, leg_parts, place_leg
 from botspawn.modules.placed import _Builder, _socket
 
 MODULE_ID = "locomotion.walker4_crank"
@@ -85,12 +88,12 @@ FRAME_PARTS = ("40490", "32525", "32524", "60484", "32526", "2780", "6558", "374
 REST_MASS_G = 300.0  # everything but the brick and the motors
 
 
-class MissingParts(ValueError):
+class MissingParts(CannotPlace):
     """The geometry table has no record for parts the walker needs: they
     have not been collected yet (scripts/extract_geometry.py collect)."""
 
     def __init__(self, ids: list[str]):
-        super().__init__(f"the geometry table has no record for {', '.join(ids)}; collect them first")
+        super().__init__(f"the geometry table has no record for {', '.join(ids)}; collect them first", ids)
         self.ids = ids
 
 
@@ -223,8 +226,44 @@ def _brick_x(table: GeometryTable, left: SideBuilder) -> tuple[int, tuple[float,
     return best
 
 
+# The centre of mass's height above the crankshafts when the parts are not
+# collected yet: the estimate with the default leg (docs/design/02-legs.md,
+# "Body and centre of mass").
+COM_UP_DEFAULT_STUDS = 8.6
+
+
+def planar(p: dict[str, Any]) -> PlanarMechanism:
+    """Tier 1's planar view. Front legs on the outer faces at W/2 + 4 from
+    the centre plane, back legs on the inner faces at W/2 - 4; the centre of
+    mass from the placed parts when they are collected, else the target."""
+    t = template_of(p)
+    legs = [
+        LegSpot(id=f"{name}_{leg}", template=t, back=leg == "back", crankshaft=f"{name}_crankshaft",
+                right_studs=-sign * (W_STUDS / 2 + (4 if leg == "front" else -4)))
+        for name, sign in SIDES for leg in ("front", "back")
+    ]
+    try:
+        sub, _ = build(p)
+        com = (sub.measured["com_x_studs"], sub.measured["com_up_studs"], "estimate")
+    except (MissingParts, LinkageOpen, UnbuildableLeg):  # tier 1 still runs on the target
+        com = (COM_X_TARGET_STUDS, COM_UP_DEFAULT_STUDS, "target")
+    return PlanarMechanism(
+        module=MODULE_ID,
+        legs=legs,
+        crankshafts=[f"{name}_crankshaft" for name, _ in SIDES],
+        side_phase_deg=float(p["side_phase_deg"]),
+        param_of=PARAM_OF,
+        com_fwd_studs=com[0],
+        com_up_studs=com[1],
+        com_source=com[2],
+    )
+
+
 def place(p: dict[str, Any]) -> SubModel:
-    return build(p)[0]
+    try:
+        return build(p)[0]
+    except LinkageOpen as e:
+        raise CannotPlace(f"leg {e.leg} does not close at its build angle ({e.angle_deg:g} degrees)") from e
 
 
 def mechanism(p: dict[str, Any]) -> MechanismFragment:
@@ -279,4 +318,5 @@ WALKER4 = Module(
     tags=["drive", "root", "legs"],
     place=place,
     mechanism=mechanism,
+    planar=planar,
 )

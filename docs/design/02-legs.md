@@ -9,9 +9,11 @@
     (commit 8959f3d) was reviewed by four Goldfish
     ([02-legs/draft2_review_report.md](02-legs/draft2_review_report.md)), and
     draft 3 (commit f870a7e) applied every fix. Implementation: stages 0,
-    1, 4 and 5 are done; stage 2 (the collect run for the new parts) is the
-    owner's; stages 5 to 10 are next. `examples/walker4-lock.json` is
-    rejected by geometry today and by `SIM_LINKAGE_LOCK` from stage 5.
+    1, 4, 5 and 6 are done; stage 2 (the collect run for the new parts) is
+    the owner's; stages 7 to 10 are next. Tier 1 passes the default walker
+    (worst rock 3.73°, no tipping, body 1.68 studs clear with hand
+    outlines) and rejects `examples/walker4-lock.json` with
+    `SIM_LINKAGE_LOCK` on `rocker_span_studs`, nearest passing 7.
 *   **Date:** 2026-12-18
 *   **Inputs:** [brainstorm_intake.md](02-legs/brainstorm_intake.md),
     [concepts_brief.md](02-legs/concepts_brief.md), both review reports, and the
@@ -846,6 +848,54 @@ the height comes from the walker's `measured` `com_up_studs`; `CONTACT_TOL_STUDS
 
 Cable stretch, in simulator.md's tier-1 list, is out of step 2: both
 motors are fixed to the body.
+
+### Tier 1 as built (stage 6)
+
+Where the code settles what the plan above leaves open:
+
+*   **Planar view.** `Module.planar(params) -> PlanarMechanism` gives tier
+    1 the legs (`LegSpot`: template, back or front, crankshaft, the foot's
+    distance right of the centre plane), the side phase, `param_of` and the
+    centre of mass, from the parameters alone. The walker takes the centre
+    of mass from the placed parts (`com_source = "estimate"`) and falls back
+    to `COM_X_TARGET_STUDS` and 8.6 studs up (`"target"`) when the parts are
+    not collected. So classify, solve, rest and metrics run in a cloud
+    session (CUJ 5).
+*   **Not placed is not a bug.** `place()` raises `CannotPlace` when the
+    parts are not collected or a leg does not close at the build angle; the
+    module resolves without a placement (`not_placed`, `missing_parts`),
+    geometry warns with `GEOM_NOT_PLACED` routed to `report`, and tier 1
+    still runs. Before, both were `DESIGN_CHECK_FAILED`.
+*   **Steps.** The sub-checks are `classify`, `solve`, `collide`, `rest`,
+    `clearance`, `metrics`, `refine`: the body clearance is its own
+    sub-check so it can be `skipped: missing parts <ids>` while the
+    feet-only rest runs. A lock skips every later step with `an earlier
+    step failed`.
+*   **Step sizes.** Classify, solve and metrics run at the planar step
+    (1°) once per distinct template, which costs little and matches the
+    `nearest_passing` gates; `SAMPLE_DEG = 5` paces collide and rest.
+    Refine re-runs solve and collide at 1°.
+*   **Collide.** Both crankshafts turn together at the nominal side phase;
+    `geometry.checks.MovingCollisions` tests every pair with a moving part
+    (still pairs were checked at the build angle). A pair geometry already
+    reported as `GEOM_COLLISION` is not reported again, and each pair is
+    reported once, at its first angle.
+*   **Rest.** Contacts are the four feet `FOOT_DROP_STUDS` below the foot
+    hole. Body points are the still parts' box corners within
+    `BODY_BAND_STUDS = 3` of the lowest. `SIM_TIPS` and `SIM_BELLY_CONTACT`
+    are one finding each, at the first and the lowest sample; the evidence
+    lists up to ten tipping samples.
+*   **Hints.** `best_change` tries each field's `nearest_passing` value
+    and keeps the smallest change, ties in the order rocker, coupler, crank,
+    pivot dy, pivot dx. For `SIM_RANGE_SHORT` and `SIM_ROCK` the foot's
+    two fields join the end of that list, since they move the foot. The
+    rock gate re-runs the feet-only rest over both bands.
+*   **Applicable.** `check_tier1` runs after `check_geometry` and raises
+    `NotApplicable` for a robot without legs, which adds no `CheckRun`, so
+    the step-1 reference keeps its `checks_run`. Results stay on
+    `ResolvedSpec.tier1` for the outputs (stage 8).
+*   **Time.** The default walker takes about 0.8 s with hand outlines, 4 s
+    with refine.
 
 ### Findings
 

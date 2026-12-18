@@ -37,6 +37,7 @@ __all__ = [
     "Checked",
     "HoleRef",
     "Location",
+    "NotApplicable",
     "ResolvedSpec",
     "Route",
     "SkipCheck",
@@ -50,6 +51,12 @@ class SkipCheck(Exception):
     """Raised by a validator that does not apply to this spec; recorded as
     status `skipped` in `ResolvedSpec.checks_run`, with the message as its
     reason."""
+
+
+class NotApplicable(SkipCheck):
+    """Raised by a check that has nothing to look at in this spec (tier 1
+    on a robot without legs). Unlike SkipCheck it adds no CheckRun, so a
+    spec from before the check keeps its checks_run."""
 
 
 class Checked(BaseModel):
@@ -68,6 +75,7 @@ class ResolvedSpec(BaseModel):
     errors: list[ValidationError] = Field(default_factory=list)  # resolution-time errors
     checks_run: list[CheckRun] = Field(default_factory=list)
     assembly: Any = Field(default=None, description="geometry.types.Assembly, set by check_geometry")
+    tier1: dict[str, Any] = Field(default_factory=dict, description="instance -> sim.kinematic.Tier1Result")
 
     def total_parts(self) -> dict[str, int]:
         totals: dict[str, int] = {}
@@ -481,7 +489,17 @@ def _check_geometry(rs: ResolvedSpec) -> list[ValidationError]:
 
 
 _check_geometry.__name__ = "check_geometry"
-DEFAULT_VALIDATORS.append(_check_geometry)  # last: it skips when the spec does not attach
+DEFAULT_VALIDATORS.append(_check_geometry)  # it skips when the spec does not attach
+
+
+def _check_tier1(rs: ResolvedSpec) -> Checked:
+    from botspawn.validators.tier1 import check_tier1  # tier 1 imports this module
+
+    return check_tier1(rs)
+
+
+_check_tier1.__name__ = "check_tier1"
+DEFAULT_VALIDATORS.append(_check_tier1)  # after geometry: it reads the assembly
 
 
 def _check_name(v: Validator) -> str:
@@ -500,6 +518,8 @@ def validate(spec: RobotSpec, validators: list[Validator] | None = None) -> Reso
         name = _check_name(v)
         try:
             found = v(rs)
+        except NotApplicable:
+            continue
         except SkipCheck as e:
             rs.checks_run.append(CheckRun(name=name, status="skipped", reason=str(e) or None))
             continue

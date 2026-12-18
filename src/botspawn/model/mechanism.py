@@ -16,11 +16,12 @@ solved at 180 - theta of its crankshaft.
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 
 from pydantic import BaseModel, ConfigDict
 
 from botspawn.geometry.pose import PlanarPose, Pose
-from botspawn.model.linkage import LegTemplate, Linkage, Solved, solve
+from botspawn.model.linkage import LegTemplate, Linkage, Solved, lambda_linkage, solve
 
 
 class _Model(BaseModel):
@@ -138,3 +139,53 @@ def pose_moving(fragment: MechanismFragment, angles: dict[str, float]) -> dict[s
         for r in leg.riders:
             out[r.part] = rider_pose(r, leg.linkage, solved[leg.id])
     return out
+
+
+# --- the planar view tier 1 rests and measures ----------------------------
+
+
+class LegSpot(_Model):
+    """Where a leg sits on the robot, for tier 1's planar steps: the
+    template, whether it is a back leg, its crankshaft, how far right of the
+    robot's centre plane its foot is (studs, negative is left) and where its
+    crank axle is (studs forward of and above the robot's crank origin)."""
+
+    id: str
+    template: LegTemplate
+    back: bool
+    crankshaft: str
+    right_studs: float
+    crank_fwd_studs: float = 0.0
+    crank_up_studs: float = 0.0
+
+
+class PlanarMechanism(_Model):
+    """What tier 1 needs that does not depend on part geometry. A module
+    builds it from its parameters alone, so a cloud session without the
+    collected parts still runs tier 1's planar steps (CUJ 5)."""
+
+    module: str
+    legs: list[LegSpot]
+    crankshafts: list[str]
+    side_phase_deg: float
+    param_of: dict[str, str]
+    com_fwd_studs: float
+    com_up_studs: float
+    com_source: str  # "estimate": from the placed parts; "target": the module's default
+
+
+@lru_cache(maxsize=256)
+def _linkage(t: LegTemplate) -> Linkage:
+    return lambda_linkage(t)
+
+
+def foot_at(spot: LegSpot, shaft_deg: float) -> tuple[float, float, float] | None:
+    """The leg's foot (right, forward, up, studs) with its crankshaft at
+    shaft_deg, or None when the leg does not close there."""
+    a = 180.0 - shaft_deg if spot.back else shaft_deg
+    s = solve(_linkage(spot.template), a)
+    if s is None:
+        return None
+    u, v = s.points["foot"]
+    fwd = -u if spot.back else u
+    return (spot.right_studs, spot.crank_fwd_studs + fwd, spot.crank_up_studs + v)

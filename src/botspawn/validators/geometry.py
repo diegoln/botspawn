@@ -149,6 +149,38 @@ def _assemble(rs: ResolvedSpec, table: GeometryTable | None = None) -> tuple[Ass
             parent_type = next((i.module for i in rs.spec.modules if i.id == parent), parent)
             msg = f"{inst_id} is not geometry-checked because {parent} is not placed"
             hint = f"Module bug in {parent_type}: fix place()."
+            if parent in rs.resolved and rs.resolved[parent].not_placed:
+                errors.append(
+                    ValidationError(
+                        code="GEOM_NOT_PLACED",
+                        message=msg,
+                        module=inst_id,
+                        hint=f"Placing {parent} first: {rs.resolved[parent].not_placed}.",
+                        severity="warning",
+                        route="report",
+                        location=Location(instances=[inst_id]),
+                    )
+                )
+                continue
+        elif rs.resolved[inst_id].not_placed:
+            r = rs.resolved[inst_id]
+            msg = f"{inst_id} is not geometry-checked: {r.not_placed}"
+            if r.missing_parts:
+                hint = "Collect the parts (scripts/extract_geometry.py collect)."
+            else:
+                hint = "See the simulator's findings for this module."
+            errors.append(
+                ValidationError(
+                    code="GEOM_NOT_PLACED",
+                    message=msg,
+                    module=inst_id,
+                    hint=hint,
+                    severity="warning",
+                    route="report",
+                    location=Location(instances=[inst_id]),
+                )
+            )
+            continue
         else:
             msg = f"{inst_id} ({inst.module}) has no place(); its parts are not geometry-checked"
             hint = f"Module bug in {inst.module}: fix place()."

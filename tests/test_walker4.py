@@ -26,7 +26,6 @@ from botspawn.geometry.types import (
 )
 from botspawn.model.linkage import DEFAULT_LEG
 from botspawn.model.mechanism import leg_angle, pose_moving
-from botspawn.modules.base import ModulePlaceError
 from botspawn.modules.library import LIBRARY
 from botspawn.modules.locomotion import frame, walker4
 from botspawn.modules.locomotion.frame import (
@@ -96,9 +95,14 @@ def test_the_module_resolves_with_its_placed_parts(walker_table):
 
 
 def test_without_the_collected_parts_place_names_them():
-    with pytest.raises(ModulePlaceError) as e:
-        LIBRARY[walker4.MODULE_ID].resolve_with_defaults({})
-    assert "6632" in str(e.value) and "collect" in str(e.value)
+    r = LIBRARY[walker4.MODULE_ID].resolve_with_defaults({})
+    assert r.placed is None and "6632" in r.missing_parts and "collect" in r.not_placed
+
+
+def test_a_leg_that_does_not_close_at_the_build_angle_is_not_placed(walker_table):
+    # rocker 4 with the default pivot cannot reach C at all: not a module bug
+    r = LIBRARY[walker4.MODULE_ID].resolve_with_defaults({"rocker_span_studs": 4})
+    assert r.placed is None and r.missing_parts == [] and "does not close" in r.not_placed
 
 
 def test_both_crankshafts_turn_at_minus_three_fifths(walker_table):

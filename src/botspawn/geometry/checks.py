@@ -12,7 +12,7 @@ from itertools import combinations
 
 from botspawn.core.findings import HoleRef, Location, SubCheck, ValidationError
 from botspawn.geometry.obb import OVERLAP_TOL_LDU, overlap, world_aabb
-from botspawn.geometry.pose import AnyFrame, is_exact, parallel
+from botspawn.geometry.pose import AnyFrame, PlanarPose, is_exact, parallel
 from botspawn.geometry.table import GeometryTable
 from botspawn.geometry.types import (
     JOINT_FITS,
@@ -485,3 +485,55 @@ def check_assembly(assembly: Assembly, table: GeometryTable) -> list[ValidationE
     """Run the geometry checks in order: data, joints, collisions, gear
     meshes, stance."""
     return assembly_checks(assembly, table)[0]
+
+
+# --------------------------------------------------------------------------
+# Moving parts (tier 1's collide step, docs/design/02-legs.md "Tier 1")
+# --------------------------------------------------------------------------
+def _bounds(boxes: list) -> tuple[tuple, tuple]:
+    return (tuple(min(b[0][i] for b in boxes) for i in range(3)),
+            tuple(max(b[1][i] for b in boxes) for i in range(3)))
+
+
+def _apart(a: tuple, b: tuple) -> bool:
+    return any(a[1][i] <= b[0][i] or b[1][i] <= a[0][i] for i in range(3))
+
+
+class MovingCollisions:
+    """Collision tests for an assembly whose `moving` parts are re-posed
+    again and again: the exemptions and the still parts' boxes are worked
+    out once. `at(poses)` tests every pair in which a part moves, with the
+    same tests as GEOM_COLLISION, and returns the colliding pairs (sorted
+    part ids) with the middle of each overlap."""
+
+    def __init__(self, assembly: Assembly, table: GeometryTable, moving: set[str]):
+        self.ctx = _Ctx(assembly, table)
+        self.exempt = _exempt_pairs(self.ctx)
+        self.moving = [p for p in assembly.parts if p.id in moving and p.ldraw_id in table]
+        self.still = [p for p in assembly.parts if p.id not in moving and p.ldraw_id in table]
+        self.still_boxes = {p.id: [_world_box(b, p.pose) for b in table.parts[p.ldraw_id].boxes] for p in self.still}
+        self.still_bounds = {k: _bounds(v) for k, v in self.still_boxes.items() if v}
+
+    def _hit(self, pa: PlacedPart, pb: PlacedPart, ba: list, bb: list) -> tuple | None:
+        if is_exact(pa.pose) and is_exact(pb.pose):
+            return _aabb_hit(ba, bb)
+        return _oriented_hit(self.ctx, pa, pb, ba, bb)
+
+    def at(self, poses: dict[str, PlanarPose]) -> list[tuple[tuple[str, str], tuple]]:
+        table = self.ctx.table
+        moved = [p.model_copy(update={"pose": poses[p.id]}) if p.id in poses else p for p in self.moving]
+        boxes = {p.id: [_world_box(b, p.pose) for b in table.parts[p.ldraw_id].boxes] for p in moved}
+        bounds = {k: _bounds(v) for k, v in boxes.items() if v}
+        out = []
+        for i, pa in enumerate(moved):
+            if pa.id not in bounds:
+                continue
+            others = [(pb, boxes[pb.id], bounds.get(pb.id)) for pb in moved[i + 1:]]
+            others += [(pb, self.still_boxes[pb.id], self.still_bounds.get(pb.id)) for pb in self.still]
+            for pb, bb, bnd in others:
+                if bnd is None or _apart(bounds[pa.id], bnd) or frozenset((pa.id, pb.id)) in self.exempt:
+                    continue
+                hit = self._hit(pa, pb, boxes[pa.id], bb)
+                if hit is not None:
+                    out.append((tuple(sorted((pa.id, pb.id))), _ldu(hit)))
+        return out
