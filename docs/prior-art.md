@@ -31,8 +31,10 @@ a summary page, not the paper or the code.
    EV3 override table, not a geometry engine.
 3. **Leg mechanisms have a toolkit.** pylinkage and leggedsnake (both MIT)
    solve, optimise and simulate planar walking linkages (Jansen, Klann and
-   others), with gait and stability analysis. Step 2 can use them for the
-   kinematic check of a leg module.
+   others), with gait and stability analysis. Step 2 looked at them and
+   wrote its own small solver instead (see
+   [Leg mechanisms](#leg-mechanisms-step-2)); pylinkage stays as a test
+   oracle.
 4. **Pybricks itself gives the motor model and the API.** The firmware repo has
    the EV3 motor model coefficients and a PC build of the real firmware
    (`virtualhub`); the `pybricks` package on PyPI is the official API surface
@@ -97,8 +99,8 @@ would settle the rest.
 
 | What | What it does | Licence, activity | Verdict |
 |---|---|---|---|
-| [pylinkage](https://pypi.org/project/pylinkage/) | Planar linkage solver, coupler-curve synthesis and optimisation | MIT, v1.3.0, Oct 2026 | **Use** for leg geometry: solve a leg, get the foot path |
-| [leggedsnake](https://pypi.org/project/leggedsnake/) | On top of pylinkage: ready-made Jansen, Klann, Chebyshev and other walkers, 2D physics (pymunk), phase-offset legs, gait and stability analysis, genetic and swarm optimisation | MIT, v0.6.1, Sep 2026 | **Adapt** for the kinematic tier: we constrain link lengths to whole stud lengths and the crank to our gear ratios |
+| [pylinkage](https://pypi.org/project/pylinkage/) | Planar linkage solver, coupler-curve synthesis and optimisation | MIT, v1.3.0, Oct 2026 | **Test oracle** (step 2): it keeps the branch by hysteresis and returns a wrong point at a singular position without raising, and `place()` needs a solver of its own anyway, so `model/linkage.py` solves the legs and the tests compare it with pylinkage |
+| [leggedsnake](https://pypi.org/project/leggedsnake/) | On top of pylinkage: ready-made Jansen, Klann, Chebyshev and other walkers, 2D physics (pymunk), phase-offset legs, gait and stability analysis, genetic and swarm optimisation | MIT, v0.6.1, Sep 2026 | **Skip** (step 2): its gait and stability helpers are planar, while a walker with legs on both sides needs to rest in 3D on four feet, and its physics overlaps with MuJoCo in step 4; tier 1 is our own (`sim/kinematic.py`, `sim/rest.py`). Its walkers stay a reference for a later Klann leg |
 | Make it Walk (above) | Foot-path and stability objectives for Technic legs | No code | **Learn** the objectives |
 | pyslvs | Planar mechanism synthesis | AGPL-3.0, last release 2022 | Skip |
 
@@ -184,8 +186,8 @@ its stability check.
   the GPL licence), the LDraw and LDCad shadow
   libraries for data, trimesh and python-fcl for collisions if needed.
 - Inventory: rb.db to replace the 31313 seed with the real inventory.
-- Legs: pylinkage and leggedsnake for leg geometry, foot paths, gait and the
-  kinematic stability check.
+- Legs: pylinkage as a test oracle for our own linkage solver (step 2
+  decided against using pylinkage or leggedsnake at run time).
 - Simulator: MuJoCo (already chosen), Pybricks motor models and Philo's curves
   for calibration, the `pybricks` package as the shim's API, `virtualhub` later.
 - Instructions: step snapshots and LDView or Blender rendering; LPub3D optional.
@@ -216,8 +218,10 @@ hardest or most valuable. Two changes in scope:
   gear rules, and load the real inventory". Check pyldraw3's connectors on our
   parts first, before the design doc is written, because the design doc
   depends on what it covers.
-- **Step 2 uses leggedsnake for the kinematic simulation** instead of writing
-  one; the new work is fitting its linkages to Technic parts and our gears.
+- **Step 2 was to use leggedsnake for the kinematic simulation.** Its
+  spike changed that: a small solver of our own is shared by `place()` and
+  tier 1, and pylinkage checks it in the tests (see
+  [design/02-legs.md](design/02-legs.md#alternative-a-pylinkage-at-run-time)).
 
 **Decisions:**
 

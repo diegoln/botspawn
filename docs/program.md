@@ -215,7 +215,7 @@ are the design's.
 | `SIM_BEHAVIOUR_MISMATCH` | This stage first | The reaction to a sensor is wrong; usually a different sequence of actions fixes it. If the program cannot fix it in a few tries, the finding goes to the designer (e.g. the sensor is in the wrong place) |
 | `SIM_TEMPO` | This stage (tunables) first | Speed is a program number; the gear ratio is the designer's fallback |
 | `SIM_RANGE_SHORT` caused by a command | This stage | The program asked for less than the joint can do |
-| `SIM_FALLS`, `SIM_STALL`, `SIM_NO_PROGRESS`, `SIM_UNSTABLE_PHASE`, `SIM_LINKAGE_LOCK`, `SIM_SELF_COLLISION` | Designer | The body is wrong; a slower program may hide it, but the designer decides. A program-side mitigation (slower gait) can be proposed in the hint |
+| `SIM_FALLS`, `SIM_STALL`, `SIM_NO_PROGRESS`, `SIM_ROCK`, `SIM_TIPS`, `SIM_LINKAGE_LOCK`, `SIM_SELF_COLLISION` | Designer | The body is wrong; a slower program may hide it, but the designer decides. A program-side mitigation (slower gait) can be proposed in the hint |
 
 Order of runs, cheapest first:
 

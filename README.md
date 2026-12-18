@@ -4,7 +4,9 @@ AI-assisted designer for LEGO MINDSTORMS EV3 robots. Describe a task, get back a
 buildable robot (LDraw model + instructions + bill of materials checked against
 your kit) **and** the matching Pybricks program — generated from the same spec.
 
-> Status: early scaffold. Nothing builds a robot yet.
+> Status: early. Step 1 (geometry: placed LDraw models and their checks) and
+> step 2 (a four-legged walker and the kinematic simulator) are built; the
+> LLM designer, the program generator, physics and instructions are not.
 
 ## Idea
 
@@ -54,7 +56,8 @@ Each step of the build order is designed and reviewed with the
 Elephant-Goldfish workflow before it is implemented; the step docs, their
 review files and how the workflow runs here are in
 [docs/design/](docs/design/README.md). Step 1 (geometry) is in
-[docs/design/01-geometry.md](docs/design/01-geometry.md).
+[docs/design/01-geometry.md](docs/design/01-geometry.md), step 2 (legs and
+kinematic simulation) in [docs/design/02-legs.md](docs/design/02-legs.md).
 
 ## MVP scope
 
@@ -66,11 +69,15 @@ review files and how the workflow runs here are in
 ```
 src/botspawn/
   spec.py          # RobotSpec: the single source of truth for design + code
-  loop.py          # the design loop, trace and lessons
+  loop/            # the design loop, trace and lessons; the parameter search
   proposers.py     # ScriptedProposer (tests) and ClaudeProposer (API)
   cli.py           # `botspawn` command
+  core/            # the shared finding format
   inventory/       # parts catalog + kit inventories (LDraw IDs, geometry, counts)
-  modules/         # parametric, pre-validated sub-assemblies
+  geometry/        # poses, placed parts, model.mpd, collision and joint checks
+  model/           # planar linkages and the mechanism contract
+  modules/         # parametric, pre-validated sub-assemblies (locomotion/: walkers)
+  sim/             # tier 1 kinematic simulation, the walker's search, outputs
   validators/      # deterministic checks returning actionable errors
   codegen/         # Pybricks program generation from a ResolvedSpec
 data/parts.json    # parts catalog (geometry per part)
@@ -136,6 +143,27 @@ The table is derived from LDraw files committed in `data/ldraw/`:
 - `uv sync --extra geometry` installs pyldraw3 (Python 3.12+);
   `python scripts/extract_geometry.py extract` then writes the table.
   Tests marked `ldraw_library` run only with both in place.
+
+## Legs and kinematic simulation (step 2)
+
+`locomotion.walker4_crank` is a four-legged walker built only from the kit:
+a lambda leg on each corner, one large motor per side, legs in diagonal
+pairs. The simulator's tier 1 turns its cranks with no forces and checks
+that every leg closes, nothing collides, the body rests on its feet without
+rocking more than 8°, and each foot steps at least 4 studs long and 1 stud
+high. See [docs/simulator.md](docs/simulator.md#tier-1-as-built-step-2).
+
+```bash
+uv run botspawn sim examples/walker4.json --out out/walker4
+# geometry + tier 1; writes model.mpd, bom.json, findings.json,
+# tier1.json, mechanism.json and foot_path.svg (one leg at 1:1: print at 100 %)
+uv run botspawn sim examples/walker4-lock.json        # a leg that jams: SIM_LINKAGE_LOCK
+uv run botspawn tune examples/walker4-lock.json --instance walk
+# searches the leg's parameters and writes out/tune/walker4-lock.tuned.json
+```
+
+Tier 1 runs in a cloud session without the collected LDraw parts; the
+collision and body-clearance steps are then skipped and say so.
 
 ## License
 

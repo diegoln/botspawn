@@ -1,6 +1,9 @@
 # Simulator stage (spec)
 
-> Status: proposal. Nothing here is implemented yet. It takes a
+> Status: tier 1 (kinematic) is implemented for the four-legged walker in
+> step 2, see [Tier 1 as built](#tier-1-as-built-step-2) and
+> [design/02-legs.md](design/02-legs.md). Tiers 2 and 3 and the visual
+> review are a proposal. The simulator takes a
 > `DesignProposal` from the [designer](designer.md) and returns findings in the
 > same `ValidationError` shape the design loop already uses, so its criticism
 > goes straight back to the designer. Upstream of both is the
@@ -73,7 +76,7 @@ Two conclusions:
 
 | Input | From | Notes |
 |---|---|---|
-| `mechanism.json` | designer | Bodies with mass and collision boxes, joints, closed-loop constraints, motors and the joint each drives through a ratio, sensor poses. Joined from each module's `MechanismFragment` at its socket pose. |
+| `mechanism.json` | designer | Bodies with mass and collision boxes, joints, closed-loop constraints, motors and the joint each drives through a ratio, sensor poses. Joined from each module's `MechanismFragment` at its socket pose. In step 2 the fragment holds legs as planar linkages (dyad chains) plus crankshafts, and the file has no stable schema; step 4 adds an adapter to bodies and joints. |
 | `main.py` | [program stage](program.md) | The Pybricks program, unchanged. Its tests are where the behaviour scenarios come from. |
 | `model.mpd` | designer | Only for rendering; physics does not read it. |
 | Start pose | [build plan](build-instructions.md#build-invariants-and-the-start-pose) | Joint angles every scenario starts from, the same ones the builder sets and the program assumes. |
@@ -105,14 +108,56 @@ gear ratio and the linkage constraints. Measures:
   `gait.sequence` and `gait.feet_on_ground` (or the accepted simplification,
   diagonal pairs).
 - **Foot path:** stride length and foot clearance from the foot's trajectory.
-- **Static stability along the gait:** at each phase, is the centre of mass
-  inside the polygon of the feet that are down? (Tier 0 checks the rest pose;
+- **Stability along the gait:** at each phase the robot rests
+  quasi-statically on the stable facet of its contact points (feet, and the
+  body's lowest corners) with the least tilt. It tips when no facet of feet
+  alone is stable, rocks by the tilt of that facet, and touches its belly
+  when the facet holds a body point. This replaces "centre of mass inside
+  the polygon of the feet that are down", which says nothing about which
+  feet are down for a walker with rigid legs. (Tier 0 checks the rest pose;
   this checks every pose.)
 - **Cable stretch:** distance between each device and its brick port over the
-  motion, against the cable length.
+  motion, against the cable length. Not in step 2: the walker's motors are
+  fixed to the body.
 
 Tier 1 is fast and deterministic, so it is what the designer's parameter
 search runs inside (crank radius, leg length, gear ratio).
+
+### Tier 1 as built (step 2)
+
+Step 2 implements tier 1 in pure Python (`sim/kinematic.py`, `sim/rest.py`),
+with no `sim` extra: the linkage solver is our own (`model/linkage.py`), and
+pylinkage is only a test oracle. For each module with legs it runs seven
+steps, each reported as a sub-check of one `CheckRun`:
+
+1. **classify** each distinct leg: a crank-rocker that closes all the way
+   round, with no singular position;
+2. **solve** every leg over a full turn: branch, link lengths, transmission
+   angle;
+3. **collide** every moving part against the rest over the turn, with both
+   sides at the nominal side phase;
+4. **rest** on the stable facet with the least tilt, over a band of side
+   phases (nominal ± 30°) and of centre-of-mass positions (estimate ±
+   0.75 stud);
+5. **clearance** of the body above that facet;
+6. **metrics**: stride, lift, planar duty, how often each foot carries the
+   robot, worst rock, worst clearance;
+7. **refine**: solve and collide again at 1° (only in `botspawn sim` and on
+   the search's winner).
+
+Without the collected LDraw parts, collide and clearance are skipped with
+`missing parts <ids>` and rest uses the feet only, so a cloud session still
+runs the rest. A finding that a parameter can fix names it (`param`) and the
+direction (`increase` or `decrease`), and its hint gives the nearest value
+the side frame can build.
+
+`botspawn sim SPEC.json --out DIR` runs geometry and tier 1 and writes, next
+to `model.mpd`, `bom.json` and `findings.json`: `tier1.json` (every rest
+sample, each foot's path, the findings with their phases),
+`mechanism.json` and `foot_path.svg` (one leg's foot path at 1:1, to print
+at 100 % and hold a real leg against). `botspawn tune SPEC.json --instance
+ID` searches that instance's leg parameters against tier 1 and writes the
+tuned spec and `search.jsonl`.
 
 ### Tier 2: dynamic (tens of seconds)
 
@@ -227,11 +272,15 @@ All are `ValidationError`s; hints are written for the proposer, as today.
 
 | Code | Tier | Meaning | Typical hint |
 |---|---|---|---|
-| `SIM_RANGE_SHORT` | 1 | A joint does not reach the described range | Increase the turntable's range param, or move the stop |
-| `SIM_LINKAGE_LOCK` | 1 | A linkage cannot complete its cycle | Shorten the crank or lengthen the coupler |
-| `SIM_SELF_COLLISION` | 1 | Two bodies intersect at some phase | Widen the stance or raise the head socket |
-| `SIM_GAIT_MISMATCH` (warning) | 1 | Feet-down pattern differs from the description or its accepted simplification | Change the leg phase param |
-| `SIM_UNSTABLE_PHASE` | 1 | Centre of mass leaves the support polygon at some phase | Lower the body, widen the stance, move the brick back |
+| `SIM_RANGE_SHORT` | 1 | A joint does not reach the described range, or a foot's stride (4 studs) or lift (1 stud) is short | Increase the turntable's range param, or move the stop; for a leg, the field to change |
+| `SIM_LINKAGE_LOCK` | 1 | A linkage cannot complete its cycle: not a crank-rocker, no closure, or singular | Names the field to change and its nearest passing value ("set rocker_span_studs to 10") |
+| `SIM_BRANCH_FLIP` | 1 | A dyad changes side during the turn | As above |
+| `SIM_LOW_TRANSMISSION` | 1 | Transmission angle below 20° | As above |
+| `SIM_SELF_COLLISION` | 1 | Two parts intersect at some phase | Names both parts and the phase |
+| `SIM_ROCK` | 1 | The body rocks more than 8° on its feet over the turn | Names the field to change and its nearest passing value |
+| `SIM_TIPS` | 1 | At some phase no facet of feet alone is stable | Lower the body, move the brick back; names the side phase and centre-of-mass x |
+| `SIM_BELLY_CONTACT` | 1 | The body touches, or comes within 0.5 stud of, the ground facet | Longer legs or a higher body |
+| `SIM_GAIT_MISMATCH` (warning) | 1 | Feet-down pattern differs from the description or its accepted simplification (not in step 2) | Change the leg phase param |
 | `SIM_FALLS` | 2 | Falls over in a scenario | As above, or slow the gait |
 | `SIM_STALL` | 2 | A motor is at its torque limit for too long | Higher reduction, lighter shell, shorter legs |
 | `SIM_NO_PROGRESS` | 2 | Moves its legs but does not travel | More foot clearance or friction; check the phase between sides |
@@ -275,10 +324,15 @@ in the details. Two things keep it useful:
 ## Implementation sketch
 
 ```
+src/botspawn/model/
+  linkage.py        # planar linkages, the solver, leg templates (step 2)
+  mechanism.py      # MechanismFragment (step 2); joining at socket poses later
 src/botspawn/sim/
-  mechanism.py      # MechanismFragment, joining fragments at socket poses
-  mjcf.py           # mechanism.json -> MuJoCo MJCF
-  kinematic.py      # tier 1
+  kinematic.py      # tier 1 (step 2)
+  rest.py           # quasi-static rest on a stable facet (step 2)
+  tune.py           # the walker's gates for loop/search.py (step 2)
+  report.py         # tier1.json, mechanism.json, foot_path.svg (step 2)
+  mjcf.py           # mechanism.json -> MuJoCo MJCF, through an adapter
   dynamic.py        # tier 2 runner
   pybricks_shim/    # fake pybricks package for program-in-the-loop
   scenarios.py      # generation from RobotDescription, scene building
@@ -286,8 +340,10 @@ src/botspawn/sim/
   findings.py       # metrics -> ValidationError
 ```
 
-`mujoco` becomes an optional dependency (`pip install -e .[sim]`), like `llm`
-today, so the core stays light.
+The mechanism model lives in `model/`, not here: the module emits it and
+the simulator reads it. `mujoco` becomes an optional dependency
+(`pip install -e .[sim]`) in step 4, like `llm` today, so the core stays
+light; tier 1 needs no extra.
 
 ## Worked example: AT-AT walker
 
@@ -296,11 +352,12 @@ Following the AT-AT proposal in [designer.md](designer.md#worked-example-at-at-w
 Illustrative values.
 
 1. **Tier 1, first proposal:** the crank completes its cycle and the head
-   reaches ±40°. But with 15-stud legs, two feet down (diagonal pairs) leaves
-   the centre of mass outside the support line for about a fifth of the cycle:
-   `SIM_UNSTABLE_PHASE` with the hint "lower the body, widen the stance". The
-   parameter search shortens the legs to 11 studs and widens the stance by 2
-   studs; tier 1 passes. The designer records a `FORM_PROPORTION` warning
+   reaches ±40°. But with 15-stud legs and the brick high up, the body rocks
+   about 11° on its feet as the diagonal pairs trade places, and for a fifth
+   of the cycle no facet of feet is stable: `SIM_ROCK` naming the leg field
+   to shorten, and `SIM_TIPS` with "lower the body, move the brick back".
+   The parameter search shortens the legs to 11 studs and widens the stance
+   by 2 studs; the rock drops to about 5° and tier 1 passes. The designer records a `FORM_PROPORTION` warning
    (legs now about 1.6× body height instead of 2.5×).
 2. **Tier 2, `walk_straight`:** walks about 30 cm in 20 s, cycle 3.2 s
    (described: about 3 s), body rocks about 7° side to side, which matches

@@ -208,7 +208,7 @@ it.
    candidate, what changed since the last attempt, the findings, the metrics
    and the **feedback note**: the findings grouped by cause, plus the
    proposer's own one-line reason for its next change ("legs shortened
-   because `SIM_UNSTABLE_PHASE` at 2 feet down"). The note is what makes the
+   because `SIM_TIPS` at 2 feet down"). The note is what makes the
    loop's reasoning readable by the next iteration, the next run and a
    person.
 5. **Decide.** Accept, iterate, escalate or stop (see
@@ -249,7 +249,7 @@ lesson store (`.botspawn/lessons.json`, readable and editable by hand):
   "stage": "designer",
   "when": "walker with legs over 2x body height",           // the condition it applies to
   "rule": "start legs at about 1.5x body height; taller legs tip at 2 feet down",
-  "source": {"codes": ["SIM_UNSTABLE_PHASE", "SIM_FALLS"], "runs": 7, "attempts": 19},
+  "source": {"codes": ["SIM_TIPS", "SIM_FALLS"], "runs": 7, "attempts": 19},
   "effect": {"seen_in": 5, "finding_rate_before": 0.8, "finding_rate_after": 0.2},
   "status": "confirmed"                                     // candidate | confirmed | retired
 }
@@ -365,8 +365,9 @@ Rules:
 - **Only `geometry/` imports pyldraw3.** Everything else uses our own `Pose`,
   `PlacedPart` and sub-model types, so the GPL toolkit is swappable and its
   API changes stay in one place.
-- **Only `sim/` imports MuJoCo and the leg toolkits** (pylinkage,
-  leggedsnake), behind the `sim` extra.
+- **Only `sim/` imports MuJoCo**, behind the `sim` extra (step 4). Step 2's
+  tier 1 is pure Python on our own linkage solver (`model/linkage.py`);
+  pylinkage is a dev-only test oracle and leggedsnake is not used.
 - **Every component reaches the loop the same way.** Proposers implement
   `Proposer`, checks implement the check contract, and both register with
   `loop/`. The loop engine knows nothing about LEGO; it runs cycles, records
@@ -404,9 +405,18 @@ flowchart LR
 |---|---|---|---|
 | `resolve(params) -> ResolvedModule` | designer validators, codegen | exists | [What exists today](#what-exists-today) |
 | `place(params) -> SubModel` with posed sockets | designer geometry checks, assembly, renders, build planner | 1 | step 1 design doc; [designer.md](designer.md#modules-extended) |
-| `mechanism(params) -> MechanismFragment` | simulator tiers 1 and 2, statics | 2 | [designer.md](designer.md#modules-extended), [simulator.md](simulator.md) |
+| `mechanism(params) -> MechanismFragment` | simulator tiers 1 and 2, statics | 2 | [designer.md](designer.md#modules-extended), [simulator.md](simulator.md), [design/02-legs.md](design/02-legs.md#the-mechanism-contract) |
 | `driver` (actions, queries, limits, Pybricks implementation) | program stage, codegen | 4 | [program.md](program.md#2-actions-and-queries-code-shipped-with-modules) |
 | `build_steps(params) -> BuildSteps` | build planner | 5 | [build-instructions.md](build-instructions.md#modules-ship-a-build-order) |
+
+Step 2 built `mechanism` for legs, plus three companions on `Module`:
+`planar(params) -> PlanarMechanism` (the legs, side phase and centre of mass
+from the parameters alone, so tier 1 runs without placed parts),
+`search_space(params)` for the L2 search and `leg_sheet(params)` for the
+printed foot path. The fragment carries a leg as a planar linkage (dyad
+chains) plus the crankshaft that drives it; links map to bodies, joints to
+revolute joints and dyads to loop closures, so step 4 reads it through an
+adapter rather than changing it.
 
 Two contract rules follow from "one source of truth":
 
@@ -436,7 +446,8 @@ stage can tell when an input changed under it and its own output is stale.
 | `DesignProposal` | designer | user, pipeline | `design.json` | spec, allocation, tuned params, scores, report, artifact refs |
 | `ResolvedDesign` | `model/` (code) from a `RobotSpec` | build, program, simulator, designer checks | in memory; written out as the next four files | resolved modules, placed model, mechanism, bindings, BOM |
 | Placed model | `model/` | renders, build planner, vision review | `model.mpd` (LDraw) | One sub-model per module instance at its socket pose |
-| Mechanism | `model/` | simulator | `mechanism.json` | bodies (mass, collision boxes), joints, loop constraints, motors with joint and ratio, sensor poses |
+| Mechanism | `model/` | simulator | `mechanism.json` | bodies (mass, collision boxes), joints, loop constraints, motors with joint and ratio, sensor poses. Step 2 writes each module's fragment with the spec hash and the geometry fingerprint, schema 0 (no stable schema until step 4) |
+| Tier 1 result | simulator | user, designer search | `tier1.json`, `foot_path.svg` | rest samples, foot paths, findings with phases; one leg's foot path at 1:1 for checking a real leg |
 | Bindings | `model/` | program, simulator shim | inside `mechanism.json` and `ProgramSpec` | device, port, kind, direction, ratio, joint, limits |
 | BOM | `model/` | user, inventory check | `bom.json` | part id → quantity, against the kit |
 | `BuildPlan` | build | user, program, simulator | `buildplan.json` + `model_steps.mpd` | steps, sub-builds, cables, **invariants** (crank phase, start pose) |
@@ -508,7 +519,7 @@ Codes keep their prefixes, and the prefix gives the default route:
 | `DESIGN_`, `BUDGET_`, `GEOM_`, `STATIC_`, `FORM_` | designer validators (new) | designer |
 | `BUILD_` | build planner | designer (`BUILD_HIDDEN`, `BUILD_STEP_TOO_BIG`: layout or module author) |
 | `PROG_` | program checks | program |
-| `SIM_` body codes (`FALLS`, `STALL`, `NO_PROGRESS`, `UNSTABLE_PHASE`, `LINKAGE_LOCK`, `SELF_COLLISION`, `RANGE_SHORT`, `SOCKET_OVERLOAD`) | simulator | designer |
+| `SIM_` body codes (`FALLS`, `STALL`, `NO_PROGRESS`, `LINKAGE_LOCK`, `BRANCH_FLIP`, `LOW_TRANSMISSION`, `SELF_COLLISION`, `RANGE_SHORT`, `ROCK`, `TIPS`, `BELLY_CONTACT`, `SOCKET_OVERLOAD`) | simulator | designer |
 | `SIM_` behaviour codes (`BEHAVIOUR_MISMATCH`, `TEMPO`) | simulator | program first, then designer |
 | `SIM_LOOKS_OFF`, `FORM_SILHOUETTE` | vision reviews | report only (warnings) |
 
@@ -562,7 +573,7 @@ flowchart LR
 | Loop | Between | Speed | Runs | Exists |
 |---|---|---|---|---|
 | L1 inner | designer proposer ↔ static validators (also describer ↔ `DESC_*`, program planner ↔ `PROG_*`) | seconds | every attempt | yes, for the designer |
-| L2 parameter search | numeric module params ↔ simulator tier 1 | seconds to minutes | after L1 passes | no (step 2) |
+| L2 parameter search | numeric module params ↔ simulator tier 1 | seconds to minutes | after L1 passes | yes, for the walker (`botspawn tune`, step 2); priors in step 3 |
 | L5 buildability | resolved design ↔ build planner | seconds | after L2, before any physics | no (checks after step 1, full planner in step 5) |
 | L4 program | `ProgramSpec` ↔ static checks, dry run, tunables search, tier 2 scenarios | seconds to minutes | after a design passes L5 | no (step 4) |
 | L3 design and physics | design proposal ↔ simulator tier 2 and visual review | minutes | on the best candidate only, with a run budget | no (step 4) |
@@ -629,6 +640,7 @@ out/<run-id>/
   description.json
   design.json              # DesignProposal, including the RobotSpec
   model.mpd  mechanism.json  bom.json
+  findings.json  tier1.json  foot_path.svg   # botspawn validate / sim (steps 1 and 2)
   renders/                 # review viewpoints
   buildplan.json  model_steps.mpd
   program.json  main.py
@@ -647,8 +659,10 @@ hashes changed.
 Proposed target layout, mapped to the components. It is reached step by
 step, not in one move: each package is created by the step that first needs
 it, and existing files move only when the step that touches them starts. The
-one early move is the loop engine: it is the core, and every step plugs a
-check into it, so it is extracted as soon as the first new check arrives.
+loop engine is the core, and every step plugs a check into it; steps 1 and 2
+each deferred its extraction (step 2 made `loop.py` a package, with the old
+loop in `loop/design.py` and a generic `loop/search.py`), so it moves in
+step 3, which reuses `search.py`.
 
 ```
 src/botspawn/
@@ -663,7 +677,8 @@ src/botspawn/
     trace.py               #   Attempt record, append-only trace (from loop.py)
     feedback.py            #   feedback notes: findings grouped by cause, the proposer's reason
     lessons.py             #   lesson store: distil, validate, apply, retire (from loop.py)
-    search.py              #   numeric parameter search with priors (L2, L4 tunables)
+    search.py              #   discrete search with staged gates (built in step 2); priors in step 3
+    design.py              #   step 1's design loop, until the engine is extracted (step 2)
     stopping.py            #   accept, budget, stagnation, repetition, escalation
   inventory/               # parts knowledge (exists)
     parts.py  catalog.py   #   Part, Inventory, Catalog (exist)
@@ -677,10 +692,12 @@ src/botspawn/
     base.py                #   Module contract: resolve, place, mechanism, driver, build_steps
     drivebase.py  sensors.py  arms.py      # today's library.py, split by family
     locomotion/  joints/  shells/  transmission/   # new families, one per step that needs them
+                           #   (locomotion/ built in step 2: walker4.py, links.py, frame.py)
   model/                   # the one source of truth, used by every component
     resolve.py             #   RobotSpec -> resolved modules (from validators/base.py)
     assemble.py            #   sub-models at socket poses -> model.mpd
-    mechanism.py           #   MechanismFragments joined -> mechanism.json
+    linkage.py             #   planar linkages, solver, leg templates (built in step 2)
+    mechanism.py           #   MechanismFragment, PlanarMechanism (step 2); joined -> mechanism.json later
     bindings.py            #   devices, ports, ratios, joints, limits
     bom.py
   describe/                # component 1 (step 5)
@@ -690,9 +707,10 @@ src/botspawn/
     checks/                #   today's validators/base.py, split: ports, attachments,
                            #   inventory, gears, torque, coverage; then budget, geometry, statics, form
     loop.py                #   run_design_loop (from loop.py)
-    allocate.py  tune.py  aesthetics.py  report.py
+    allocate.py  aesthetics.py  report.py   # tune lives in sim/tune.py since step 2
   sim/                     # component 3 (tier 1 in step 2, tier 2 in step 4)
-    schema.py  mjcf.py  kinematic.py  dynamic.py  scenarios.py  review.py  findings.py
+    kinematic.py  rest.py  tune.py  report.py   #   tier 1, the walker's search gates, outputs (step 2)
+    schema.py  mjcf.py  dynamic.py  scenarios.py  review.py  findings.py
     pybricks_shim/
   build/                   # component 4 (checks once step 1 geometry exists, pages in step 5)
     schema.py  blocking.py  plan.py  layout.py  render.py  checks.py
@@ -736,7 +754,7 @@ it, so tests and the CLI keep working through the transition.
 
 Optional extras in `pyproject.toml`, one per heavy dependency group:
 `llm` (exists: anthropic), `geometry` (pyldraw3, and trimesh/python-fcl if
-needed), `sim` (mujoco, pylinkage, leggedsnake), `render` (LDView and Blender
+needed), `sim` (mujoco, from step 4; pylinkage is a dev dependency only), `render` (LDView and Blender
 wrappers), `media` (ffmpeg is a system tool; the extra holds its Python
 helpers).
 
@@ -767,6 +785,14 @@ task ──► Proposer ──► RobotSpec ──► resolve + validate ──�
 - Pybricks codegen reads ports and geometry from the same `ResolvedSpec`, so
   the program cannot drift from the design.
 
+Since then, step 1 ([design/01-geometry.md](design/01-geometry.md)) added
+placed parts, `model.mpd` and the `GEOM_*` checks, and step 2
+([design/02-legs.md](design/02-legs.md)) added the four-legged walker
+(`locomotion.walker4_crank`), the mechanism model in `model/`, tier 1 of the
+simulator, the L2 search, and two commands: `botspawn sim` (geometry and
+tier 1, with `tier1.json`, `mechanism.json` and `foot_path.svg`) and
+`botspawn tune` (search one instance's leg parameters).
+
 Decided by the component specs (formerly open here): attachment points are
 named sockets that carry grid poses ([designer.md](designer.md#modules-extended));
 the simulator is MuJoCo with module-level mechanisms
@@ -787,7 +813,7 @@ to it, so the next step starts from the current version.
 | Step | Packages it creates or changes | Shared contracts it defines or extends |
 |---|---|---|
 | 1. Geometry | `geometry/`, `inventory/` (real kit, 45544 + 45560), `modules/base.py` (`place`), possibly `model/` | Pose and placed-part types, socket poses, the placed sub-model, the `place` output, `GEOM_*` findings |
-| 2. Leg module + kinematic sim | `modules/locomotion/`, `sim/kinematic.py`, `model/mechanism.py`, `design/tune.py` | `MechanismFragment`, `mechanism.json`, tier 1 metrics and their `SIM_*` codes, the L2 search |
+| 2. Leg module + kinematic sim | `modules/locomotion/`, `model/linkage.py`, `model/mechanism.py`, `sim/kinematic.py`, `sim/rest.py`, `sim/tune.py`, `sim/report.py`, `loop/search.py` | `MechanismFragment`, `PlanarMechanism`, `mechanism.json`, `tier1.json`, tier 1 metrics and their `SIM_*` codes, the L2 search |
 | 3. LLM designer with shells | `design/`, `llm/`, `modules/shells/` | `DesignProposal`, coverage, allocation, `BUDGET_*`, `FORM_*`, the design report |
 | 4. Codegen + MuJoCo | `program/`, `sim/dynamic.py`, `sim/pybricks_shim/`, `pipeline/` | `ProgramSpec`, bindings, module drivers, `SimReport`, finding routing |
 | 5. Description + instructions | `describe/`, `media/`, `build/` pages | `RobotDescription`, `BuildPlan` with invariants, `build_steps` |
@@ -797,7 +823,7 @@ Each step also grows the learning loop, because each step adds a check:
 | Step | The loop gains |
 |---|---|
 | 1. Geometry | `rules_version` and `checks_run` in the trace; routes; `GEOM_*` checks; the engine and check registry move to step 2 ([design/01-geometry.md](design/01-geometry.md#the-loop)) |
-| 2. Leg module + kinematic sim | Search mode with priors (L2); tier 1 checks; the score; stagnation and repetition stopping |
+| 2. Leg module + kinematic sim | A generic L2 search with staged gates; tier 1 checks with sub-steps; findings that name the parameter and direction. Priors, the score, stagnation and repetition stopping move to step 3 |
 | 3. LLM designer | The lesson store with distillation and validation; feedback notes written by the proposer; budget and coverage checks |
 | 4. Codegen + MuJoCo | A second user of the engine (the program planner); routing and escalation between designer and program; tier 2 and visual checks |
 | 5. Description + instructions | A third user (the describer); buildability checks in full; the human loop (L6) wired to the trace, so user edits are recorded as feedback too |
@@ -817,10 +843,10 @@ step 1's geometry exists, well before step 5 makes pages.
    `ValidationError` (`loop.py` already imports pydantic's as
    `PydanticError`). Renaming it to `Finding` when it moves to `core/` would
    remove the clash; the JSON shape and the trace stay the same.
-3. **Where the mechanism model lives.** Proposed here in `model/` (the
-   designer emits it, the simulator consumes it, statics checks read it);
-   [simulator.md](simulator.md#implementation-sketch) sketched it under
-   `sim/`. One of the two docs should change when step 2 starts.
+3. **Where the mechanism model lives.** Closed by
+   [design/02-legs.md](design/02-legs.md#the-mechanism-contract): in
+   `model/` (`model/linkage.py`, `model/mechanism.py`);
+   [simulator.md](simulator.md#implementation-sketch) now says so.
 4. **Pipeline engine.** A plain Python function per stage plus a resume rule
    based on input hashes, or a small task graph with caching. Plain functions
    first; revisit if runs get slow.

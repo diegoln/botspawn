@@ -9,8 +9,8 @@
     (commit 8959f3d) was reviewed by four Goldfish
     ([02-legs/draft2_review_report.md](02-legs/draft2_review_report.md)), and
     draft 3 (commit f870a7e) applied every fix. Implementation: stages 0,
-    1, 4, 5, 6, 7 and 8 are done; stage 2 (the collect run for the new
-    parts) is the owner's; stages 9 and 10 are next. The search repairs
+    1, 4 to 9 are done; stage 2 (the collect run for the new parts) and
+    stage 10 (build one leg over the printed path) are the owner's. The search repairs
     `walker4-lock.json` back to the default leg (rocker 10), the only leg
     the side frame can hold (see "The search as built (stage 7)"). Tier 1 passes the default walker
     (worst rock 3.73°, no tipping, body 1.68 studs clear with hand
@@ -1294,7 +1294,9 @@ Next to step 1's files in the run directory:
 9.  **Docs.** simulator.md, designer.md, architecture.md, prior-art.md,
     README, and a contract README in each new package (`model/`, `sim/`,
     `loop/`, `modules/locomotion/`) with Overview, Interface, Invariants,
-    Side Effects and Verification.
+    Side Effects and Verification. Done: the departures below are now in
+    those docs, with the frame-pivot limit, `botspawn sim` and `tune` and
+    their outputs.
 10. **Owner: build one leg** over the printed path; open `model.mpd` once.
 
 ### Blocks on owner

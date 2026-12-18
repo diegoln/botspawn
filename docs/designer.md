@@ -164,14 +164,17 @@ devices, gear pairs and a few geometry numbers. It gains three things:
    boxes), the joints between them (revolute, prismatic, or a closed-loop
    constraint for linkages), and which motor drives which joint through which
    ratio. This is what the simulator runs; it is written by the module author,
-   not derived from raw parts, which keeps simulation tractable.
+   not derived from raw parts, which keeps simulation tractable. Built in
+   step 2 for legs: `model/mechanism.py` holds each leg as a planar linkage
+   with the crankshaft that drives it and the parts riding on each link
+   (see [design/02-legs.md](design/02-legs.md#the-mechanism-contract)).
 
 Module families the designer needs beyond today's wheeled set (names
 indicative):
 
 | Family | Examples | Notes |
 |---|---|---|
-| Locomotion roots | `drivebase.2wd` (exists), `locomotion.walker4_crank`, `locomotion.tracked`, `locomotion.walker6_klann` | A root carries the brick. Walkers are crank- or linkage-driven, one motor per side, so they can also turn. |
+| Locomotion roots | `drivebase.2wd` (exists), `locomotion.walker4_crank` (exists, step 2), `locomotion.tracked`, `locomotion.walker6_klann` | A root carries the brick. Walkers are crank- or linkage-driven, one motor per side, so they can also turn. |
 | Joints / turrets | `joint.turntable_yaw`, `joint.tilt`, `joint.nod` | For heads, turrets, tails. Usually the medium motor. |
 | Effectors | `arm.gripper`, `arm.lift` (exist), `effector.launcher`, `effector.flap` | |
 | Transmission | `trans.split_cam`, `trans.worm_reduction` | Lets one motor drive two coupled motions (`coupled_with` in the description). |
@@ -329,9 +332,12 @@ loop and `Lessons` work unchanged.
 **Statics:**
 
 - `STATIC_TIPPING`: the centre of mass is outside the support polygon in the
-  rest pose. For a walker this is checked for every phase of the gait where
-  the description allows fewer feet down (three for the AT-AT, two if the
-  diagonal-pairs simplification is used).
+  rest pose. For a wheeled robot this is the step-1 `GEOM_STANCE` lean check.
+  A walker is checked by the simulator's tier 1 instead, at every phase of
+  the gait: it rests on the stable facet of its feet with the least tilt
+  and reports `SIM_TIPS` when no facet of feet is stable and `SIM_ROCK`
+  when the body rocks more than 8° (see
+  [simulator.md](simulator.md#tier-1-as-built-step-2)).
 - `STATIC_SOCKET_LOAD`: the existing load classes (light / medium / heavy)
   computed from actual module masses instead of declared ones.
 
@@ -360,7 +366,9 @@ produced the error.
 
 Starting from the AT-AT `RobotDescription` in
 [description-stage.md](description-stage.md). Values are illustrative; the
-modules named do not exist yet.
+modules named do not exist yet, except `locomotion.walker4_crank`, which
+step 2 built with other parameters (whole-stud link spans and a side
+phase, see [design/02-legs.md](design/02-legs.md#the-mechanism-contract)).
 
 ### Allocation
 
@@ -396,14 +404,15 @@ Points worth noticing:
 - `phase: diagonal_pairs` uses the description's own simplification (legs in
   diagonal pairs instead of one at a time). With one motor per side, a crank
   walker naturally moves front and back legs 180° apart; the simulator checks
-  that two feet down is still statically stable at this body height, and if
-  not, the hint is to lower the body or widen the stance.
+  at every phase which feet the body rests on and how far it rocks at this
+  body height, and if it tips or rocks too far, the hint names the leg
+  field to change, or says to lower the body or move the brick back.
 - The 12:36 reduction gives roughly 3 s per cycle at full motor speed, close
   to the described tempo; the parameter search refines it.
 - The brick sits inside the `body` shell, which makes the body at least as big
   as the brick. That fixes the scale; leg length then follows from
   "legs ≈ 2.5× body height", which is likely too tall to be stable, so expect
-  `STATIC_TIPPING` and a proportion compromise reported as a `FORM_PROPORTION`
+  `SIM_ROCK` or `SIM_TIPS` and a proportion compromise reported as a `FORM_PROPORTION`
   warning.
 
 ### Behaviour plan → program
