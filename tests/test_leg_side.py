@@ -4,13 +4,25 @@ swept through a crank turn (docs/design/02-legs.md, "Stages")."""
 from __future__ import annotations
 
 import itertools
+import json
+from collections import Counter
+from pathlib import Path
 
 import pytest
 
 from botspawn.geometry.checks import check_assembly
 from botspawn.geometry.pose import FloatFrame, Pose
 from botspawn.geometry.types import PlacedPart
-from tests.leg_side import BACK, SIDE, TRANSFER, Side, back_leg_gap_to, foot_module
+from tests import leg_side
+from tests.leg_side import (
+    BACK,
+    L_CENTRE,
+    SIDE,
+    TRANSFER,
+    Side,
+    back_leg_gap_to,
+    foot_module,
+)
 
 
 def _det(m) -> float:
@@ -95,3 +107,49 @@ def test_an_axle_in_the_legs_path_collides():
             if e.code == "GEOM_COLLISION" and "transfer_axle" in e.message:
                 hits.add(e.message)
     assert any("back_" in m for m in hits), hits
+
+
+def _module_x_range(side: Side, pid: str) -> tuple[float, float]:
+    """A part's extent along the module's X (LDU), from its boxes' corners."""
+    part = side.b._by_id[pid]
+    frame = FloatFrame.of(part.pose)
+    xs = [frame.apply((bx, by, bz))[0] / 2
+          for box in side.table.parts[part.ldraw_id].boxes
+          for bx in (box.min[0], box.max[0]) for by in (box.min[1], box.max[1])
+          for bz in (box.min[2], box.max[2])]
+    return min(xs), max(xs)
+
+
+def test_motor_output_is_on_the_transfer_axle():
+    side = Side(0)
+    kinds = {(j.a, j.b): j.kind for j in side.b.joints}
+    assert kinds[("transfer_axle", "motor")] == "axle"
+    assert kinds[("transfer_axle", "mount_out")] == "turn"
+
+
+def test_nothing_crosses_the_robots_centre_plane():
+    # Open Question 2: the other side is this one mirrored about the centre
+    # plane, so if only the centre pins cross it the two sides cannot meet.
+    # Leg z (outward, left) is module -X, so inward is +X.
+    for th in (0, 90, 180, 270):
+        side = Side(th)
+        for part in side.b.parts:
+            if part.id == "partner_mount_in" or part.id.startswith("pin_centre_"):
+                continue
+            assert _module_x_range(side, part.id)[1] <= -L_CENTRE + 0.5, part.id
+
+
+def test_a_narrower_frame_collides(monkeypatch):
+    monkeypatch.setattr(leg_side, "L_CENTRE", L_CENTRE + 10)
+    monkeypatch.setattr(leg_side, "L_PARTNER", L_CENTRE)
+    codes = {e.code for e in _errors(Side(90))}
+    assert "GEOM_COLLISION" in codes
+
+
+def test_two_sides_fit_the_kit():
+    side = Side(90)
+    use = Counter(p.ldraw_id for p in side.b.parts if p.id != "partner_mount_in")
+    path = Path(__file__).parents[1] / "data" / "inventories" / "45544-45560.json"
+    kit = {line["ldraw_id"]: line["qty"] for line in json.loads(path.read_text())["lines"]}
+    over = {k: (2 * n, kit.get(k, 0)) for k, n in use.items() if 2 * n > kit.get(k, 0)}
+    assert not over, over

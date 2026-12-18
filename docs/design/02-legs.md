@@ -142,21 +142,26 @@ The generated walker, with default parameters:
 
 ## Open Questions
 
-1.  **The drive's clearance** (stage 1). The transfer axle passes through
-    the inner leg's layers at the one lattice point near the crankshaft
-    that no leg sweeps (section "Drive"), with 0.35 stud to spare after its
-    own radius. Stage 1 confirms this on real outlines; the fallback is
-    Alternative E.
-2.  **The frame-to-frame members, motor mounts and W** (stage 1). They sit
-    above y = 8.5 (clear of every leg part) and attach through
-    perpendicular connectors from the kit (`32184` ×12, `6536` ×12,
-    `48989` ×16). Stage 1 designs them, adds them to the swept check and
-    fixes the frame spacing W. Rock depends on W (section "The walker").
-3.  **Retention of the crankshaft and cranks** (stage 1 and the physical
-    gate). The 40T gear fills the 20 LDU between the two vertical beams, so
-    a tight gear holds the crankshaft; each crank has 10 LDU of free play
-    toward the frame. Stage 1 picks a spacer from the kit if the
-    hand-cranked side shows the cranks wander.
+1.  **Resolved in stage 1 (hand outlines): the drive's clearance.** The
+    transfer axle at (0, 4) passes the back leg with 0.49 stud from its
+    centre line to the nearest link outline (the back coupler, at θ = 93°),
+    about 0.19 stud after the axle's own radius, less than the 0.35 the
+    capsule review estimated. The swept check passes. Stage 4 re-checks on
+    the collected outlines; the fallback is still Alternative E.
+2.  **Resolved in stage 1: the frame-to-frame members, motor mounts and
+    W = 21.** The two motors are the frame-to-frame member (section
+    "Motor, mount and frame spacing"). Nothing sits above y = 8.5 yet; the
+    brick's mount on top is stage 4's, and the perpendicular connectors
+    (`32184`, `6536`, `48989`) stay available for it and the IR socket.
+3.  **Partly resolved in stage 1: retention of the crankshaft and
+    cranks.** A half bush `32123b` sits between each crank and its vertical
+    beam (30 to 40 LDU), so the cranks have no free play toward the frame.
+    Two points remain for the physical gate: the axle-pin's axle end at B
+    is flush with the outer vertical beam's face (30 LDU) for θ about 65°
+    to 115°, a sliding contact that may add friction; and the 40T gear is
+    probably about 8 LDU thick, not 20, so it does not hold the
+    crankshaft by filling the gap between the vertical beams (the
+    collected outline settles this).
 4.  **Friction at the coupler-rocker joint.** The joint passes three layers,
     and the kit's 3L pins (`6558`) have friction ridges. The fallback is a
     3L axle (`4519`) with bushes.
@@ -326,19 +331,25 @@ class PlanarPose(BaseModel):
     plane: Pose          # step-1 Pose: the leg frame's origin and axes
     u_studs: float       # translation along the plane's x
     v_studs: float       # translation along the plane's y
-    angle_deg: float     # rotation about the plane's z, applied first
+    angle_deg: float     # rotation about the plane's z
+    part_rot: int = 0    # step-1 rotation index: lays the part in the plane first
 
-class FloatFrame(BaseModel):     # float 3x3 rotation + translation in LDU
+class FloatFrame(BaseModel):     # float 3x3 rotation + translation in half-LDU
     model_config = ConfigDict(frozen=True)
     rot: tuple[tuple[float, float, float], ...]
     pos: tuple[float, float, float]
 ```
 
-For a point q in the part's own frame (LDU), its position is
+For a point q in the part's own frame (half-LDU, like `Pose.pos`), its
+position is
 
 ```
-world(q) = plane.apply( T(20·u, 20·v, 0) · Rz(angle) · q )
+world(q) = plane.apply( T(40·u, 40·v, 0) · Rz(angle) · R(part_rot) · q )
 ```
+
+`part_rot` was added in stage 1: a beam's own z is its length and its holes
+run along its own y, so it needs a quarter turn to lie in the leg plane
+with its holes along the plane's z before `angle` turns it about them.
 
 Composition:
 
@@ -542,6 +553,7 @@ outward (LDU; a beam is 20 thick, a thin liftarm 10):
 | −30 to −10 | vertical beam `40490` | bearings |
 | −50 to −30 | T-beam `60484` and back crank, mirrored | |
 | −110 to −50 | back leg, mirrored | swings from (−4, 8) |
+| −90 to −210 | motor and its mount | section "Motor, mount and frame spacing" |
 
 How it holds together:
 
@@ -590,11 +602,12 @@ mount (Open Questions 1 and 2).
 
 ### Body and centre of mass
 
-*   **Brick on top.** The EV3 brick lies flat above the side frames on the
-    frame-to-frame members (Open Question 2), above y = 8.5, so no leg
-    part touches it.
-*   **Frame spacing W** follows from the two inner leg stacks (110 LDU each)
-    and the motors side by side between them. `place()` reports W in
+*   **Brick on top.** The EV3 brick lies flat above the side frames and the
+    motors, above y = 9.5 (the motors' tops), so no leg part touches it.
+    Stage 4 designs its mount.
+*   **Frame spacing W = 21** follows from the two inner leg stacks (110 LDU
+    each) and the motors side by side between them (section "Motor, mount
+    and frame spacing"). `place()` reports W in
     `measured`. The foot arm's centre is 80 LDU (4 studs) from the frame's
     centre plane, so the outer feet are at ±(W/2 + 4) and the inner feet at
     ±(W/2 − 4): the outer track is W + 8, the inner W − 8.
@@ -622,6 +635,43 @@ mount (Open Questions 1 and 2).
 *   **Sensor socket.** The front frame-to-frame member provides a
     `beam_face` socket, so `sensor.ir_front` attaches unchanged, and a test
     proves it.
+
+### Motor, mount and frame spacing
+
+Decided in stage 1 (Open Question 2) and checked by the 1° sweep in
+`tests/test_leg_side.py`. Positions are in the front leg's frame; layers
+are LDU from the side frame's centre plane, negative inward.
+
+| Offset (LDU) | Part | Where in the leg plane |
+|---|---|---|
+| −90 to −110 | riser, L-beam `32526` 3x5 | long arm (3, 4) to (3, 8), short arm to (1, 8) |
+| −110 to −130 | outer mount beam `32525` 11L | (−1, 4) to (9, 4) |
+| −130 to −210 | large motor `95658`, output on (0, 4), body forward | hub (−1.5 to 5, 2.5 to 6.5), body (5 to 12, 4.5 to 9.5) |
+| −190 to −210 | inner mount beam `32525` 11L | (−1, 4) to (9, 4) |
+| −210 | the robot's centre plane | |
+
+*   **Motor.** Its output axle hole takes the 10L transfer axle, which
+    reaches 40 LDU into it (to −170 LDU). The outer mount beam is a third
+    bearing for the transfer axle at (0, 4).
+*   **Mount.** Each mount beam takes four 2L pins into the motor: the
+    hub's face holes at (−1, 4) and (1, 4) and the body rail's holes at
+    (7, 4) and (9, 4). A 2L pin at (3, 4) joins the outer mount beam to the
+    riser, and two 6L axles `3706` at (2, 8) and (3, 8) tie the riser to
+    the horizontal beam, from 10 to −110 LDU.
+*   **Frame-to-frame.** The two inner mount beams meet face to face at the
+    robot's centre plane and are pinned together with 2L pins at (0, 4),
+    (3, 4) and (5, 4). Nothing else of either side crosses that plane, so
+    W = 21 studs is the narrowest spacing (a test shows W = 20 collides).
+    The outer feet are at ±14.5 studs (track 29) and the inner at ±6.5
+    (track 13); rock interpolates to about 3.9° between the table's W = 18
+    and W = 22.
+*   **Clearances.** The riser's nearest back-leg outline is 1.54 studs from
+    its centre line at (3, 4); the motor and mount layers start at −110,
+    beyond the back leg's innermost layer.
+*   **Kit.** Two sides use 8 of the kit's 10 `32525`, 4 of its 5 `3706`
+    and both large motors; every other count is well inside the kit.
+*   **Physical gate.** The two sides hang on the motors' pins; whether that
+    is stiff enough is for the owner's build (stage 10).
 
 ### The walker
 
@@ -863,7 +913,8 @@ Next to step 1's files in the run directory:
 *   New to `parts.json` and to collect: `6632`, `60484`, `3749`, `55013`,
     `3649` (40T) and `3648b` (24T) with their teeth, `32523` and `32449`
     (the search's beam range), the other straight beams not yet collected,
-    and the connectors stage 1 picks for the frame-to-frame members.
+    and the two parts stage 1 added: the 6L axle `3706` (mount ties) and
+    the half bush `32123b` (crank spacers).
 *   The inventory lists the 24T as `3648b` while `parts.json` and
     `modules/library.py` use `3648`. Stage 2 settles the LDraw name and
     both use it, so `check_inventory` counts it.
@@ -1025,7 +1076,12 @@ Next to step 1's files in the run directory:
     legs, the gears, the frame-to-frame members and the motor with its
     mount, swept at 1° with `solve` directly. Decides Open Questions 1 to 3
     and W. Uses hand-entered boxes for parts not yet collected, replaced in
-    stage 4.
+    stage 4. Done: `tests/leg_side.py` and `tests/test_leg_side.py`; W = 21.
+    Two findings for tier 1: the moving pins are placed as planar parts at
+    their link's angle, so an axis-aligned round pin's box does not stand
+    in for it at 45°; and the default foot is still moving forward about
+    one stud just after touchdown (θ 360° down to 320°), its lowest point at
+    θ ≈ 320°, so the stance proper is θ 320° to 225°.
 2.  **Owner: collect the new parts** on the Mac mini (list in "Catalog and
     library"). Blocks stage 4's geometry tests only.
 3.  **Owner, optional: hand-crank one side** (Open Question 6): one side

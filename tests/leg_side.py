@@ -101,6 +101,11 @@ HAND_PARTS: dict[str, PartGeometry] = {
         ldraw_id="55013", connectors=[_male("axle", -148, 308)],
         boxes=[_box((-147, -12, -12), (159, 12, 12)), _box((-160, -18, -18), (-148, 18, 18))],
     ),
+    # Axle 6L.
+    "3706": PartGeometry(
+        ldraw_id="3706", connectors=[_male("axle", -120, 240)],
+        boxes=[_box((-119, -12, -12), (119, 12, 12))],
+    ),
     # Axle 10L.
     "3737": PartGeometry(
         ldraw_id="3737", connectors=[_male("axle", -200, 400)],
@@ -156,6 +161,17 @@ L_T, L_VERTICAL, L_MIDDLE = 40, 20, 0
 
 CRANKSHAFT = (0, 0)
 TRANSFER = (0, 4)
+
+# Motor and mount (Open Question 2), layers inward of the back leg's stack.
+MOTOR_ROT = rotation_from_axes((0, 0, -1), (-1, 0, 0))  # axle along leg z, body forward, tab up
+RISER_ROT = rotation_from_axes((-1, 0, 0), (0, 1, 0))  # 3x5 L: long arm up from (3, 4), short arm aft at y = 8
+L_RISER, L_MOUNT_OUT, L_HUB, L_MOUNT_IN = -100, -120, -160, -200
+W_STUDS = 21  # frame spacing: the two inner mount beams meet at the robot's centre plane
+L_CENTRE = -W_STUDS * 10  # the robot's centre plane, LDU from this side's centre plane
+L_PARTNER = L_CENTRE - 10  # the other side's inner mount beam (a stand-in, mirrored)
+MOTOR_PINS = ((-1, 4), (1, 4), (7, 4), (9, 4))  # hub face and body rail holes
+FRAME_TIES = ((2, 8), (3, 8))  # 6L axles from the horizontal beam to the riser
+CENTRE_PINS = ((0, 4), (3, 4), (5, 4))  # the two inner mount beams pinned together
 GEAR_RATIO_TEETH = (40, 24)
 
 
@@ -194,6 +210,7 @@ class Side:
         self.meshes: list[GearMesh] = []
         self._frame()
         self._drive()
+        self._motor()
         for leg, base in (("front", SIDE), ("back", BACK)):
             self._leg(leg, base, self.solved[leg])
 
@@ -305,6 +322,39 @@ class Side:
             ("vertical_in", S, TRANSFER, -L_VERTICAL),
         ])
 
+    # -- motor and mount ------------------------------------------------------
+    def _motor(self) -> None:
+        """The large motor inward of the back leg, its output on the transfer
+        axle and its body forward, held between two 11L beams pinned into
+        its faces. The outer beam hangs from a 3x5 L riser tied to the
+        horizontal beam by two 6L axles; the inner beam is pinned to the
+        other side's inner beam at the robot's centre plane, so the two
+        motors are the frame-to-frame member."""
+        S = SIDE
+        across = _module_rot(S, AXIAL_OUT)
+        self.plain("motor", "95658", S, TRANSFER, L_HUB, MOTOR_ROT, colour=72)
+        for pid, z in (("mount_out", L_MOUNT_OUT), ("mount_in", L_MOUNT_IN)):
+            self.plain(pid, "32525", S, (4, 4), z, ALONG_X, colour=72)
+            face = z - 10 if z > L_HUB else z + 10  # the beam's face on the motor
+            for x, y in MOTOR_PINS:
+                self.b.pin(f"pin_{pid}_{x}", leg_point(S, (x, y), face), pid, "motor", rot=across, colour=0)
+        self.through("transfer_axle", [
+            ("mount_out", S, TRANSFER, L_MOUNT_OUT),
+            ("motor", S, TRANSFER, L_HUB),
+        ])
+        self.plain("riser", "32526", S, (3, 4), L_RISER, RISER_ROT, colour=72)
+        self.b.pin("pin_riser", leg_point(S, (3, 4), (L_RISER + L_MOUNT_OUT) / 2), "riser", "mount_out",
+                   rot=across, colour=0)
+        for k, uv in enumerate(FRAME_TIES):
+            ax = f"frame_tie_{k}"
+            self.plain(ax, "3706", S, uv, (10 + L_RISER - 10) / 2, AXIAL_OUT, colour=71)
+            self.through(ax, [("horizontal", S, uv, L_MIDDLE), ("riser", S, uv, L_RISER)])
+        # The other side's inner beam, so the centre pins have both holes.
+        self.plain("partner_mount_in", "32525", S, (4, 4), L_PARTNER, ALONG_X, colour=72)
+        for x, y in CENTRE_PINS:
+            self.b.pin(f"pin_centre_{x}", leg_point(S, (x, y), L_CENTRE), "mount_in", "partner_mount_in",
+                       rot=across, colour=0)
+
     # -- legs -----------------------------------------------------------------
     def _leg(self, leg: str, base: Pose, s: Solved) -> None:
         t = self.template
@@ -350,9 +400,10 @@ class Side:
         # the horizontal beam, with a bush on the beam's inner face.
         piv, bush = p + "pivot_axle", p + "pivot_bush"
         stop_face = L_ROCKER + 10  # outer face of the rocker
-        # The axle body starts at the stop's inner face (own x = -148).
-        # Own x = -80 LDU is the stop's outer face; AXIAL_IN turns own +x inward.
-        self.plain(piv, "55013", base, D, stop_face - 80, AXIAL_IN, colour=71)
+        # The stop is own x -80 to -74 LDU and the body starts at -74.
+        # AXIAL_IN turns own +x inward, so own -74 lands on the rocker's
+        # outer face with the origin 74 LDU inside it.
+        self.plain(piv, "55013", base, D, stop_face - 74, AXIAL_IN, colour=71)
         self.plain(bush, "3713", base, D, -20, FLAT, colour=71)
         self.through(piv, [(p + "rocker", base, D, L_ROCKER), ("horizontal", SIDE, (D[0] if leg == "front" else -D[0], D[1]), L_MIDDLE),
                            (bush, base, D, -20)])
