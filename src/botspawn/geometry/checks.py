@@ -261,9 +261,11 @@ def _oriented_hit(ctx: _Ctx, pa: PlacedPart, pb: PlacedPart, aabbs_a: list, aabb
     boxes_b = ctx.table.parts[pb.ldraw_id].boxes
     for ba, (amin, amax) in zip(boxes_a, aabbs_a):
         for bb, (bmin, bmax) in zip(boxes_b, aabbs_b):
+            lo = tuple(map(max, amin, bmin))
+            hi = tuple(map(min, amax, bmax))
+            if any(h <= l for l, h in zip(lo, hi)):
+                continue  # their bounds do not even meet
             if overlap(ba, pa.pose, bb, pb.pose) > OVERLAP_TOL_LDU:
-                lo = tuple(map(max, amin, bmin))
-                hi = tuple(map(min, amax, bmax))
                 return tuple((l + h) / 2 for l, h in zip(lo, hi))
     return None
 
