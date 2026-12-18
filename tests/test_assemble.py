@@ -12,7 +12,7 @@ import pytest
 from botspawn.core.findings import HoleRef
 from botspawn.geometry.pose import Pose, Rx
 from botspawn.geometry.seat import seat
-from botspawn.geometry.table import load_table, use_table
+from botspawn.geometry.table import load_table
 from botspawn.geometry.types import (
     Joint,
     MountFrame,
@@ -216,17 +216,12 @@ def test_collision_inside_one_module(modules):
     assert coll[0].hint == "Module bug in test.messy: fix place()."
 
 
-def test_unplaced_library_loads_no_table(tmp_path):
-    """Today's modules have no place(): geometry warns and never reads the table."""
-    use_table(tmp_path / "missing.json")
-    try:
-        rs = validate(
-            _spec(("drive", "drivebase.2wd", None)),
-        )
-    finally:
-        use_table(None)
+def test_unplaced_module_is_reported_and_the_rest_assembles():
+    """sensor.color_down has no place() yet: geometry warns about it alone."""
+    rs = validate(_spec(("drive", "drivebase.2wd", None), ("eye", "sensor.color_down", "drive.front")))
     assert [e.code for e in rs.errors if e.code.startswith("GEOM_")] == ["GEOM_NOT_PLACED"]
-    assert rs.assembly is not None and rs.assembly.unplaced == ["drive"]
+    assert rs.assembly is not None and rs.assembly.unplaced == ["eye"]
+    assert "drive" in rs.assembly.instances
 
 
 def test_assemble_without_validate(modules):

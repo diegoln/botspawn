@@ -122,9 +122,9 @@ def test_removed_drive_params_are_named():
 
 
 def test_axle_track_studs_sets_measured_track():
-    rs = validate(line_follower(axle_track_studs=13))
+    rs = validate(line_follower(axle_track_studs=14))
     assert codes(rs) == []
-    assert rs.resolved["drive"].geometry["axle_track_mm"] == 13 * 8
+    assert rs.resolved["drive"].geometry["axle_track_mm"] == 14 * 8
 
 
 def test_attach_errors():

@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from botspawn.geometry.units import MM_PER_STUD, gear_center_distance_studs
+from botspawn.modules import placed
 from botspawn.modules.base import (
     Device,
     DeviceKind,
@@ -62,15 +63,13 @@ def _drivebase_2wd(p: dict[str, Any]) -> ResolvedModule:
         WHEEL_43: 2,
         CASTER_BALL: 1,
         CASTER_SOCKET: 1,
-        BEAM13: 2,
+        BEAM11: 4,
         BEAM7: 2,
-        BEAM_L35: 2,
-        PIN: 16,
-        PIN3: 4,
+        PIN: 14,
+        PIN3: 2,
         AXLE5: 2,
-        BUSH: 2,
     }
-    track_mm = int(p["axle_track_studs"]) * MM_PER_STUD
+    track_mm = int(p["axle_track_studs"]) * MM_PER_STUD  # place() replaces it with the measured value
     return ResolvedModule(
         module_id="drivebase.2wd",
         parts=parts,
@@ -94,9 +93,8 @@ def _drivebase_2wd(p: dict[str, Any]) -> ResolvedModule:
     )
 
 
-# Choices place() can build from the kit's beams; confirmed against the placed
-# model in implementation stage 5 (docs/design/01-geometry.md).
-AXLE_TRACK_STUDS_CHOICES = [13, 15, 17]
+# The track widths place() builds without collisions (see modules/placed.py).
+AXLE_TRACK_STUDS_CHOICES = placed.AXLE_TRACK_STUDS_CHOICES
 
 DRIVEBASE_2WD = Module(
     info=ModuleInfo(
@@ -119,6 +117,7 @@ DRIVEBASE_2WD = Module(
     resolve=_drivebase_2wd,
     tags=["drive", "root"],
     renamed_params={"axle_track_mm": "axle_track_studs"},
+    place=placed.place_drivebase_2wd,
 )
 
 
@@ -188,6 +187,7 @@ SENSOR_IR_FRONT = Module(
     ),
     resolve=_sensor_forward(DeviceKind.SENSOR_IR, IR, "sensor.ir_front"),
     tags=["sensor", "distance"],
+    place=placed.place_sensor_ir_front,
 )
 
 SENSOR_ULTRASONIC_FRONT = Module(
