@@ -203,7 +203,8 @@ class TuneResult(BaseModel):
         else:
             w = s.winner_metrics
             changed = {k: v for k, v in s.winner.items() if self.start.get(k) != v}
-            lines.append("winner: " + ", ".join(f"{k} {v}" for k, v in changed.items()) +
+            moved = ", ".join(f"{k} {v}" for k, v in changed.items()) or "the start, unchanged"
+            lines.append(f"winner: {moved}" +
                          f"; worst rock {w.get('worst_rock_deg', float('nan')):.2f} deg, "
                          f"stride {w.get('stride_studs', 0):.2f} studs, "
                          f"lift {w.get('lift_studs', 0):.2f} studs")

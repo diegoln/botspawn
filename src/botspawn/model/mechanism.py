@@ -193,3 +193,22 @@ def foot_at(spot: LegSpot, shaft_deg: float) -> tuple[float, float, float] | Non
     u, v = s.points["foot"]
     fwd = -u if spot.back else u
     return (spot.right_studs, spot.crank_fwd_studs + fwd, spot.crank_up_studs + v)
+
+
+class SheetHole(_Model):
+    """A hole on the side frame, in the front leg frame (studs), with what
+    goes in it, for `foot_path.svg`."""
+
+    x: float
+    y: float
+    use: str  # "crankshaft", "transfer axle", "frame axle", "frame tie", "rocker pivot", "free"
+
+
+class LegSheet(_Model):
+    """What the printed leg sheet needs from a module: the front leg's
+    template, the side frame's holes around it and the parts of one leg
+    (LDraw id -> quantity)."""
+
+    template: LegTemplate
+    holes: list[SheetHole]
+    parts: dict[str, int]

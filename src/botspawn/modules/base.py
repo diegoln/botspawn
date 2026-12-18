@@ -18,7 +18,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from botspawn.geometry.types import SubModel
-from botspawn.model.mechanism import MechanismFragment, PlanarMechanism
+from botspawn.model.mechanism import LegSheet, MechanismFragment, PlanarMechanism
 
 
 class DeviceKind(str, Enum):
@@ -156,6 +156,9 @@ class Module:
     # Tier 1's planar view (legs, where they sit, centre of mass), from the
     # parameters alone, so it works without the collected parts.
     planar: Callable[[dict[str, Any]], PlanarMechanism] | None = None
+    # The printed leg sheet (foot_path.svg): the front leg, the frame's holes
+    # and one leg's parts, from the parameters alone.
+    leg_sheet: Callable[[dict[str, Any]], LegSheet] | None = None
 
     def with_defaults(self, params: dict[str, Any]) -> dict[str, Any]:
         return {**{p.name: p.default for p in self.info.params if p.default is not None}, **params}

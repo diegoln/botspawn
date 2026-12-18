@@ -21,10 +21,12 @@ from botspawn.model.linkage import FIELD_RANGES, LegTemplate, lambda_linkage, so
 from botspawn.model.mechanism import (
     Crankshaft,
     LegInstance,
+    LegSheet,
     LegSpot,
     LinkageOpen,
     MechanismFragment,
     PlanarMechanism,
+    SheetHole,
 )
 from botspawn.modules.base import (
     CannotPlace,
@@ -47,8 +49,12 @@ from botspawn.modules.locomotion.frame import (
     BRICK_X_CHOICES,
     CENTRE_PINS,
     COM_X_TARGET_STUDS,
+    CRANKSHAFT,
     DARK_GREY,
+    FRAME_AXLES_X,
+    FRAME_TIES,
     GEAR_TEETH,
+    HORIZONTAL_HOLES_X,
     L_MOUNT_IN,
     L_TIE,
     MOTOR_L,
@@ -57,6 +63,7 @@ from botspawn.modules.locomotion.frame import (
     PIVOT_ROW_Y,
     REST_AT,
     SOCKET_HOLES_X,
+    TRANSFER,
     W_STUDS,
     H,
     SideBuilder,
@@ -66,7 +73,12 @@ from botspawn.modules.locomotion.frame import (
     module_rot,
     part_centre,
 )
-from botspawn.modules.locomotion.links import UnbuildableLeg, leg_parts, place_leg
+from botspawn.modules.locomotion.links import (
+    UnbuildableLeg,
+    leg_parts,
+    one_leg_parts,
+    place_leg,
+)
 from botspawn.modules.placed import _Builder, _socket
 
 MODULE_ID = "locomotion.walker4_crank"
@@ -354,6 +366,21 @@ def _int(name: str, default: int, lo: int, hi: int, what: str) -> ParamSpec:
     return ParamSpec(name=name, type="int", description=what, default=default, min=lo, max=hi)
 
 
+def leg_sheet(p: dict[str, Any]) -> LegSheet:
+    """The printed leg sheet: the front leg, the side frame's holes around
+    it in the front leg frame, and one leg's parts."""
+    t = template_of(p)
+    check_frame(t)
+    ties = {x for x, _ in FRAME_TIES}
+    holes = [SheetHole(x=CRANKSHAFT[0], y=CRANKSHAFT[1], use="crankshaft"),
+             SheetHole(x=TRANSFER[0], y=TRANSFER[1], use="transfer axle")]
+    for x in HORIZONTAL_HOLES_X:
+        use = ("rocker pivot" if x == t.pivot_dx else "frame axle" if x in FRAME_AXLES_X
+               else "frame tie" if x in ties else "free")
+        holes.append(SheetHole(x=x, y=PIVOT_ROW_Y, use=use))
+    return LegSheet(template=t, holes=holes, parts=one_leg_parts(t))
+
+
 WALKER4 = Module(
     info=ModuleInfo(
         id=MODULE_ID,
@@ -385,4 +412,5 @@ WALKER4 = Module(
     mechanism=mechanism,
     planar=planar,
     search_space=search_space,
+    leg_sheet=leg_sheet,
 )

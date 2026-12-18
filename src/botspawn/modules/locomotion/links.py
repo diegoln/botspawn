@@ -120,6 +120,17 @@ def _beam(holes: int, field: str, value: int) -> str:
     raise UnbuildableLeg(field, value, f"no straight beam in the kit has {holes} holes")
 
 
+def one_leg_parts(t: LegTemplate) -> dict[str, int]:
+    """The parts of one leg as place_leg lays them: the four links, the
+    axle-pin at B, the 3L pin at C, the pin at the foot arm's corner, and
+    the rocker pivot's stop axle and bush (LDraw id -> quantity)."""
+    lp = leg_parts(t)
+    out: dict[str, int] = {}
+    for part in (lp.crank, lp.coupler, lp.foot_arm, lp.rocker, AXLE_PIN, PIN3, PIN, AXLE8_STOP, BUSH):
+        out[part] = out.get(part, 0) + 1
+    return out
+
+
 def place_leg(side: SideBuilder, leg: str, t: LegTemplate, linkage: Linkage, s: Solved) -> LegInstance:
     """Place leg `leg` ("front" or "back") of `side` at the solved positions
     `s` and return its LegInstance."""

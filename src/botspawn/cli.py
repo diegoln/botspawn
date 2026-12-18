@@ -2,6 +2,8 @@
 
     botspawn design "follow a black line and stop at a red marker" --out out/
     botspawn validate spec.json [--out DIR]
+    botspawn sim spec.json [--out DIR]
+    botspawn tune spec.json --instance ID [--budget S] [--out DIR]
     botspawn library
     botspawn lessons
 """
@@ -85,6 +87,108 @@ def cmd_validate(a: argparse.Namespace) -> int:
     return 0 if not hard else 1
 
 
+def write_sim_outputs(rs, out: Path) -> list[str]:
+    """tier1.json, mechanism.json and, for a walker, foot_path.svg."""
+    from botspawn.inventory.catalog import load_catalog
+    from botspawn.modules.library import LIBRARY
+    from botspawn.sim.report import foot_path_svg, mechanism_json, tier1_json
+
+    out.mkdir(parents=True, exist_ok=True)
+    mechs, fragments, not_placed, sheets = {}, {}, {}, []
+    for inst in rs.spec.modules:
+        mod = LIBRARY.get(inst.module)
+        if mod is None or mod.planar is None or inst.id not in rs.resolved:
+            continue
+        params = mod.with_defaults(dict(inst.params))
+        mechs[inst.id] = mod.planar(params)
+        r = rs.resolved[inst.id]
+        placed = r.placed is not None and rs.assembly is not None and inst.id in rs.assembly.instances
+        fragments[inst.id] = mod.mechanism(params) if placed and mod.mechanism else None
+        if not placed:
+            not_placed[inst.id] = r.not_placed or "not placed"
+        if mod.leg_sheet is not None:
+            try:
+                sheets.append((inst.id, mod.leg_sheet(params)))
+            except ValueError as e:  # an unbuildable leg has no sheet
+                print(f"  {inst.id}: no foot_path.svg: {e}")
+    results = {k: v for k, v in rs.tier1.items() if k in mechs}
+    (out / "tier1.json").write_text(json.dumps(tier1_json(results, mechs), separators=(",", ":")) + "\n")
+    header = _geometry_header(rs.spec.name)
+    (out / "mechanism.json").write_text(
+        json.dumps(mechanism_json(rs.spec, header["geometry"], fragments, not_placed), indent=1) + "\n"
+    )
+    files = ["tier1.json", "mechanism.json"]
+    if sheets:
+        catalog = load_catalog()
+        inst_id, sheet = sheets[0]
+        names = {pid: catalog.get(pid).name for pid in sheet.parts if pid in catalog}
+        try:
+            svg = foot_path_svg(sheet, names, title=f"{rs.spec.name} / {inst_id}: front leg, foot path at 1:1")
+        except ValueError as e:
+            print(f"  {inst_id}: no foot_path.svg: {e}")
+        else:
+            (out / "foot_path.svg").write_text(svg)
+            files.append("foot_path.svg")
+    return files
+
+
+def _check_lines(rs) -> list[str]:
+    lines = []
+    for c in rs.checks_run:
+        reason = f" ({c.reason})" if getattr(c, "reason", None) else ""
+        lines.append(f"{c.name} {c.status}{reason}")
+        for sub in getattr(c, "sub", None) or []:
+            sreason = f" ({sub.reason})" if getattr(sub, "reason", None) else ""
+            lines.append(f"  {sub.name} {sub.status}{sreason}")
+    return lines
+
+
+def cmd_sim(a: argparse.Namespace) -> int:
+    from botspawn.validators import tier1
+
+    spec = RobotSpec.model_validate_json(Path(a.spec).read_text())
+    tier1.REFINE = True
+    try:
+        rs = validate(spec)
+    finally:
+        tier1.REFINE = False
+    hard = [e for e in rs.errors if e.severity == "error"]
+    verdict = "OK" if not hard else f"{len(hard)} error(s)"
+    rocks = [f"{k}: worst rock {r.worst_rock_deg:.2f} deg" for k, r in rs.tier1.items() if r.worst_rock_deg is not None]
+    print(f"{spec.name}: {verdict}" + (f"; {', '.join(rocks)}" if rocks else ""))
+    _print_errors(rs.errors)
+    print("checks:")
+    for line in _check_lines(rs):
+        print("  " + line)
+    if a.out:
+        out = Path(a.out)
+        files = write_outputs(rs, out) + write_sim_outputs(rs, out)
+        print(f"wrote {', '.join(files)} to {a.out}")
+    return 0 if not hard else 1
+
+
+def cmd_tune(a: argparse.Namespace) -> int:
+    from botspawn.loop.search import write_records
+    from botspawn.sim.tune import tune
+
+    spec = RobotSpec.model_validate_json(Path(a.spec).read_text())
+    try:
+        res = tune(spec, a.instance, budget_s=a.budget)
+    except (KeyError, ValueError) as e:
+        print(f"cannot tune {a.instance!r}: {e}", file=sys.stderr)
+        return 2
+    print(res.summary())
+    out = Path(a.out)
+    write_records(res.search, out / "search.jsonl")
+    files = ["search.jsonl"]
+    if res.tuned is not None:
+        name = f"{Path(a.spec).stem}.tuned.json"
+        (out / name).write_text(json.dumps(res.tuned.model_dump(mode="json", exclude_none=True), indent=2) + "\n")
+        files.insert(0, name)
+    print(f"wrote {', '.join(files)} to {a.out}")
+    return 0 if res.tuned is not None else 1
+
+
 def cmd_lessons(_: argparse.Namespace) -> int:
     trace = Trace(TRACE_PATH)
     rules = Lessons(trace).rules()
@@ -128,6 +232,19 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("spec")
     s.add_argument("--out", default=None, help="write model.mpd, bom.json and findings.json here")
     s.set_defaults(fn=cmd_validate)
+
+    s = sub.add_parser("sim", help="validate a spec and run the kinematic simulation (tier 1)")
+    s.add_argument("spec")
+    s.add_argument("--out", default=None,
+                   help="write model.mpd, bom.json, findings.json, tier1.json, mechanism.json and foot_path.svg here")
+    s.set_defaults(fn=cmd_sim)
+
+    s = sub.add_parser("tune", help="search a module instance's parameters for a working design")
+    s.add_argument("spec")
+    s.add_argument("--instance", required=True, help="the module instance id, e.g. walk")
+    s.add_argument("--budget", type=float, default=120.0, help="seconds")
+    s.add_argument("--out", default="out/tune", help="write <spec>.tuned.json and search.jsonl here")
+    s.set_defaults(fn=cmd_tune)
 
     s = sub.add_parser("lessons", help="show lessons distilled from the trace")
     s.set_defaults(fn=cmd_lessons)

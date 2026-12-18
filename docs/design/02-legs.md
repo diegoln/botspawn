@@ -9,8 +9,8 @@
     (commit 8959f3d) was reviewed by four Goldfish
     ([02-legs/draft2_review_report.md](02-legs/draft2_review_report.md)), and
     draft 3 (commit f870a7e) applied every fix. Implementation: stages 0,
-    1, 4, 5, 6 and 7 are done; stage 2 (the collect run for the new parts)
-    is the owner's; stages 8 to 10 are next. The search repairs
+    1, 4, 5, 6, 7 and 8 are done; stage 2 (the collect run for the new
+    parts) is the owner's; stages 9 and 10 are next. The search repairs
     `walker4-lock.json` back to the default leg (rocker 10), the only leg
     the side frame can hold (see "The search as built (stage 7)"). Tier 1 passes the default walker
     (worst rock 3.73°, no tipping, body 1.68 studs clear with hand
@@ -1064,6 +1064,39 @@ Next to step 1's files in the run directory:
 *   `botspawn tune SPEC.json --instance ID [--budget S] [--out DIR]`:
     searches that module instance's parameters and writes the tuned spec
     to `DIR/<spec name>.tuned.json`.
+
+### Outputs and CLI as built (stage 8)
+
+*   **Code.** `sim/report.py` writes `tier1.json`, `mechanism.json` and
+    `foot_path.svg` from what the module and the validators produced, so it
+    imports nothing from `modules/`. A module with legs adds `leg_sheet`
+    (`model/mechanism.py`: `LegSheet` with the front template, the side
+    frame's holes and one leg's parts); the walker's lists the four links,
+    the axle-pin, the 3L pin, the corner pin, the pivot's stop axle and its
+    bush (nine parts).
+*   **`botspawn sim`** runs `validate` with the refine step on, prints a
+    verdict line with each walker's worst rock, the findings and every
+    check with its sub-checks and their reasons, and with `--out` writes
+    step 1's three files and the three above.
+*   **`tier1.json`** (schema 1, compact JSON): per instance the summary
+    numbers, the sub-checks, the findings with their phases and every rest
+    sample. The feet do not depend on the centre of mass, so each foot's
+    position, contact height and its leg's transmission angle are listed
+    once per side phase and crank angle (`feet_at`), not per sample; that
+    keeps the default walker's file near 340 KB instead of 1.1 MB.
+*   **`mechanism.json`** (schema 0, no stable schema until step 4): the
+    spec hash, the geometry fingerprint and, per instance, the fragment, or
+    `placed: false` with the reason when the module was not placed.
+*   **`foot_path.svg`**: as planned, plus the leg drawn at crank angle 0,
+    the crank pin's circle and a short legend; at least 170 mm wide so the
+    scale bar's label and the parts list fit. A leg that does not close
+    gets no sheet, and `sim` says so.
+*   **`botspawn tune`** prints the search summary, writes
+    `<spec file stem>.tuned.json` (only when there is a winner) and
+    `search.jsonl`, exits 1 when nothing passes and 2 for an unknown
+    instance. The default output directory is `out/tune`.
+*   **Time.** `sim` on the default walker: about 0.15 s in a cloud session,
+    about 4 s with hand outlines, where refine sweeps collisions at 1°.
 
 ### Catalog and library
 
