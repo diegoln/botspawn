@@ -263,8 +263,8 @@ The designer maps description concepts onto the EV3 platform:
 | A sound | The brick speaker (Pybricks `ev3.speaker`: built-in sound files, beeps, tones) |
 | A light | The brick status light (red / green / orange) or the screen |
 
-The budget it trades against: kit 31313 ships **two large motors and one
-medium motor**; the brick has **four motor ports** and **four sensor ports**.
+The budget it trades against: the default kit (45544 + 45560, plus an extra
+medium motor) has **two large motors and two medium motors**; the brick has **four motor ports** and **four sensor ports**.
 So a reference with five independent motions cannot keep all of them; the
 `priorities` and `coupled_with` fields are how it decides which to merge and
 which to drop.

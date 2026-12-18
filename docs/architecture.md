@@ -667,7 +667,7 @@ src/botspawn/
     stopping.py            #   accept, budget, stagnation, repetition, escalation
   inventory/               # parts knowledge (exists)
     parts.py  catalog.py   #   Part, Inventory, Catalog (exist)
-                           #   (the real 31313 inventory is imported once by scripts/import_31313.py)
+                           #   (the real kit inventory is imported once by scripts/import_inventory.py)
   geometry/                # built in step 1, see design/01-geometry.md
     units.py  pose.py      #   LDU, half-LDU, gear centre distance; 24-rotation poses
     types.py  table.py     #   connectors, placed parts, joints, sub-models; table.json
@@ -708,7 +708,7 @@ src/botspawn/
   cli.py                   # `botspawn describe | design | build | program | simulate | run | lessons | library`
 data/
   parts.json               # catalog, extended with geometry, connections, mass, role
-  inventories/31313.json   # replaced by the real inventory in step 1
+  inventories/45544-45560.json   # the owner's kit, imported in step 1 (31313.json: old seed)
   overrides/               # our connector overrides for EV3 parts the shadow library misses
 tests/                     # mirrors src/; tests/golden/ holds hand-written descriptions (AT-AT, ...)
 ```
@@ -786,7 +786,7 @@ to it, so the next step starts from the current version.
 
 | Step | Packages it creates or changes | Shared contracts it defines or extends |
 |---|---|---|
-| 1. Geometry | `geometry/`, `inventory/` (real 31313), `modules/base.py` (`place`), possibly `model/` | Pose and placed-part types, socket poses, the placed sub-model, the `place` output, `GEOM_*` findings |
+| 1. Geometry | `geometry/`, `inventory/` (real kit, 45544 + 45560), `modules/base.py` (`place`), possibly `model/` | Pose and placed-part types, socket poses, the placed sub-model, the `place` output, `GEOM_*` findings |
 | 2. Leg module + kinematic sim | `modules/locomotion/`, `sim/kinematic.py`, `model/mechanism.py`, `design/tune.py` | `MechanismFragment`, `mechanism.json`, tier 1 metrics and their `SIM_*` codes, the L2 search |
 | 3. LLM designer with shells | `design/`, `llm/`, `modules/shells/` | `DesignProposal`, coverage, allocation, `BUDGET_*`, `FORM_*`, the design report |
 | 4. Codegen + MuJoCo | `program/`, `sim/dynamic.py`, `sim/pybricks_shim/`, `pipeline/` | `ProgramSpec`, bindings, module drivers, `SimReport`, finding routing |

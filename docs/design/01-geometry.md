@@ -3,12 +3,13 @@
 *   **Author:** Elephant (Claude), for Diego
 *   **Status:** Approved by Diego on 2026-12-03, after the Goldfish review
     (EGM stages 5 to 9, consolidated flow) and the fixes he approved.
-    Implementation (2026-12-04): stages 1 and 3 done; stage 2's importer is
-    written and waits on the Rebrickable downloads (Q1); stage 4's `collect`,
-    `lock.json`, override schemas and manifest checks are done, and the table
-    writer waits on the owner's `collect` run; stage 5's `.mpd` writer,
-    `botspawn validate --out`, `Module.place` and `examples/reference.json` are
-    done, and the two modules' `place()` waits on the real table.
+    Implementation (2026-12-18): stages 1 to 5 are done. The kit is now the
+    owner's own sets (45544 + 45560, see "Departures found during
+    implementation"), imported from Rebrickable; `table.json` is generated
+    from the owner's `collect` run; `drivebase.2wd` and `sensor.ir_front` are
+    placed and the reference validates with no findings. Still open: the
+    inventory's `NOTICE.md`, the placed-module and broken-model test files,
+    and stage 6 (the owner's one look).
 *   **Date:** 2026-12-03
 *   **Inputs:** [brainstorm_intake.md](01-geometry/brainstorm_intake.md) (context, spike,
     the owner's four brainstorm answers),
@@ -30,8 +31,10 @@ drive base and one sensor module real positions, built from real LEGO part
 geometry, and adds checks that read those positions: is every intended joint
 held by a pin or an axle, do two parts take up the same space, do two gears
 mesh. The result is a `model.mpd` file that an LDraw viewer opens and the
-owner recognises as a drive base built from the parts of set 31313 (LEGO
-MINDSTORMS EV3, the kit this project targets), plus a validator that approves
+owner recognises as a drive base built from the parts of the owner's kit
+(LEGO MINDSTORMS EV3 Education 45544 plus expansion 45560; the doc was
+written for retail set 31313, see "Departures found during
+implementation"), plus a validator that approves
 it and rejects broken copies, naming the part and the hole.
 
 The step also prepares the learning loop for step 3, where an LLM will learn
@@ -78,8 +81,9 @@ The proposed solution:
     motors under it; a wheel on each motor hub; a caster at the rear; the
     frame beams and pins holding these together; and the IR sensor on top,
     facing forward.
-*   **G2. Real parts only.** Every part in that file is in the real 31313
-    inventory, imported from one pinned source and committed.
+*   **G2. Real parts only.** Every part in that file is in the real kit
+    inventory (45544 + 45560 since 2026-12-18; 31313 when this was
+    written), imported from one pinned source and committed.
 *   **G3. Approval.** The validator returns no error for the reference spec,
     and the library tests pass: re-extracting the table from the committed
     library files gives a byte-identical `table.json`, and pyldraw3 confirms
@@ -148,12 +152,19 @@ The proposed solution:
     own parts list printed at the back of the 31313 building instructions,
     typed in by hand and checked twice. This is settled in implementation
     stage 2, before the drive base's part list changes.
+    **Answered (2026-12-18):** imported from Rebrickable's CSV downloads,
+    pinned by date and SHA-256; the owner supplied the terms text for
+    `data/inventories/NOTICE.md`.
 *   **Q2. Does 31313 contain the caster and wheels the module uses?** The
     caster `32474` + `92911` and the wheel `56145c02` were chosen from the seed
     inventory, which was written from memory. The import in stage 2 answers
     this. If a part is missing, stage 2 picks the closest part the set has
     (for example a smooth beam skid instead of a ball caster) and records the
     change here.
+    **Answered (2026-12-18):** the owner's kit has the socket `92911` and the
+    steel ball `99948`, not the plastic ball `32474`, so the caster uses
+    `99948`. It has wheels `56145` and tyres `44309`, which the kit check
+    counts for `56145c02` (see "Departures found during implementation").
 *   **Q3. Viewer.** G1 names BrickLink Studio because it runs on macOS and
     opens `.mpd` files. If the owner prefers another viewer, the only change
     is the README line that names it.
@@ -677,10 +688,12 @@ Changes to `loop.py`, kept small because the engine extraction is deferred:
 
 ### Inventory
 
-*   `scripts/import_31313.py` (a one-off script, not a runtime module) reads
-    the pinned source (Q1), maps each part to an LDraw id through
-    `data/idmap.json`, and writes `data/inventories/31313.json` with
-    `source` set to the source name, download date and SHA-256. Spare parts
+*   `scripts/import_inventory.py` (a one-off script, not a runtime module;
+    written as `import_31313.py`) reads the pinned source (Q1) for one or
+    more sets plus loose parts, maps each part to an LDraw id through
+    `data/idmap.json`, and writes `data/inventories/<kit>.json` (now
+    `45544-45560.json`) with `source` set to the source name, download date
+    and SHA-256 of each file. Spare parts
     are excluded. Colour is ignored: counts are per part, summed over
     colours, because no check in step 1 needs colour; `PlacedPart.colour` is
     used only by the viewer.
@@ -746,6 +759,38 @@ Each of these is written into the two documents in implementation stage 1:
     designer.md's `GEOM_COLLISION` line changes from "bounding volumes of two
     modules" to boxes per part, and its `build(params) -> LDrawSubmodel`
     becomes `place(params) -> SubModel`.
+
+### Departures found during implementation
+
+Recorded 2026-12-18, after stages 1 to 5:
+
+*   **Kit.** The owner's kit is EV3 Education Core 45544 plus Expansion
+    45560, with an extra Medium Motor 99455, IR Beacon 45508 and IR Sensor
+    45509, not retail set 31313. The default kit id is `45544-45560`;
+    `31313.json` stays as the old seed.
+*   **Assemblies.** `data/idmap.json` has an `assemblies` map. The kit check
+    counts a composite LDraw part as its kit pieces, so the wheel with tyre
+    `56145c02` uses one `56145` and one `44309`.
+*   **Plain EV3 ids.** The sensors and the medium motor use their plain
+    LDraw ids (`95648`, `95650`, `95652`, `99380`, `99455`), as the library
+    and the inventory do; no `c01`.
+*   **Caster.** The caster ball is the steel ball `99948` in the socket
+    `92911`. Its centre sits 22.5 LDU from its surface, so its bottom is
+    about 8.5 LDU (3.4 mm) below the wheels' bottom: the robot would tilt
+    about 2° on a flat floor. No check covers ground contact yet.
+*   **Module frame.** A placed module's frame is the brick's own frame
+    (brick at the identity pose), not a separate module origin.
+*   **Box regions.** `boxes.json` splits a part with regions (2 to 4 boxes,
+    each the part's triangles clipped to its region), not split planes.
+*   **Hole primitives.** `extract` finds official hole primitives with its
+    own walker over the library files; pyldraw3's primitive features are not
+    used because it reports `beamhole.dat` 10 LDU off.
+*   **Pins without their cylinder.** LDCad gives pins and axles a coaxial
+    female cylinder; `extract` drops a part's hole on the line of its own
+    pin or axle.
+*   **Track choices.** `drivebase.2wd`'s axle track is 14 to 17 studs. At 13
+    the wheels collide with the frame; 18 passes the checks but leaves too
+    little of the hub engaged, so it is left out.
 
 ## Alternatives Considered
 
@@ -1026,8 +1071,8 @@ Code:
     header) -> str`.
 *   `scripts/extract_geometry.py` (Create, 4): `collect` and `extract`;
     canonical order; merge order; box splits; override check.
-*   `scripts/import_31313.py` (Create, 2): one-off importer with a mapping
-    report.
+*   `scripts/import_31313.py` (Create, 2; now `import_inventory.py`):
+    one-off importer with a mapping report.
 
 Data:
 

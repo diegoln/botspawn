@@ -43,7 +43,7 @@ Today (commit `0192fb7`) the design loop already has most of the skeleton:
 |---|---|---|
 | `RobotSpec`: modules + params + port map, the only thing the LLM writes | Same rule: the LLM picks modules and parameters, never individual parts | Adds `coverage` (from the description spec), module **poses**, aesthetic **shells**, and a behaviour plan |
 | `data/parts.json` (~50 parts): LDraw id, kind, a few numbers (length, teeth, holes) | LDraw ids stay the key | Each part also needs real geometry, connection points, mass and what it is for (see *Parts knowledge*) |
-| `31313.json` inventory, seeded from memory | Inventory check stays | Must be verified against Rebrickable before any real build |
+| `31313.json` inventory, seeded from memory (since replaced by the imported `45544-45560.json`) | Inventory check stays | Verified against Rebrickable in step 1 |
 | 8 modules, wheeled only, that resolve to **part counts** | Parametric, pre-validated modules stay the unit of design | Modules must resolve to **placed parts** (an LDraw sub-model) and to a **mechanism** (bodies, joints). New module families: legs, turrets, linkages, shells |
 | Validators: ports, attachments, inventory, gear mesh, torque, speed, keyword task coverage | All kept; same `ValidationError{code, message, module, hint, severity}` contract | New checks: coverage, motor budget, geometry, static stability, cable reach, proportions |
 | Inner loop (validator errors back to the proposer) and outer loop (`.botspawn/trace.jsonl` → `Lessons`) | Kept as is | A third, slower loop: simulator findings come back in the same error shape |
@@ -82,7 +82,7 @@ collisions or simulated. Closing that gap is most of the designer's work.
 | Input | Source | Notes |
 |---|---|---|
 | `RobotDescription` | [description stage](description-stage.md) | Form, motions, sounds, signals, behaviours, priorities, uncertainties. The user may have edited it. |
-| Kit inventory | `data/inventories/<kit>.json` | Default 31313: 2 large motors, 1 medium motor, IR, touch and colour sensors, brick with 4 motor ports and 4 sensor ports. |
+| Kit inventory | `data/inventories/<kit>.json` | Default `45544-45560` (EV3 Education 45544 + 45560, plus an extra medium motor, IR sensor and beacon): 2 large motors, 2 medium motors, IR, ultrasonic, gyro, colour and 2 touch sensors, brick with 4 motor ports and 4 sensor ports. |
 | Parts catalog | `data/parts.json`, extended (below) | What each part is and how it connects. |
 | Module library | `src/botspawn/modules/` | What the designer can compose. |
 | Lessons | `.botspawn/trace.jsonl` | Most frequent past errors and fixes, as today. |
@@ -137,10 +137,10 @@ second. Proposed catalog entry:
   part" in Diego's words. The LLM rarely sees individual parts (it works with
   modules), but module authors and the shell generator do.
 
-The inventory itself (`31313.json`) is still a seed written from memory. It
-must be checked against [Rebrickable 31313-1](https://rebrickable.com/sets/31313-1/)
-(Rebrickable has an [API](https://rebrickable.com/api/v3/docs/)) before
-the inventory validator can be trusted for a real build.
+The inventory (`45544-45560.json`) is imported from Rebrickable's CSV
+downloads for sets 45544-1, 45560-1, 45508-1 and 45509-1, plus one loose
+99455, by `scripts/import_inventory.py`. The old `31313.json` seed, written
+from memory, is kept but no longer the default.
 
 ## Modules, extended
 
@@ -274,7 +274,7 @@ Code, no LLM:
   "description_ref": "description.json",
   "spec": {                                   // today's RobotSpec, extended
     "name": "AT-AT walker",
-    "kit": "31313",
+    "kit": "45544-45560",
     "modules": [ /* id, module, params, attach_to, ports (as today) */ ],
     "coverage": { /* feature id -> {by: [...]} | {faked: ..., by: [...]} | {dropped: reason} */ },
     "behaviours": [ /* behaviour id -> state machine steps over module roles */ ]
@@ -307,8 +307,8 @@ loop and `Lessons` work unchanged.
 
 **Budget:**
 
-- `BUDGET_MOTORS`: more motors used than the kit has (2 large + 1 medium in
-  31313). Hint names the lowest-tier motion that has its own motor.
+- `BUDGET_MOTORS`: more motors used than the kit has (2 large + 2 medium in
+  the default kit). Hint names the lowest-tier motion that has its own motor.
 - `BUDGET_PORTS`: more than 4 motors or 4 sensors on the brick.
 - `BUDGET_COUPLING` (warning): two motions share a motor but are not marked
   `coupled_with` in the description, so they cannot be driven independently.

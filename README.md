@@ -11,7 +11,8 @@ your kit) **and** the matching Pybricks program — generated from the same spec
 LLMs are weak at free-form Technic spatial reasoning but good at composing
 well-defined pieces under constraints. So Botspawn works like a compiler:
 
-1. **Constrained inventory** — only parts in your actual EV3 set (31313 / 45544),
+1. **Constrained inventory** — only parts in your actual EV3 kit (by default
+   EV3 Education 45544 + expansion 45560),
    by LDraw part ID.
 2. **Module library** — pre-validated, parametric sub-assemblies (drive bases,
    grippers, arms, sensor mounts, gear trains). The LLM composes modules and
@@ -73,7 +74,8 @@ src/botspawn/
   validators/      # deterministic checks returning actionable errors
   codegen/         # Pybricks program generation from a ResolvedSpec
 data/parts.json    # parts catalog (geometry per part)
-data/inventories/  # kit inventories (counts per part) — 31313 is a SEED, verify it
+data/inventories/  # kit inventories (counts per part); 45544-45560 is imported
+                   # from Rebrickable by scripts/import_inventory.py, 31313 is an old seed
 tests/
 ```
 
