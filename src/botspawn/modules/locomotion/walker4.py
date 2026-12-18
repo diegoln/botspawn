@@ -16,7 +16,8 @@ from botspawn.geometry.gears import gear_ratio
 from botspawn.geometry.pose import Pose
 from botspawn.geometry.table import GeometryTable, load_table
 from botspawn.geometry.types import DevicePlacement, SubModel
-from botspawn.model.linkage import LegTemplate, lambda_linkage, solve
+from botspawn.loop.search import SearchSpace
+from botspawn.model.linkage import FIELD_RANGES, LegTemplate, lambda_linkage, solve
 from botspawn.model.mechanism import (
     Crankshaft,
     LegInstance,
@@ -53,12 +54,14 @@ from botspawn.modules.locomotion.frame import (
     MOTOR_L,
     MOTOR_L_MASS_G,
     PIN3,
+    PIVOT_ROW_Y,
     REST_AT,
     SOCKET_HOLES_X,
     W_STUDS,
     H,
     SideBuilder,
     com_estimate,
+    free_pivot_dx,
     leg_point,
     module_rot,
     part_centre,
@@ -119,8 +122,37 @@ def build(p: dict[str, Any], table: GeometryTable | None = None) -> tuple[SubMod
     return _cache[key]
 
 
+def check_frame(t: LegTemplate) -> None:
+    """Raise UnbuildableLeg when the side frame cannot hold the rocker
+    pivot: it sits on the horizontal beam's row, in a hole the frame's own
+    axles and ties leave free for both legs."""
+    if t.pivot_dy != PIVOT_ROW_Y:
+        raise UnbuildableLeg("pivot_dy", t.pivot_dy, f"the frame holds the rocker pivot on its horizontal beam, "
+                             f"{PIVOT_ROW_Y} studs above the crankshaft")
+    if t.pivot_dx not in free_pivot_dx():
+        free = " or ".join(str(x) for x in free_pivot_dx())
+        raise UnbuildableLeg("pivot_dx", t.pivot_dx, f"the frame's axles and ties use that hole for one of the "
+                             f"legs; the free holes are {free} studs from the crankshaft")
+
+
+def buildable_values() -> dict[str, list[int]]:
+    """Template field -> the values the walker can build: its ParamSpec
+    range, and for the rocker pivot only the holes the frame leaves free."""
+    specs = {s.name: s for s in WALKER4.info.params}
+    out = {}
+    for field, name in PARAM_OF.items():
+        if field == "branch":
+            continue
+        values = list(range(int(specs[name].min), int(specs[name].max) + 1))
+        if field == "pivot_dx":
+            values = [v for v in values if v in free_pivot_dx()]
+        out[field] = values
+    return out
+
+
 def _build(p: dict[str, Any], table: GeometryTable) -> tuple[SubModel, MechanismFragment]:
     t = template_of(p)
+    check_frame(t)
     missing = sorted(_needed(t) - set(table.parts))
     if missing:
         raise MissingParts(missing)
@@ -256,6 +288,7 @@ def planar(p: dict[str, Any]) -> PlanarMechanism:
         com_fwd_studs=com[0],
         com_up_studs=com[1],
         com_source=com[2],
+        field_values=buildable_values(),
     )
 
 
@@ -264,6 +297,8 @@ def place(p: dict[str, Any]) -> SubModel:
         return build(p)[0]
     except LinkageOpen as e:
         raise CannotPlace(f"leg {e.leg} does not close at its build angle ({e.angle_deg:g} degrees)") from e
+    except UnbuildableLeg as e:
+        raise CannotPlace(f"{PARAM_OF.get(e.field, e.field)}={e.value} cannot be built: {e.args[0].split(': ', 1)[-1]}") from e
 
 
 def mechanism(p: dict[str, Any]) -> MechanismFragment:
@@ -287,6 +322,34 @@ def resolve(p: dict[str, Any]) -> ResolvedModule:
     )
 
 
+# The coupler bounds the foot's corner: at most two studs past the rocker pin.
+FOOT_ALONG_PAST_COUPLER = 2
+
+
+def search_space(p: dict[str, Any]) -> SearchSpace:
+    """The leg parameters the search may change, from `p` (docs/design/02-legs.md,
+    "The search"): each field's FIELD_RANGES cut to what the walker can
+    build (`buildable_values`), so every candidate is a valid spec; the
+    foot's corner up to the coupler plus two; branch, side phase and build
+    angle stay as they are."""
+    buildable = buildable_values()
+    fields: dict[str, list[int]] = {}
+    for field, name in PARAM_OF.items():
+        if field == "branch":
+            continue
+        if field == "foot_along":
+            lo, hi = -1, FIELD_RANGES["coupler_span"][1] + FOOT_ALONG_PAST_COUPLER
+        else:
+            lo, hi = FIELD_RANGES[field]
+        fields[name] = [v for v in buildable[field] if lo <= v <= hi]
+    along, coupler = PARAM_OF["foot_along"], PARAM_OF["coupler_span"]
+    return SearchSpace(
+        fields=fields,
+        start={name: int(p[name]) for name in fields},
+        allowed=lambda c: c[along] <= c[coupler] + FOOT_ALONG_PAST_COUPLER,
+    )
+
+
 def _int(name: str, default: int, lo: int, hi: int, what: str) -> ParamSpec:
     return ParamSpec(name=name, type="int", description=what, default=default, min=lo, max=hi)
 
@@ -298,8 +361,10 @@ WALKER4 = Module(
         "driven by a large motor through 24T and 40T gears. Root module.",
         params=[
             _int("crank_span_studs", 2, 2, 2, "Crank length, studs (the kit's thin 1x3 liftarm makes 2)."),
-            _int("rocker_pivot_dx_studs", 4, -6, 8, "Rocker pivot ahead of the crankshaft, studs."),
-            _int("rocker_pivot_dy_studs", 8, 4, 8, "Rocker pivot above the crankshaft, studs."),
+            _int("rocker_pivot_dx_studs", 4, -4, 4, "Rocker pivot ahead of the crankshaft, studs: a hole on the "
+                 "side frame's horizontal beam that its axles and ties leave free (4 or -4)."),
+            _int("rocker_pivot_dy_studs", 8, 8, 8, "Rocker pivot above the crankshaft, studs: the side frame's "
+                 "horizontal beam row."),
             _int("rocker_span_studs", 10, 4, 14, "Rocker length, pivot to coupler, studs."),
             _int("coupler_span_studs", 4, 2, 12, "Coupler length, crank pin to rocker pin, studs."),
             _int("foot_along_studs", 5, 1, 12, "Foot arm's corner along the coupler from the crank pin, studs."),
@@ -319,4 +384,5 @@ WALKER4 = Module(
     place=place,
     mechanism=mechanism,
     planar=planar,
+    search_space=search_space,
 )

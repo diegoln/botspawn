@@ -550,12 +550,20 @@ def nearest_first(start: int, values: Iterable[int]) -> list[int]:
 
 
 def nearest_passing(
-    template: LegTemplate, field: str, gate: Callable[[LegTemplate], bool]
+    template: LegTemplate,
+    field: str,
+    gate: Callable[[LegTemplate], bool],
+    allowed: Iterable[int] | None = None,
 ) -> int | None:
-    """Try `field`'s values across its range, nearest first, and return the
-    first whose template passes `gate`. None when none does."""
+    """Try `field`'s values across its range (cut to `allowed` when given),
+    nearest first, and return the first whose template passes `gate`. None
+    when none does."""
     start = getattr(template, field)
-    for v in nearest_first(start, field_values(template, field)):
+    values = field_values(template, field)
+    if allowed is not None:
+        keep = set(allowed)
+        values = [v for v in values if v in keep]
+    for v in nearest_first(start, values):
         if gate(template.with_field(field, v)):
             return v
     return None

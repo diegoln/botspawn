@@ -172,6 +172,10 @@ class PlanarMechanism(_Model):
     com_fwd_studs: float
     com_up_studs: float
     com_source: str  # "estimate": from the placed parts; "target": the module's default
+    # Template field -> the values the module can build (its ParamSpec range
+    # and frame). Hints name only these; a field not listed takes any value
+    # in its FIELD_RANGES.
+    field_values: dict[str, list[int]] = {}
 
 
 @lru_cache(maxsize=256)

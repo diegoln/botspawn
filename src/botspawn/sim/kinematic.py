@@ -117,13 +117,17 @@ class Tier1Result(BaseModel):
 # Hints
 # --------------------------------------------------------------------------
 def best_change(
-    t: LegTemplate, fields: Iterable[str], gate: Callable[[LegTemplate], bool]
+    t: LegTemplate,
+    fields: Iterable[str],
+    gate: Callable[[LegTemplate], bool],
+    allowed: dict[str, list[int]] | None = None,
 ) -> tuple[str, int] | None:
     """The single-field change nearest to `t` that passes `gate`: the field
-    and its value. Ties go to the earlier field."""
+    and its value, among the values `allowed` lists for that field (any in
+    its range when it lists none). Ties go to the earlier field."""
     best: tuple[float, int, str, int] | None = None
     for order, field in enumerate(fields):
-        v = nearest_passing(t, field, gate)
+        v = nearest_passing(t, field, gate, (allowed or {}).get(field))
         if v is None:
             continue
         key = (abs(v - getattr(t, field)), order, field, v)
@@ -361,7 +365,7 @@ def run_tier1(
                 instance,
                 t,
                 mech.param_of,
-                best_change(t, LINK_FIELDS, planar_gate("closure")),
+                best_change(t, LINK_FIELDS, planar_gate("closure"), mech.field_values),
                 "lets the leg turn a full circle",
                 Location(
                     instances=[instance],
@@ -414,7 +418,7 @@ def run_tier1(
                     instance,
                     t,
                     mech.param_of,
-                    best_change(t, LINK_FIELDS + FOOT_FIELDS, planar_gate("range")),
+                    best_change(t, LINK_FIELDS + FOOT_FIELDS, planar_gate("range"), mech.field_values),
                     f"gives a stride of {MIN_STRIDE_STUDS:g} and a lift of {MIN_LIFT_STUDS:g} studs",
                     Location(instances=[instance]),
                 )
@@ -473,7 +477,7 @@ def _solve_step(
                 f"leg {spot.id} joint {', '.join(flipped[1])} crosses to its other branch at crank angle "
                 f"{left_phase(mech, spot, flipped[0]):g} degrees",
                 instance, t, mech.param_of,
-                best_change(t, LINK_FIELDS, planar_gate("closure")),
+                best_change(t, LINK_FIELDS, planar_gate("closure"), mech.field_values),
                 "keeps the joint on its side",
                 loc.model_copy(update={"phase_deg": left_phase(mech, spot, flipped[0])}),
             )
@@ -485,7 +489,7 @@ def _solve_step(
                 f"leg {spot.id} transmission angle falls to {worst[0]:.1f} degrees at crank angle "
                 f"{left_phase(mech, spot, worst[1]):g} (at least {MIN_TRANSMISSION_DEG:g})",
                 instance, t, mech.param_of,
-                best_change(t, LINK_FIELDS, planar_gate("transmission")),
+                best_change(t, LINK_FIELDS, planar_gate("transmission"), mech.field_values),
                 f"keeps the transmission angle at {MIN_TRANSMISSION_DEG:g} degrees or more",
                 loc.model_copy(update={"phase_deg": left_phase(mech, spot, worst[1])}),
             )
@@ -572,7 +576,7 @@ def _rest_findings(
                 instance,
                 t,
                 mech.param_of,
-                best_change(t, LINK_FIELDS + FOOT_FIELDS, rock_gate(mech)),
+                best_change(t, LINK_FIELDS + FOOT_FIELDS, rock_gate(mech), mech.field_values),
                 f"keeps the rock at {MAX_ROCK_DEG:g} degrees or less",
                 Location(instances=[instance], phase_deg=worst.phase_deg, side_phase_deg=worst.side_phase_deg),
             )

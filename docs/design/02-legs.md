@@ -9,8 +9,10 @@
     (commit 8959f3d) was reviewed by four Goldfish
     ([02-legs/draft2_review_report.md](02-legs/draft2_review_report.md)), and
     draft 3 (commit f870a7e) applied every fix. Implementation: stages 0,
-    1, 4, 5 and 6 are done; stage 2 (the collect run for the new parts) is
-    the owner's; stages 7 to 10 are next. Tier 1 passes the default walker
+    1, 4, 5, 6 and 7 are done; stage 2 (the collect run for the new parts)
+    is the owner's; stages 8 to 10 are next. The search repairs
+    `walker4-lock.json` back to the default leg (rocker 10), the only leg
+    the side frame can hold (see "The search as built (stage 7)"). Tier 1 passes the default walker
     (worst rock 3.73°, no tipping, body 1.68 studs clear with hand
     outlines) and rejects `examples/walker4-lock.json` with
     `SIM_LINKAGE_LOCK` on `rocker_span_studs`, nearest passing 7.
@@ -997,6 +999,48 @@ fake gates.
     5.5 s on the cloud session; 1,310 of the 2,695 four-bars classify and
     21 templates pass the planar gate, so the later gates see few
     candidates and the space is exhausted well inside the budget.
+
+### The search as built (stage 7)
+
+Stage 7 follows "The search" with these departures:
+
+*   **Where the code lives**: `loop.py` became the package `loop/`. The
+    step-1 design loop moved unchanged to `loop/design.py`, and
+    `loop/__init__.py` re-exports it lazily, because the walker imports
+    `loop.search` and an eager re-export would import the module library
+    in a cycle. The engine is `loop/search.py`; the walker's gates,
+    objective and `tune()` are in `sim/tune.py`, not in `cli`, so tests and
+    the CLI share them. `write_records()` writes `search.jsonl`.
+*   **The frame fixes the rocker pivot.** The side frame's 9L horizontal
+    beam is the only part that can hold the pivot. It lies on row y = 8 and
+    has holes at x −4 to 4, and the frame already uses x −1, 0 and 1 for
+    the axles and x 2 and 3 for the ties. So the pivot can only sit at
+    dy = 8 and dx = ±4 (−4 for the back leg, which is mirrored). Draft 3's
+    range (dx 2 to 6, dy 4 to 10) assumed holes the frame does not have:
+    dy = 7 crashed the build with no pin hole, and dx 0 to 3 collides. The
+    walker now rejects any other pivot with `UNBUILDABLE_LEG` ("the free
+    holes are -4 or 4 studs from the crankshaft"), its `ParamSpec`s say
+    so, and tier-1 hints (`best_change`) only name buildable values.
+*   **The space shrinks** from 97,020 templates to 1,078 (rocker 4 to 14,
+    coupler 2 to 8, foot along −1 to coupler + 2, across 1 to 4, pivot
+    fixed). On this frame exactly one candidate passes every gate: the
+    default leg. From the lock spec the search therefore returns rocker 10,
+    worst rock 3.73°, equal to the reference, so Open Question 5's
+    criterion holds with equality. A frame whose pivot row can move (a
+    second beam, or a vertical beam holding the pivot) would widen the
+    space; that is a frame change, left for a later step.
+*   **Pruned means failed the first gate.** Pruned candidates are counted,
+    with the codes that pruned them; a record is written for every
+    candidate that passed the planar gate. In the lock run: 675
+    `SIM_RANGE_SHORT`, 673 `PLANAR_DUTY`, 398 `SIM_LINKAGE_LOCK`, 195
+    `PLANAR_COUPLER_CLEARANCE`, 90 `SIM_LOW_TRANSMISSION` and 1
+    `UNBUILDABLE_LEG` (a candidate can carry several codes).
+*   **The reference.** `tune()` also runs every gate on the module
+    defaults, and reports whether the winner's worst rock is no larger
+    (`meets_criterion`).
+*   **Timing**: the whole space in about 0.3 s on the cloud session
+    without the collected parts, and about 9 s with hand outlines, where
+    the placed gate builds and checks the walker in full.
 
 ### Outputs
 

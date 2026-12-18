@@ -60,9 +60,19 @@ L_RISER, L_MOUNT_OUT, L_HUB, L_MOUNT_IN = -100, -120, -160, -200
 CRANKSHAFT = (0, 0)
 TRANSFER = (0, 4)
 FRAME_AXLES_X = (-1, 0, 1)  # through-axles at y = 8
+PIVOT_ROW_Y = 8  # the horizontal beam's row: the rocker pivots sit on it
+HORIZONTAL_HOLES_X = tuple(range(-4, 5))  # the 9L horizontal beam's holes
 T_PINS_Y = (7, 6)
 MOTOR_PINS = ((-1, 4), (1, 4), (7, 4), (9, 4))  # hub face and body rail holes
 FRAME_TIES = ((2, 8), (3, 8))  # 6L axles from the horizontal beam to the riser
+
+
+def free_pivot_dx() -> tuple[int, ...]:
+    """Rocker pivot positions the frame holds: the front leg's pivot at x =
+    dx and the back leg's at x = -dx on the horizontal beam, both on a hole
+    the frame's own axles and ties leave free."""
+    used = set(FRAME_AXLES_X) | {x for x, y in FRAME_TIES if y == PIVOT_ROW_Y}
+    return tuple(dx for dx in HORIZONTAL_HOLES_X if dx not in used and -dx not in used)
 RISER_AT = (3, 4)
 MOUNT_AT = (4, 4)  # the mount beams' middle hole
 
