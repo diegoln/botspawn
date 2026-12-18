@@ -2,7 +2,8 @@
 
 * **Author:** Elephant (Claude), for Diego
 * **Date:** 2026-12-18
-* **EGM phase:** Brainstorm, step 1 (open questions). No Goldfish has run yet.
+* **EGM phase:** Brainstorm, step 1 done (questions answered, spike run).
+  Waiting at the readiness gate; no Goldfish has run yet.
 
 This file is our addition to EGM (see [../README.md](../README.md#where-we-adapt-egm-and-why)):
 it holds the context, the anchored working hypothesis and the open questions,
@@ -51,8 +52,8 @@ goes to `concepts_brief.md` next to it.
   for the kinematics, and that the new work is fitting its linkages to whole
   Technic lengths and our gears. "Make it Walk" (Oct 2026, no code) is the
   best reference for the checks: foot-path error and a stability margin as
-  the first gate. Both packages are on PyPI and reachable from the cloud
-  session; neither is installed yet (see question 4).
+  the first gate. Both packages are on PyPI; the spike below installed them
+  in a throwaway environment.
 - **The kit** (`data/inventories/45544-45560.json`): 2 large and 2 medium
   motors; straight beams 15 ×19, 13 ×6, 11 ×10, 9 ×13, 7 ×20, 5 ×9, 3 ×31;
   L-beams 3×5 ×12 and 2×4 ×18; gears 8 ×6, 12 double bevel ×4, 20 double
@@ -118,15 +119,19 @@ These are proposals for the Goldfish to attack, not decisions.
   whole studs within each parameter's range, gear ratios from the kit's
   gears), so the first version is an exhaustive or pruned grid, not CMA-ES.
   Each candidate runs geometry at rest, then tier 1. The score is a weighted
-  distance to a target (stride, lift, stability margin, cycle time from the
-  gear ratio and the motor's speed). Every candidate is a trace line, so the
+  distance to a target (stride, lift, duty factor, flatness of the ground
+  segment, stability margin, cycle time from the gear ratio and the motor's
+  speed). Every candidate is a trace line, so the
   search feeds the same lessons as the inner loop.
 - **The loop engine and check registry** are extracted from `loop.py` now,
   because tier 1 is the second check family. The inner loop and the search
   both call the registry, which runs checks in tier order and stops at the
   first tier that fails.
-- **Only `sim/` imports pylinkage or leggedsnake**, behind the `sim` extra,
-  as architecture.md says. Core tests keep passing without it.
+- **Only `sim/` imports pylinkage**, behind the `sim` extra, as
+  architecture.md says; leggedsnake is not used in step 2 (spike finding 6).
+  Core tests keep passing without it. Tier 1 re-checks every link length at
+  every sample, because the solver does not flag singular positions (spike
+  finding 3).
 
 ### Scope
 
@@ -156,15 +161,30 @@ These are proposals for the Goldfish to attack, not decisions.
 6. The search, from the defaults, finds a candidate with a better score, and
    every candidate it tried is in the trace.
 
-## What a short spike should show first
+## What the spike showed
 
-Step 1 ran a spike before the hypothesis was final, so the design rested on
-observed behaviour. The same here, if the owner agrees (question 4): install
-pylinkage and leggedsnake in a throwaway `spikes/02-legs-pylinkage/`, build
-one candidate leg with whole-stud lengths, solve it over a full turn, and
-record whether the solver reports a lock cleanly, how fast a full cycle runs
-(the search will run thousands), and whether the foot path looks like a
-walking foot.
+Details and script: [spikes/02-legs-pylinkage/](../../../spikes/02-legs-pylinkage/).
+
+1. A whole-stud lambda (crank 2, ground 4, rocker 5, coupler 5 + 5) solves
+   over a full turn: a flat foot segment of about 8.6 studs, flat to within
+   0.02 stud, a lift of 1.8 studs, and the foot on the flat segment for about
+   70% of the cycle.
+2. A real lock raises `UnbuildableError` naming the joint, which maps to
+   `SIM_LINKAGE_LOCK`.
+3. A singular position (crank pin landing on the rocker pivot) does not
+   raise: the solver returns a point that breaks two link lengths by 5 studs.
+   Tier 1 must re-check every link length at every sample.
+4. The solver keeps the knee on one assembly branch by starting from the
+   previous position, so the first sample's knee must come from `place()`.
+5. One cycle of 72 samples takes about 0.5 ms; an 81-candidate grid ran in
+   33 ms. A plain grid over thousands of whole-stud candidates takes seconds.
+6. leggedsnake's gait and stability helpers are planar. A four-leg walker
+   with legs on both sides needs a 3D support polygon, a few lines on top of
+   pylinkage. So the hypothesis now uses pylinkage only; leggedsnake stays
+   out of step 2 (its physics overlaps with MuJoCo in step 4).
+7. Stride alone is the wrong score: the longest-stride candidate in the grid
+   had the foot down only 17% of the cycle. The score needs duty factor and
+   the flatness of the ground segment.
 
 ## Questions for the owner
 
@@ -203,7 +223,18 @@ so a short "yes" is enough.
 
 ### Answers
 
-None yet.
+Diego answered "Sim, todas" on 2026-12-18 to the four suggestions above:
+
+1. **Success criterion:** as suggested. One four-leg walker from the kit,
+   passing step 1's geometry; a full cycle in tier 1 with no lock and no
+   collision; the centre of mass inside the feet that are down at every
+   phase; foot lift of at least one stud; the search beats the defaults. No
+   floor, no physics, no robot code.
+2. **Leg type first:** the Chebyshev lambda. Klann comes later as a second
+   leg type on the same machinery.
+3. **Physical check:** yes, at the end the owner builds one leg and turns the
+   crank by hand to compare the foot path with tier 1's.
+4. **Spike:** yes; done, see "What the spike showed".
 
 ## Readiness gate
 
