@@ -10,7 +10,7 @@ its size and SHA-256. The exact sources are pinned in
 *   Source: the official LDraw parts library (<https://www.ldraw.org>),
     release 2026-11, from `complete.zip` (SHA-256 in `lock.json`).
 *   Authors: each file's `0 Author:` line names its author(s).
-*   Licence: every copied `.dat` file has a `0 !LICENSE` line. 309 are
+*   Licence: every copied `.dat` file has a `0 !LICENSE` line. 312 are
     "Licensed under CC BY 4.0" and 4 are "Licensed under CC BY 2.0 and CC BY
     4.0". See `library/CAreadme.txt`, `library/CAlicense.txt` (CC BY 2.0) and
     `library/CAlicense4.txt` (CC BY 4.0), copied from the release.

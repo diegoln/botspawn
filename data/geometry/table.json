@@ -1,10 +1,10 @@
 {
  "schema_version": 1,
  "inputs": {
-  "manifest_sha256": "a3a714095b4be39c408b250d47ef524b6f1298a92bf6b250fbf1c83a42669a97",
+  "manifest_sha256": "3ceed7cef555a62f6b9d5b3865097bee5bbe1c8369959880e4ae2dd664da9475",
   "ev3_overrides_sha256": "f9ffb62188ca44f5a990eb148373fcaeb7ed5d17f40ec4219660c56b25c27317",
   "box_splits_sha256": "e1fb290f657ccc6f769c7b289694cceaa5c0d381010eb7535bae43fe3825e423",
-  "lock_sha256": "e79c61ebeede9603b0600468e11920c599888c894f45c1b03eb583b8908d040e",
+  "lock_sha256": "45e3362f02107cef95eb7a13a4cc2684a8198669bef9a1d00269e55301308beb",
   "pyldraw3": "1.7.0"
  },
  "example": {
@@ -3435,6 +3435,25 @@
       60,
       18,
       -200
+     ]
+    }
+   ],
+   "anchor": 1
+  },
+  "99948": {
+   "ldraw_id": "99948",
+   "connectors": [],
+   "boxes": [
+    {
+     "min": [
+      -45,
+      -45,
+      -45
+     ],
+     "max": [
+      45,
+      45,
+      45
      ]
     }
    ],
