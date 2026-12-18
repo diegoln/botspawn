@@ -16,7 +16,15 @@ import itertools
 from typing import Any
 
 from botspawn.core.findings import HoleRef
-from botspawn.geometry.pose import IDENTITY_ROT, Pose, Rx, Ry, rotation_from_axes
+from botspawn.geometry.pose import (
+    IDENTITY_ROT,
+    PlanarPose,
+    Pose,
+    Rx,
+    Ry,
+    parallel,
+    rotation_from_axes,
+)
 from botspawn.geometry.table import GeometryTable, load_table
 from botspawn.geometry.types import (
     DevicePlacement,
@@ -26,7 +34,7 @@ from botspawn.geometry.types import (
     SocketFrame,
     SubModel,
 )
-from botspawn.geometry.units import HALF_LDU_PER_LDU, MM_PER_LDU
+from botspawn.geometry.units import HALF_LDU_PER_LDU, MM_PER_LDU, POSE_TOLERANCE_LDU
 
 BRICK, MOTOR_L, IR = "95646c01", "95658", "95654"
 BEAM5, BEAM7, BEAM11 = "32316", "32524", "32525"
@@ -60,6 +68,13 @@ def _ldu(half: tuple) -> tuple[float, ...]:
     return tuple(v / HALF_LDU_PER_LDU for v in half)
 
 
+def _near(a: tuple, b: tuple) -> bool:
+    """Two points (half-LDU) within POSE_TOLERANCE_LDU on every axis; exact
+    for the integer points of plain parts."""
+    tol = POSE_TOLERANCE_LDU * HALF_LDU_PER_LDU
+    return all(abs(x - y) <= tol for x, y in zip(a, b))
+
+
 class _Builder:
     """Collects placed parts and joints, finding connectors by position."""
 
@@ -84,40 +99,63 @@ class _Builder:
         self._by_id[pid] = part
         return part
 
+    def add_planar(self, pid: str, ldraw: str, plane: Pose, u: float, v: float, angle: float,
+                   part_rot: int = IDENTITY_ROT, colour: int = INHERIT) -> PlacedPart:
+        """Place a mechanism part by a PlanarPose: its origin at (u, v) studs
+        in `plane`, turned `angle` degrees about the plane's z after
+        `part_rot` lays it in the plane (docs/design/02-legs.md, "Angled
+        parts")."""
+        pose = PlanarPose(plane=plane, u_studs=u, v_studs=v, angle_deg=angle, part_rot=part_rot)
+        part = PlacedPart(id=pid, ldraw_id=ldraw, colour=colour, pose=pose)
+        self.parts.append(part)
+        self._by_id[pid] = part
+        return part
+
     def hole(self, pid: str, at: tuple[float, float, float], kinds=("pin_hole", "axle_hole")) -> int:
         """The number of `pid`'s connector of one of `kinds` whose origin is at `at` (LDU)."""
         part = self._by_id[pid]
         target = _h(*at)
         for n, c in enumerate(self.t.parts[part.ldraw_id].connectors, 1):
-            if c.kind in kinds and tuple(part.pose.apply(c.pos)) == target:
+            if c.kind in kinds and _near(part.pose.apply(c.pos), target):
                 return n
         raise ValueError(f"{pid} ({part.ldraw_id}) has no {'/'.join(kinds)} at {at} LDU")
 
     def pin(self, pid: str, centre: tuple[float, float, float], a: str, b: str,
-            ldraw: str = PIN, colour: int = BLACK, extra: str | None = None) -> None:
-        """A pin along x centred at `centre`, joining the holes of `a` and `b`
-        (and of `extra`, for a 3L pin) that it passes through."""
+            ldraw: str = PIN, colour: int = BLACK, extra: str | None = None,
+            rot: int = STRAIGHT, kinds: tuple[str, ...] = ("pin_hole",),
+            kind: str = "pin") -> None:
+        """A pin (or axle) centred at `centre`, along x unless `rot` turns
+        it, joining the holes of `a` and `b` (and of `extra`, for a 3L pin)
+        that it passes through."""
         geo = self.t.parts[ldraw]
-        half = geo.connectors[0].length / HALF_LDU_PER_LDU / 2
-        self.add(pid, ldraw, STRAIGHT, centre, colour=colour)
+        male = geo.connectors[0]
+        half = male.length / HALF_LDU_PER_LDU / 2
+        self.add(pid, ldraw, rot, centre, colour=colour)
+        axis = Pose(rot=rot).rotate(male.z)
         holders = [a, b] + ([extra] if extra else [])
         found = []
         for h in holders:
-            n = self._hole_on_line(h, centre, half)
+            n = self._hole_on_line(h, centre, half, axis, kinds)
             found.append((h, n))
         for (p1, n1), (p2, n2) in itertools.pairwise(found):
-            self.joints.append(Joint(a=p1, a_hole=n1, b=p2, b_hole=n2, via=pid, kind="pin"))
+            self.joints.append(Joint(a=p1, a_hole=n1, b=p2, b_hole=n2, via=pid, kind=kind))  # type: ignore[arg-type]
 
-    def _hole_on_line(self, pid: str, centre: tuple[float, float, float], half: float) -> int:
+    def _hole_on_line(self, pid: str, centre: tuple[float, float, float], half: float,
+                      axis: tuple = (1, 0, 0), kinds: tuple[str, ...] = ("pin_hole",)) -> int:
+        """The hole of `pid` whose centre lies on the segment of length 2 *
+        half (LDU) about `centre` along `axis`, with its own axis parallel."""
         part = self._by_id[pid]
-        x0, y, z = centre
+        tol = POSE_TOLERANCE_LDU
         for n, c in enumerate(self.t.parts[part.ldraw_id].connectors, 1):
-            if c.kind != "pin_hole":
+            if c.kind not in kinds:
                 continue
-            px, py, pz = _ldu(part.pose.apply(c.pos))
-            if (py, pz) == (y, z) and x0 - half <= px <= x0 + half and part.pose.rotate(c.z)[0] != 0:
+            d = tuple(p - q for p, q in zip(_ldu(part.pose.apply(c.pos)), centre))
+            t = sum(x * a for x, a in zip(d, axis))
+            off = tuple(x - t * a for x, a in zip(d, axis))
+            if (all(abs(x) <= tol for x in off) and -half - tol <= t <= half + tol
+                    and parallel(part.pose.rotate(c.z), axis)):
                 return n
-        raise ValueError(f"no pin hole of {pid} lies on a pin at {centre} LDU")
+        raise ValueError(f"no {'/'.join(kinds)} of {pid} lies on a pin at {centre} LDU")
 
     def joint(self, a: str, a_hole: int, b: str, b_hole: int, kind: str) -> None:
         self.joints.append(Joint(a=a, a_hole=a_hole, b=b, b_hole=b_hole, kind=kind))  # type: ignore[arg-type]

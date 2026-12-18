@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from botspawn.geometry.pose import Pose
+from botspawn.geometry.pose import FloatFrame, Pose
 from botspawn.geometry.table import GeometryTable
 from botspawn.geometry.types import PlacedPart
 
@@ -15,6 +15,7 @@ def seat(table: GeometryTable, part_id: str, connector: int | None, at: Pose) ->
     return at @ c.frame.inverse()
 
 
-def connector_world(table: GeometryTable, part: PlacedPart, connector: int) -> Pose:
-    """The frame of a placed part's connector in the frame the part is placed in."""
+def connector_world(table: GeometryTable, part: PlacedPart, connector: int) -> Pose | FloatFrame:
+    """The frame of a placed part's connector in the frame the part is placed
+    in: a Pose for a plain part, a FloatFrame for a planar one."""
     return part.pose @ table.parts[part.ldraw_id].connector(connector).frame

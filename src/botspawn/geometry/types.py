@@ -13,7 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from botspawn.core.findings import HoleRef
-from botspawn.geometry.pose import Pose, Vec, rotation_from_axes
+from botspawn.geometry.pose import PlanarPose, Pose, Vec, rotation_from_axes
 from botspawn.geometry.units import GRID_LDU, HALF_LDU_PER_LDU
 
 ConnectorKind = Literal[
@@ -134,7 +134,8 @@ class PlacedPart(BaseModel):
     id: str = Field(pattern=r"^[A-Za-z0-9_./-]+$")
     ldraw_id: str
     colour: int = 71  # LDraw colour code; used only by the viewer
-    pose: Pose
+    # A PlanarPose only for a part in SubModel.mechanism_parts (step 2).
+    pose: Pose | PlanarPose
 
 
 class Joint(BaseModel):
@@ -224,6 +225,16 @@ class SubModel(BaseModel):
     mount: MountFrame | None = None
     devices: dict[str, DevicePlacement] = Field(default_factory=dict)
     measured: dict[str, float] = Field(default_factory=dict)
+    # Parts that move with a mechanism (step 2); only these may be planar.
+    mechanism_parts: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _planar_only_in_mechanism(self) -> SubModel:
+        moving = set(self.mechanism_parts)
+        stray = sorted(p.id for p in self.parts if isinstance(p.pose, PlanarPose) and p.id not in moving)
+        if stray:
+            raise ValueError(f"parts with a PlanarPose that are not mechanism parts: {stray}")
+        return self
 
     @model_validator(mode="after")
     def _references(self) -> SubModel:
@@ -243,6 +254,7 @@ class SubModel(BaseModel):
         if self.mount:
             refs += [h.part for h in self.mount.holes]
         refs += [d.part for d in self.devices.values()]
+        refs += self.mechanism_parts
         missing = sorted(set(refs) - known)
         if missing:
             raise ValueError(f"references to parts that are not placed: {missing}")

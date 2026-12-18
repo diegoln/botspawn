@@ -11,7 +11,8 @@ import math
 from itertools import combinations
 
 from botspawn.core.findings import HoleRef, Location, ValidationError
-from botspawn.geometry.pose import Pose
+from botspawn.geometry.obb import OVERLAP_TOL_LDU, overlap, world_aabb
+from botspawn.geometry.pose import AnyFrame, is_exact, parallel
 from botspawn.geometry.table import GeometryTable
 from botspawn.geometry.types import (
     JOINT_FITS,
@@ -49,7 +50,9 @@ def _dot(a: tuple, b: tuple) -> float:
 
 
 def _parallel(a: tuple, b: tuple) -> bool:
-    return abs(_dot(a, b)) == 1  # unit axis-aligned vectors
+    # Exact for unit axis-aligned vectors; within AXIS_TOLERANCE_COS for the
+    # float axes of planar parts.
+    return parallel(a, b)
 
 
 class _Ctx:
@@ -72,7 +75,7 @@ class _Ctx:
         p = self.parts.get(part_id)
         return p is not None and p.ldraw_id in self.table
 
-    def connector(self, part_id: str, number: int) -> tuple[Connector, Pose]:
+    def connector(self, part_id: str, number: int) -> tuple[Connector, AnyFrame]:
         """The connector and its world frame; IndexError if there is none."""
         p = self.parts[part_id]
         c = self.table.parts[p.ldraw_id].connector(number)
@@ -103,7 +106,7 @@ def _check_data(ctx: _Ctx) -> list[ValidationError]:
 # --------------------------------------------------------------------------
 # GEOM_CONNECTION_MISSING
 # --------------------------------------------------------------------------
-def _on_segment(male: Connector, frame: Pose, point: tuple) -> bool:
+def _on_segment(male: Connector, frame: AnyFrame, point: tuple) -> bool:
     """Is `point` on the male connector's axis segment, within tolerance?"""
     d = _sub(point, frame.pos)
     z = frame.rotate((0, 0, 1))
@@ -203,7 +206,9 @@ def _check_joints(ctx: _Ctx) -> list[ValidationError]:
 # --------------------------------------------------------------------------
 # GEOM_COLLISION
 # --------------------------------------------------------------------------
-def _world_box(b: Box, pose: Pose) -> tuple[tuple, tuple]:
+def _world_box(b: Box, pose: AnyFrame) -> tuple[tuple, tuple]:
+    if not is_exact(pose):
+        return world_aabb(b, pose)
     p1, p2 = pose.apply(b.min), pose.apply(b.max)
     return tuple(map(min, p1, p2)), tuple(map(max, p1, p2))
 
@@ -236,6 +241,33 @@ def _blame(ctx: _Ctx, i1: str, i2: str) -> str:
     return i1 if a.order > b.order else i2
 
 
+def _aabb_hit(boxes_a: list, boxes_b: list) -> tuple | None:
+    """Step 1's test for two plain parts: their world boxes overlap by more
+    than COLLISION_TOLERANCE_LDU on every axis."""
+    for amin, amax in boxes_a:
+        for bmin, bmax in boxes_b:
+            lo = tuple(map(max, amin, bmin))
+            hi = tuple(map(min, amax, bmax))
+            if all(h - l > _COLLISION_TOL for l, h in zip(lo, hi)):
+                return tuple((l + h) / 2 for l, h in zip(lo, hi))
+    return None
+
+
+def _oriented_hit(ctx: _Ctx, pa: PlacedPart, pb: PlacedPart, aabbs_a: list, aabbs_b: list) -> tuple | None:
+    """Step 2's test when either part is planar: the oriented boxes overlap
+    deeper than OVERLAP_TOL_LDU. The point reported is the middle of the
+    overlap of their world bounds."""
+    boxes_a = ctx.table.parts[pa.ldraw_id].boxes
+    boxes_b = ctx.table.parts[pb.ldraw_id].boxes
+    for ba, (amin, amax) in zip(boxes_a, aabbs_a):
+        for bb, (bmin, bmax) in zip(boxes_b, aabbs_b):
+            if overlap(ba, pa.pose, bb, pb.pose) > OVERLAP_TOL_LDU:
+                lo = tuple(map(max, amin, bmin))
+                hi = tuple(map(min, amax, bmax))
+                return tuple((l + h) / 2 for l, h in zip(lo, hi))
+    return None
+
+
 def _check_collisions(ctx: _Ctx) -> list[ValidationError]:
     exempt = _exempt_pairs(ctx)
     boxes = {
@@ -247,16 +279,11 @@ def _check_collisions(ctx: _Ctx) -> list[ValidationError]:
     for a, b in combinations([p.id for p in ctx.assembly.parts if p.id in boxes], 2):
         if frozenset((a, b)) in exempt:
             continue
-        hit = None
-        for amin, amax in boxes[a]:
-            for bmin, bmax in boxes[b]:
-                lo = tuple(map(max, amin, bmin))
-                hi = tuple(map(min, amax, bmax))
-                if all(h - l > _COLLISION_TOL for l, h in zip(lo, hi)):
-                    hit = tuple((l + h) / 2 for l, h in zip(lo, hi))
-                    break
-            if hit:
-                break
+        pa, pb = ctx.parts[a], ctx.parts[b]
+        if is_exact(pa.pose) and is_exact(pb.pose):
+            hit = _aabb_hit(boxes[a], boxes[b])
+        else:
+            hit = _oriented_hit(ctx, pa, pb, boxes[a], boxes[b])
         if hit is None:
             continue
         ia, ib = ctx.instance(a), ctx.instance(b)

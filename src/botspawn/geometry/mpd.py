@@ -5,11 +5,15 @@ One `0 FILE <instance>.ldr` sub-model per placed instance, with its parts in
 the instance's own frame; the main model places each sub-model at its
 assembly pose. A `0 !BOTSPAWN ID <instance>/<part>` line comes before each part
 line (viewers ignore it). Coordinates are written in LDU.
+
+A part placed by a PlanarPose (a mechanism part, step 2) is written with its
+float rotation matrix and position, each number rounded to 6 decimals; every
+other part keeps step 1's integer matrices, so step-1 files do not change.
 """
 
 from __future__ import annotations
 
-from botspawn.geometry.pose import Pose
+from botspawn.geometry.pose import AnyFrame, FloatFrame, Pose
 from botspawn.geometry.types import Assembly
 from botspawn.geometry.units import HALF_LDU_PER_LDU
 
@@ -31,7 +35,17 @@ def _num(half: int) -> str:
     return str(int(v)) if v == int(v) else f"{v:g}"
 
 
-def _type1(colour: int, pose: Pose, ref: str) -> str:
+def _float(v: float) -> str:
+    s = f"{v:.6f}".rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
+
+
+def _type1(colour: int, pose: AnyFrame, ref: str) -> str:
+    if not isinstance(pose, Pose):
+        f = FloatFrame.of(pose)
+        rot = " ".join(_float(f.rot[r][c]) for r in range(3) for c in range(3))
+        pos = " ".join(_float(c / HALF_LDU_PER_LDU) for c in f.pos)
+        return f"1 {colour} {pos} {rot} {ref}"
     m = pose.matrix
     rot = " ".join(str(m[r][c]) for r in range(3) for c in range(3))
     pos = " ".join(_num(c) for c in pose.pos)

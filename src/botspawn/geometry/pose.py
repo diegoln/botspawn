@@ -4,14 +4,24 @@ A Pose is an integer position in half-LDU and one of the 24 proper
 axis-aligned rotations, stored as an index into ROTATIONS. Composition and
 inversion are exact integer arithmetic, so equality is equality.
 
+Step 2 adds two float frames for the parts of a mechanism, which turn by
+any angle about one axis (docs/design/02-legs.md, "Angled parts"):
+PlanarPose, a part's pose as a step-1 plane plus a position and an angle in
+that plane, and FloatFrame, any rotation and position. Every frame type has
+the same interface (pos, matrix, apply, rotate, compose / @, inverse), so a
+check that composes a part pose with a connector frame works for all three.
+
 Frame: LDraw's, unchanged: right-handed, -Y up, -Z toward the robot's front.
 """
 
 from __future__ import annotations
 
+import math
 from itertools import permutations, product
 
 from pydantic import BaseModel, ConfigDict
+
+from botspawn.geometry.units import HALF_LDU_PER_LDU, LDU_PER_STUD
 
 Vec = tuple[int, int, int]
 Mat = tuple[Vec, Vec, Vec]  # rows
@@ -85,8 +95,13 @@ class Pose(BaseModel):
     def matrix(self) -> Mat:
         return ROTATIONS[self.rot]
 
-    def compose(self, other: Pose) -> Pose:
-        """self ∘ other: first other, then self."""
+    def compose(self, other: AnyFrame) -> AnyFrame:
+        """self ∘ other: first other, then self. A PlanarPose stays planar
+        (its plane is composed); a FloatFrame stays a FloatFrame."""
+        if isinstance(other, PlanarPose):
+            return other.model_copy(update={"plane": self.compose(other.plane)})
+        if isinstance(other, FloatFrame):
+            return FloatFrame.of(self).compose(other)
         m = self.matrix
         p = mat_vec(m, other.pos)
         return Pose(
@@ -94,7 +109,7 @@ class Pose(BaseModel):
             rot=_INDEX[matmul(m, other.matrix)],
         )
 
-    def __matmul__(self, other: Pose) -> Pose:
+    def __matmul__(self, other: AnyFrame) -> AnyFrame:
         return self.compose(other)
 
     def inverse(self) -> Pose:
@@ -114,6 +129,136 @@ class Pose(BaseModel):
     @staticmethod
     def translation(x: int, y: int, z: int) -> Pose:
         return Pose(pos=(x, y, z))
+
+
+FMat = tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]
+FVec = tuple[float, float, float]
+
+# Two float axes count as parallel when | |a . b| - 1 | is at most this.
+AXIS_TOLERANCE_COS = 1e-6
+
+
+class FloatFrame(BaseModel):
+    """Any proper rotation (rows, floats) and a position in half-LDU (floats,
+    like Pose.pos), for a connector or box on a planar part."""
+
+    model_config = ConfigDict(frozen=True)
+
+    rot: FMat = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+    pos: FVec = (0.0, 0.0, 0.0)
+
+    @staticmethod
+    def of(frame: AnyFrame) -> FloatFrame:
+        if isinstance(frame, FloatFrame):
+            return frame
+        if isinstance(frame, PlanarPose):
+            return frame.frame
+        m = frame.matrix
+        return FloatFrame(
+            rot=tuple(tuple(float(x) for x in row) for row in m),  # type: ignore[arg-type]
+            pos=tuple(float(c) for c in frame.pos),  # type: ignore[arg-type]
+        )
+
+    @property
+    def matrix(self) -> FMat:
+        return self.rot
+
+    def compose(self, other: AnyFrame) -> FloatFrame:
+        o = FloatFrame.of(other)
+        p = mat_vec(self.rot, o.pos)
+        return FloatFrame(
+            rot=matmul(self.rot, o.rot),  # type: ignore[arg-type]
+            pos=tuple(p[i] + self.pos[i] for i in range(3)),  # type: ignore[arg-type]
+        )
+
+    def __matmul__(self, other: AnyFrame) -> FloatFrame:
+        return self.compose(other)
+
+    def inverse(self) -> FloatFrame:
+        mt = transpose(self.rot)
+        p = mat_vec(mt, self.pos)
+        return FloatFrame(rot=mt, pos=(-p[0], -p[1], -p[2]))  # type: ignore[arg-type]
+
+    def apply(self, v: tuple) -> tuple:
+        p = mat_vec(self.rot, v)
+        return tuple(p[i] + self.pos[i] for i in range(3))
+
+    def rotate(self, v: tuple) -> tuple:
+        return mat_vec(self.rot, v)
+
+
+class PlanarPose(BaseModel):
+    """A mechanism part's pose: first the part's own axis-aligned rotation
+    into the plane (part_rot, an index into ROTATIONS: a beam's length along
+    the plane's x and its hole axes along the plane's z), then a turn of
+    angle_deg about the plane's z, then a move of (u_studs, v_studs) along
+    the plane's x and y, then the plane (a step-1 Pose) into the frame it is
+    placed in:
+
+        world(q) = plane.apply(T(20u, 20v, 0) . Rz(angle) . R_part . q)   (LDU)
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    plane: Pose
+    u_studs: float
+    v_studs: float
+    angle_deg: float
+    part_rot: int = 0
+
+    @property
+    def frame(self) -> FloatFrame:
+        a = math.radians(self.angle_deg)
+        c, s = math.cos(a), math.sin(a)
+        k = LDU_PER_STUD * HALF_LDU_PER_LDU
+        local = FloatFrame(
+            rot=((c, -s, 0.0), (s, c, 0.0), (0.0, 0.0, 1.0)),
+            pos=(k * self.u_studs, k * self.v_studs, 0.0),
+        )
+        return FloatFrame.of(self.plane).compose(local).compose(Pose(rot=self.part_rot))
+
+    @property
+    def pos(self) -> FVec:
+        return self.frame.pos
+
+    @property
+    def matrix(self) -> FMat:
+        return self.frame.rot
+
+    def compose(self, other: AnyFrame) -> FloatFrame:
+        """A connector or box frame on this part. Never another PlanarPose."""
+        if isinstance(other, PlanarPose):
+            raise TypeError("a PlanarPose is never composed into another PlanarPose")
+        return self.frame.compose(other)
+
+    def __matmul__(self, other: AnyFrame) -> FloatFrame:
+        return self.compose(other)
+
+    def inverse(self) -> FloatFrame:
+        return self.frame.inverse()
+
+    def apply(self, v: tuple) -> tuple:
+        return self.frame.apply(v)
+
+    def rotate(self, v: tuple) -> tuple:
+        return self.frame.rotate(v)
+
+
+AnyFrame = Pose | PlanarPose | FloatFrame
+
+
+def is_exact(frame: AnyFrame) -> bool:
+    """A step-1 Pose: integer positions and an axis-aligned rotation."""
+    return isinstance(frame, Pose)
+
+
+def parallel(a: tuple, b: tuple) -> bool:
+    """Two unit axes are parallel: exactly for integer axes, within
+    AXIS_TOLERANCE_COS otherwise."""
+    d = sum(x * y for x, y in zip(a, b))
+    if all(isinstance(c, int) for c in (*a, *b)):
+        return abs(d) == 1
+    return abs(abs(d) - 1) <= AXIS_TOLERANCE_COS
 
 
 IDENTITY_ROT = rot_index(((1, 0, 0), (0, 1, 0), (0, 0, 1)))
