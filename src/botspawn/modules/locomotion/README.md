@@ -56,7 +56,7 @@ None. Placement reads the geometry table, which the caller loads.
 ## Verification
 
 `tests/test_walker4.py` (resolve, place, mechanism, the frame's holes,
-unbuildable legs; geometry tests need the collected parts or the hand
-outlines in `tests/hand_parts.py`), plus `tests/test_tier1.py`,
+unbuildable legs; the `uncollected_table` fixture checks the walker
+without its collected parts), plus `tests/test_tier1.py`,
 `tests/test_search.py` and `tests/test_sim_cli.py` for the walker under
 tier 1, the search and the CLI.

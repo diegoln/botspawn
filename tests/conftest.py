@@ -13,22 +13,34 @@ FIXTURES = Path(__file__).parent / "fixtures"
 TEST_TABLE = FIXTURES / "test_table.json"
 
 
-@pytest.fixture(scope="session")
-def _walker_table_path(tmp_path_factory) -> Path:
-    from tests.hand_parts import HAND_PARTS
+# The walker's parts that the stage-2 collect added (data/geometry/lock.json).
+WALKER_PARTS = ("32123b", "32140", "3648b", "3649", "3706", "3737", "3749", "44294", "55013", "60484", "6632")
 
+
+@pytest.fixture
+def walker_table():
+    """The committed table, which holds the walker's collected parts."""
+    table_mod.use_table(None)
+    try:
+        yield table_mod.load_table()
+    finally:
+        table_mod.use_table(None)
+
+
+@pytest.fixture(scope="session")
+def _uncollected_table_path(tmp_path_factory) -> Path:
     t = table_mod.load_table(table_mod.DEFAULT_TABLE)
-    merged = t.model_copy(update={"parts": {**t.parts, **{k: v for k, v in HAND_PARTS.items() if k not in t.parts}}})
-    path = tmp_path_factory.mktemp("walker") / "table.json"
-    path.write_text(merged.model_dump_json())
+    kept = t.model_copy(update={"parts": {k: v for k, v in t.parts.items() if k not in WALKER_PARTS}})
+    path = tmp_path_factory.mktemp("uncollected") / "table.json"
+    path.write_text(kept.model_dump_json())
     return path
 
 
 @pytest.fixture
-def walker_table(_walker_table_path):
-    """The committed table plus hand records for the walker's parts that are
-    not collected yet (tests/hand_parts.py); collected records win."""
-    table_mod.use_table(_walker_table_path)
+def uncollected_table(_uncollected_table_path):
+    """The committed table without the walker's parts, as before the collect:
+    the walker is not placed and the checks that need its parts say why."""
+    table_mod.use_table(_uncollected_table_path)
     try:
         yield table_mod.load_table()
     finally:

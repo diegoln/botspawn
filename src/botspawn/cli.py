@@ -100,7 +100,11 @@ def write_sim_outputs(rs, out: Path) -> list[str]:
         if mod is None or mod.planar is None or inst.id not in rs.resolved:
             continue
         params = mod.with_defaults(dict(inst.params))
-        mechs[inst.id] = mod.planar(params)
+        try:
+            mechs[inst.id] = mod.planar(params)
+        except Exception as e:  # noqa: BLE001 - validate() already reported it as an error
+            print(f"  {inst.id}: no tier1.json entry, mechanism or foot_path.svg: {type(e).__name__}: {e}")
+            continue
         r = rs.resolved[inst.id]
         placed = r.placed is not None and rs.assembly is not None and inst.id in rs.assembly.instances
         fragments[inst.id] = mod.mechanism(params) if placed and mod.mechanism else None

@@ -8,13 +8,13 @@
     the owner chose the adjusted lambda ("Lambda ajustada"). Draft 2
     (commit 8959f3d) was reviewed by four Goldfish
     ([02-legs/draft2_review_report.md](02-legs/draft2_review_report.md)), and
-    draft 3 (commit f870a7e) applied every fix. Implementation: stages 0,
-    1, 4 to 9 are done; stage 2 (the collect run for the new parts) and
-    stage 10 (build one leg over the printed path) are the owner's. The search repairs
+    draft 3 (commit f870a7e) applied every fix. Implementation: stages 0
+    to 2 and 4 to 9 are done (stage 2: see "Stage 2 as done"); stage 10
+    (build one leg over the printed path) is the owner's. The search repairs
     `walker4-lock.json` back to the default leg (rocker 10), the only leg
     the side frame can hold (see "The search as built (stage 7)"). Tier 1 passes the default walker
-    (worst rock 3.73°, no tipping, body 1.68 studs clear with hand
-    outlines) and rejects `examples/walker4-lock.json` with
+    (worst rock 3.73°, no tipping, body 1.67 studs clear with the
+    collected parts, no collisions) and rejects `examples/walker4-lock.json` with
     `SIM_LINKAGE_LOCK` on `rocker_span_studs`, nearest passing 7.
 *   **Date:** 2026-12-18
 *   **Inputs:** [brainstorm_intake.md](02-legs/brainstorm_intake.md),
@@ -896,8 +896,8 @@ Where the code settles what the plan above leaves open:
     `NotApplicable` for a robot without legs, which adds no `CheckRun`, so
     the step-1 reference keeps its `checks_run`. Results stay on
     `ResolvedSpec.tier1` for the outputs (stage 8).
-*   **Time.** The default walker takes about 0.8 s with hand outlines, 4 s
-    with refine.
+*   **Time.** The default walker takes about 0.8 s with the collected parts,
+    about 5 s with refine.
 
 ### Findings
 
@@ -1039,8 +1039,8 @@ Stage 7 follows "The search" with these departures:
     defaults, and reports whether the winner's worst rock is no larger
     (`meets_criterion`).
 *   **Timing**: the whole space in about 0.3 s on the cloud session
-    without the collected parts, and about 9 s with hand outlines, where
-    the placed gate builds and checks the walker in full.
+    without the collected parts, and about 9 s with the hand outlines
+    stage 1 used, where the placed gate builds and checks the walker in full.
 
 ### Outputs
 
@@ -1096,9 +1096,31 @@ Next to step 1's files in the run directory:
     `search.jsonl`, exits 1 when nothing passes and 2 for an unknown
     instance. The default output directory is `out/tune`.
 *   **Time.** `sim` on the default walker: about 0.15 s in a cloud session,
-    about 4 s with hand outlines, where refine sweeps collisions at 1°.
+    about 5 s with the collected parts, where refine sweeps collisions at 1°.
 
 ### Catalog and library
+
+#### Stage 2 as done
+
+The collect ran on the Mac mini on 2026-12-18 from the pinned release
+2026-11 and shadow commit 9b1131fb: lock.json gained the walker's 13 parts,
+data/ldraw 31 official and 12 shadow files, and table.json holds 33 parts.
+The real part frames differed from the hand outlines in three places the
+walker uses, fixed in the code:
+
+*   `60484` (T-beam): its origin is the stem's end hole and its bar is two
+    studs along the stem, so the frame places it at (0, 6) with the bar
+    along leg x (`T_DOWN`, `T_STEM`).
+*   `32140` (L 2x4): hole 3 is the corner, hole 4 the short arm's and
+    hole 5 the long arm's end, an axle hole (`FOOT_ARMS`).
+*   `3749` (axle-pin): the shadow library draws it as one axle-shaped
+    cylinder, so its pin end joins the coupler as a `turn` joint.
+
+The hand outlines (`tests/hand_parts.py`) are gone; the
+`uncollected_table` test fixture drops the walker's parts to keep CUJ 5
+covered. `botspawn sim` no longer stops with a traceback when the walker
+cannot be placed: validate already reports it as an error, and the
+command exits 1.
 
 *   Already collected and in the table: `32073`, `32524`, `32525`, `32526`,
     `40490`, `3713`, `6558`.
@@ -1277,7 +1299,8 @@ Next to step 1's files in the run directory:
     one stud just after touchdown (θ 360° down to 320°), its lowest point at
     θ ≈ 320°, so the stance proper is θ 320° to 225°.
 2.  **Owner: collect the new parts** on the Mac mini (list in "Catalog and
-    library"). Blocks stage 4's geometry tests only.
+    library"). Blocks stage 4's geometry tests only. Done: see "Stage 2 as
+    done".
 3.  **Owner, optional: hand-crank one side** (Open Question 6): one side
     frame with both legs, the 40T and 24T gears and the transfer axle, no
     motor. Blocks nothing.
@@ -1301,7 +1324,6 @@ Next to step 1's files in the run directory:
 
 ### Blocks on owner
 
-*   Stage 2: the collect run.
 *   Stage 3 (optional): the hand-cranked side.
 *   Stage 10: the leg over the print and the one-time look at `model.mpd`.
 

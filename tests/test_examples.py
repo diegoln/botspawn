@@ -24,11 +24,6 @@ def test_the_lock_example_differs_from_the_walker_only_in_the_rocker():
     assert [m.model_copy(update={"params": {}}) for m in lock.modules] == list(good.modules)
 
 
-def test_the_walker_example_passes_with_hand_parts(walker_table):
-    rs = validate(_spec("walker4"))
-    assert rs.errors == []
-
-
 def test_the_lock_example_is_rejected(walker_table):
     # CUJ 2: one SIM_LINKAGE_LOCK naming the rocker, 7 the nearest value
     rs = validate(_spec("walker4-lock"))
@@ -38,18 +33,13 @@ def test_the_lock_example_is_rejected(walker_table):
     assert lock.location.phase_deg is not None and lock.location.side_phase_deg == 180
 
 
-def test_the_lock_example_is_rejected_without_the_parts():
+def test_the_lock_example_is_rejected_without_the_parts(uncollected_table):
     # CUJ 5: tier 1's planar steps need only the parameters
     rs = validate(_spec("walker4-lock"))
     assert [e.param for e in rs.errors if e.code == "SIM_LINKAGE_LOCK"] == ["rocker_span_studs"]
 
 
-def test_the_walker_example_without_the_parts_skips_collide_and_clearance(monkeypatch):
-    from botspawn.geometry import table as table_mod
-
-    t = table_mod.load_table(table_mod.DEFAULT_TABLE)
-    if all(p in t.parts for p in WALKER_PARTS):
-        pytest.skip("every walker part is collected")
+def test_the_walker_example_without_the_parts_skips_collide_and_clearance(uncollected_table):
     rs = validate(_spec("walker4"))
     assert [e.code for e in rs.errors if e.severity == "error"] == []
     [run] = [c for c in rs.checks_run if c.name == "check_tier1"]

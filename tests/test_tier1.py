@@ -81,7 +81,7 @@ def test_side_phases_cover_the_band_in_fifteen_degree_steps():
     assert sorted(side_phases(180)) == [150, 165, 180, 195, 210]
 
 
-def test_the_default_walker_passes_placed_with_hand_parts(walker_table):
+def test_the_default_walker_passes_placed_with_collected_parts(walker_table):
     rs = validate(_walker_spec())
     assert [e.code for e in rs.errors] == []
     [run] = [c for c in rs.checks_run if c.name == "check_tier1"]

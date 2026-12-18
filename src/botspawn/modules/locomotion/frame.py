@@ -41,7 +41,8 @@ BACK_TURN = Ry(180)  # leg y kept, x and z reversed
 ALONG_X = rotation_from_axes((0, 1, 0), (1, 0, 0))  # a beam along leg x, holes along leg z
 ALONG_X_FLIP = rotation_from_axes((0, -1, 0), (1, 0, 0))  # the same, turned over
 VERTICAL = rotation_from_axes((1, 0, 0), (0, 1, 0))  # a beam along leg y
-T_DOWN = rotation_from_axes((0, -1, 0), (1, 0, 0))  # T bar along leg x, stem down (-y)
+T_DOWN = rotation_from_axes((1, 0, 0), (0, 1, 0))  # 60484: bar (part x) along leg x, stem (part z) up to it
+T_STEM = 2  # studs from 60484's origin (the stem's end hole) up to its bar
 AXIAL_OUT = rotation_from_axes((0, 0, 1), (1, 0, 0))  # a pin or axle along +leg z
 AXIAL_IN = rotation_from_axes((0, 0, -1), (1, 0, 0))  # along -leg z
 FLAT = Pose().rot  # a gear or bush: its axle along leg z
@@ -255,7 +256,8 @@ class SideBuilder:
             self.plain(f"vertical_{side}", BEAM9, S, (0, 4), layer, VERTICAL, colour=DARK_GREY)
         self.plain("horizontal", BEAM9, S, (0, 8), L_MIDDLE, ALONG_X, colour=DARK_GREY)
         for side, layer in (("out", L_T), ("in", -L_T)):
-            self.plain(f"tbeam_{side}", TBEAM, S, (0, 8), layer, T_DOWN, colour=DARK_GREY)
+            # 60484's origin is the stem's end hole, T_STEM studs below the bar.
+            self.plain(f"tbeam_{side}", TBEAM, S, (0, 8 - T_STEM), layer, T_DOWN, colour=DARK_GREY)
         # Three through-axles at y = 8 with a bush at each end.
         for k, x in enumerate(FRAME_AXLES_X):
             ax = f"frame_axle_{k}"

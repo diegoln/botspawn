@@ -83,7 +83,7 @@ class LegParts(BaseModel):
 
 # L-beams: (part, corner hole, long arm's end, {studs from the corner: short arm hole}, long arm studs)
 FOOT_ARMS = (
-    (LBEAM24, 1, 4, {1: 5}, 3),
+    (LBEAM24, 3, 5, {1: 4}, 3),  # 32140: hole 3 the corner, 5 the long arm's axle-hole end
     (BEAM_L35, 5, 1, {1: 6, 2: 7}, 4),
 )
 
@@ -175,8 +175,10 @@ def place_leg(side: SideBuilder, leg: str, t: LegTemplate, linkage: Linkage, s: 
     crank_deg = math.degrees(math.atan2(B[1] - O[1], B[0] - O[0]))
     ap = p + "axle_pin"
     ride(ap, "crank", side.planar(ap, AXLE_PIN, base, B, L_AXLE_PIN, crank_deg, side.out_axial, colour=BLUE))
-    side.b.joint(side.id(ap), 1, side.id(p + "coupler"), side.hole(p + "coupler", base, B, L_COUPLER), "pin")
-    side.b.joint(side.id(ap), 2, side.id(p + "crank"), side.hole(p + "crank", base, B, L_CRANK), "axle")
+    # The shadow library draws 3749 as one axle-shaped cylinder (its one
+    # connector), so its pin end turns in the coupler as a "turn" joint.
+    side.b.joint(side.id(ap), 1, side.id(p + "coupler"), side.hole(p + "coupler", base, B, L_COUPLER), "turn")
+    side.b.joint(side.id(ap), 1, side.id(p + "crank"), side.hole(p + "crank", base, B, L_CRANK), "axle")
     # C: a 3L pin through coupler, foot arm and rocker.
     coupler_deg = math.degrees(math.atan2(C[1] - B[1], C[0] - B[0]))
     ride(p + "pin_c", "coupler", side.moving_pin(p + "pin_c", PIN3, base, C, L_PIN_C, coupler_deg,

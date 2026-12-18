@@ -1,8 +1,8 @@
 """Stage 4 of step 2: the walker module, `locomotion.walker4_crank`
 (docs/design/02-legs.md, "The walker", "Motor, mount and frame spacing").
 
-The leg parts not collected yet come from tests/hand_parts.py through the
-`walker_table` fixture."""
+The `walker_table` fixture is the committed table with the collected leg
+parts; `uncollected_table` drops them."""
 
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ def test_the_module_resolves_with_its_placed_parts(walker_table):
     assert (r.geometry["outer_track_studs"], r.geometry["inner_track_studs"]) == (30, 14)
 
 
-def test_without_the_collected_parts_place_names_them():
+def test_without_the_collected_parts_place_names_them(uncollected_table):
     r = LIBRARY[walker4.MODULE_ID].resolve_with_defaults({})
     assert r.placed is None and "6632" in r.missing_parts and "collect" in r.not_placed
 
@@ -349,7 +349,7 @@ def test_the_walker_fits_the_kit(walker_table):
 def test_leg_parts_follow_the_template():
     lp = leg_parts(DEFAULT_LEG)
     assert (lp.crank, lp.coupler, lp.foot_arm, lp.rocker) == ("6632", "32524", "32140", "32525")
-    assert lp.coupler_holes == (2, 6) and lp.foot_arm_short == 5
+    assert lp.coupler_holes == (2, 6) and lp.foot_arm_short == 4
     longer = leg_parts(DEFAULT_LEG.with_field("coupler_span", 6))
     assert longer.coupler == "40490" and longer.coupler_holes == (2, 8)
     l35 = leg_parts(DEFAULT_LEG.with_field("foot_across", 4).with_field("foot_along", 6))

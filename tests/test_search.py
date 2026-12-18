@@ -183,7 +183,7 @@ def test_search_jsonl_has_one_line_per_record(tuned, tmp_path):
     assert {"params", "distance", "last_gate", "failed_gate", "metrics", "codes"} <= set(lines[0])
 
 
-def test_the_search_places_the_winner_with_hand_parts(walker_table):
+def test_the_search_places_the_winner_with_collected_parts(walker_table):
     res = tune(_lock(), "walk", keep=2)
     assert res.search.winner_metrics["placed"] == 1.0 and res.meets_criterion
     assert res.search.winner_metrics["min_clearance_studs"] > 0.5

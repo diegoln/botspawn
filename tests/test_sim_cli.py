@@ -27,7 +27,7 @@ def _sub(tier1: dict, name: str) -> dict:
     return next(s for s in tier1["instances"]["walk"]["sub"] if s["name"] == name)
 
 
-def test_sim_writes_every_output_in_a_cloud_session(tmp_path, capsys):
+def test_sim_writes_every_output_without_the_collected_parts(uncollected_table, tmp_path, capsys):
     out = tmp_path / "w"
     assert main(["sim", str(WALKER), "--out", str(out)]) == 0
     printed = capsys.readouterr().out
@@ -127,10 +127,10 @@ def test_spec_hash_ignores_key_order():
     assert spec_hash(spec) == spec_hash(RobotSpec.model_validate(dict(reversed(list(raw.items())))))
 
 
-# --- with the parts (hand outlines) -----------------------------------------
+# --- with the collected parts -----------------------------------------------
 
 
-def test_sim_with_hand_parts_places_the_walker_and_its_sensor(walker_table, tmp_path):
+def test_sim_with_the_collected_parts_places_the_walker_and_its_sensor(walker_table, tmp_path):
     out = tmp_path / "w"
     assert main(["sim", str(WALKER), "--out", str(out)]) == 0
     mech = json.loads((out / "mechanism.json").read_text())
