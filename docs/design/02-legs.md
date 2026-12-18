@@ -8,8 +8,10 @@
     the owner chose the adjusted lambda ("Lambda ajustada"). Draft 2
     (commit 8959f3d) was reviewed by four Goldfish
     ([02-legs/draft2_review_report.md](02-legs/draft2_review_report.md)), and
-    draft 3 (commit f870a7e) applied every fix. Implementation has not
-    started.
+    draft 3 (commit f870a7e) applied every fix. Implementation: stages 0,
+    1 and 4 are done; stage 2 (the collect run for the new parts) is the
+    owner's; stages 5 to 10 are next. `examples/walker4-lock.json` is
+    rejected by geometry today and by `SIM_LINKAGE_LOCK` from stage 5.
 *   **Date:** 2026-12-18
 *   **Inputs:** [brainstorm_intake.md](02-legs/brainstorm_intake.md),
     [concepts_brief.md](02-legs/concepts_brief.md), both review reports, and the

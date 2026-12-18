@@ -24,6 +24,7 @@ dev = ["pytest>=8", "pylinkage==1.3.0"]  # pylinkage: a second solver to check m
 pythonpath = ["src"]
 markers = [
     "ldraw_library: needs pyldraw3 (the geometry extra) and the collected files in data/ldraw",
+    "needs_parts(*ids): needs these parts in the committed geometry table (a collect run adds them)",
 ]
 
 [build-system]

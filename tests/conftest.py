@@ -54,11 +54,19 @@ def _ldraw_library_skip_reason() -> str | None:
     return None
 
 
+def _missing_parts(ids: tuple[str, ...]) -> list[str]:
+    parts = table_mod.load_table(table_mod.DEFAULT_TABLE).parts
+    return sorted(set(ids) - set(parts))
+
+
 def pytest_collection_modifyitems(config, items):
     reason = _ldraw_library_skip_reason()
-    if reason is None:
-        return
-    skip = pytest.mark.skip(reason=reason)
     for item in items:
-        if "ldraw_library" in item.keywords:
-            item.add_marker(skip)
+        if reason is not None and "ldraw_library" in item.keywords:
+            item.add_marker(pytest.mark.skip(reason=reason))
+        for mark in item.iter_markers("needs_parts"):
+            missing = _missing_parts(mark.args)
+            if missing:
+                why = f"parts not in the geometry table yet: {', '.join(missing)} (run the collect)"
+                item.add_marker(pytest.mark.skip(reason=why))
+                item.warn(pytest.PytestWarning(f"{item.nodeid}: skipped, {why}"))

@@ -1,0 +1,26 @@
+{
+  "name": "walker4-lock",
+  "task": "A walker whose rocker is too short to close; the search repairs it.",
+  "kit": "45544-45560",
+  "modules": [
+    {
+      "id": "walk",
+      "module": "locomotion.walker4_crank",
+      "params": {
+        "rocker_span_studs": 6
+      },
+      "ports": {
+        "left_drive": "B",
+        "right_drive": "C"
+      }
+    },
+    {
+      "id": "eye",
+      "module": "sensor.ir_front",
+      "attach_to": "walk.front",
+      "ports": {
+        "distance": "S4"
+      }
+    }
+  ]
+}

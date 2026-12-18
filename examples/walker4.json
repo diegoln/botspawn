@@ -1,0 +1,19 @@
+{
+  "name": "walker4",
+  "task": "Walk forward on four legs and stop before hitting a wall.",
+  "kit": "45544-45560",
+  "modules": [
+    {
+      "id": "walk",
+      "module": "locomotion.walker4_crank",
+      "params": {},
+      "ports": {"left_drive": "B", "right_drive": "C"}
+    },
+    {
+      "id": "eye",
+      "module": "sensor.ir_front",
+      "attach_to": "walk.front",
+      "ports": {"distance": "S4"}
+    }
+  ]
+}
