@@ -2,8 +2,10 @@
 
 * **Author:** Elephant (Claude), for Diego
 * **Date:** 2026-12-18
-* **EGM phase:** Brainstorm, step 1 done (questions answered, spike run).
-  Waiting at the readiness gate; no Goldfish has run yet.
+* **EGM phase:** Brainstorm, steps 1 to 3 done. The owner chose "Review
+  with Goldfishes" on 2026-12-18; the review is synthesised in
+  [concepts_brief.md](concepts_brief.md), which supersedes parts of the
+  hypothesis below (stability, poses, drive train, search).
 
 This file is our addition to EGM (see [../README.md](../README.md#where-we-adapt-egm-and-why)):
 it holds the context, the anchored working hypothesis and the open questions,
