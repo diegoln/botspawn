@@ -315,3 +315,11 @@ design, and the owner can change any of it at the design review.
   270° apart and the sides 180° apart the default leg rocks at most 2.1°
   (spike README, item 4). The 40-8-40 train becomes the fallback. See
   [design_draft.md](design_draft.md).
+* **Superseded again (draft 2).** The 2.1° rock above was measured on a
+  lambda that stands on its arc, so it is void (spike README,
+  "Correction"). The owner chose an adjusted lambda ("Lambda ajustada"):
+  the leg is tilted, the foot sits on an L-shaped coupler, and the front
+  and back legs of one crankshaft sit on opposite faces of the side frame
+  with the crank arms at 0°. The default rocks 3.9° to 5.7° (spike README,
+  "Adjusted lambda on a stud lattice"). See draft 2 in
+  [design_draft.md](design_draft.md).
