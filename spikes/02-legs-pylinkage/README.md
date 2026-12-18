@@ -48,3 +48,27 @@ python lambda_leg.py
   least one stud) has the foot down only 17% of the cycle, so stride alone
   is the wrong target; duty factor and the flatness of the ground segment
   have to be in the score.
+
+## Closed form, for the draft design (2026-12-18)
+
+`closed_form.py` solves the same leg in closed form (numpy only, run with
+`python closed_form.py`) and adds a quasi-static walker: the body rests on
+the lower convex hull of the four contact points, and the tilt of that
+facet is the rock.
+
+1. **Default leg** (crank 2, ground 4, rocker 5, coupler 5, foot 5): stride
+   9.33 studs, lift 1.80, duty 0.65 within a 0.1-stud band, minimum
+   transmission angle 23.1°. (The earlier "about 70 % and 8.6 studs" used a
+   wider band.)
+2. **Crank sweep** (ground 4, rocker 5, coupler 5): cranks 1 to 3 are
+   crank-rockers (transmission 34.9°, 23.1°, 11.5°); 4 is singular; 5 and 6
+   close but as drag links; 7 and up lock.
+3. **Same-facing legs** two per side rock 12 to 20° whatever the spacing or
+   side phase, and tip at some spacings with side phase 0.
+4. **A mirrored back leg on the same crankshaft** walks the same way as the
+   front leg (both −0.045 stud per degree while down), so no gears are
+   needed between front and back. With the second crank arm turned 270° and
+   the sides 180° apart, the rock is at most 2.1°; it stays at or below 8.0°
+   for side phases within ±45°. With the arms in line (0°) it is 16.1°.
+5. The 5-stud rocker is buildable: two holes 5 apart on a 7-hole beam,
+   with the spare hole overhanging.

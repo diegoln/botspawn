@@ -299,3 +299,19 @@ did for step 1. The design will list the exact parts.
 
 Everything else in the Analysis is the Elephant's default for the draft
 design, and the owner can change any of it at the design review.
+
+## Addendum (2026-12-18, after the owner's answers)
+
+* **Owner's decisions.** Balance is a controlled rock (rest on the lowest
+  feet, tilt limited, about 8°, body off the ground). The loop-engine
+  extraction and the stagnation and repetition stops move to step 3.
+* **Correction: the 5-stud rocker is buildable.** A straight beam with more
+  holes than the span uses two holes the span apart and lets the rest
+  overhang, so a 7-hole beam gives a rocker of 5. The Analysis above was
+  wrong on this.
+* **Drive superseded.** The closed-form spike found that a mirrored back
+  leg on the same crankshaft as the front leg walks the same way, so the
+  40-8-40 gear train between front and back is not needed. With the arms
+  270° apart and the sides 180° apart the default leg rocks at most 2.1°
+  (spike README, item 4). The 40-8-40 train becomes the fallback. See
+  [design_draft.md](design_draft.md).

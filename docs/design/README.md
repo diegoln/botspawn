@@ -9,7 +9,7 @@ contracts and only specifies what its step adds.
 | Step | Folder | EGM phase | Approved doc |
 |---|---|---|---|
 | 1. Geometry | [01-geometry/](01-geometry/) | Approved 2026-12-03 after review ([consolidated review](01-geometry/consolidated_review_report.md), [resolution](01-geometry/goldfish_review_report.md)) | [01-geometry.md](01-geometry.md) |
-| 2. Legs and kinematic simulation | [02-legs/](02-legs/) | Brainstorm: Goldfish review done, two decisions for the owner ([intake](02-legs/brainstorm_intake.md), [concepts brief](02-legs/concepts_brief.md)) | not yet |
+| 2. Legs and kinematic simulation | [02-legs/](02-legs/) | Draft: written, Goldfish draft review running ([intake](02-legs/brainstorm_intake.md), [concepts brief](02-legs/concepts_brief.md), [draft](02-legs/design_draft.md)) |
 
 ## How EGM runs in this repo
 
