@@ -61,8 +61,10 @@ def write_outputs(rs, out: Path) -> list[str]:
     (out / "bom.json").write_text(
         json.dumps({"schema_version": 1, "parts": rs.total_parts()}, indent=2, sort_keys=True) + "\n"
     )
+    from botspawn.core.findings import findings_schema_version
+
     findings = {
-        "schema_version": 1,
+        "schema_version": findings_schema_version(rs.errors, rs.checks_run),
         "findings": [e.model_dump(mode="json") for e in rs.errors],
         "checks_run": [c.model_dump(mode="json") for c in rs.checks_run],
     }

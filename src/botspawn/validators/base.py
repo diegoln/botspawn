@@ -17,6 +17,7 @@ from botspawn.core.findings import (  # re-exported: imports keep working
     HoleRef,
     Location,
     Route,
+    SubCheck,
     ValidationError,
 )
 from botspawn.geometry.units import gear_center_distance_studs
@@ -33,11 +34,13 @@ from botspawn.spec import Port, RobotSpec
 
 __all__ = [
     "CheckRun",
+    "Checked",
     "HoleRef",
     "Location",
     "ResolvedSpec",
     "Route",
     "SkipCheck",
+    "SubCheck",
     "ValidationError",
     "validate",
 ]
@@ -45,7 +48,16 @@ __all__ = [
 
 class SkipCheck(Exception):
     """Raised by a validator that does not apply to this spec; recorded as
-    status `skipped` in `ResolvedSpec.checks_run`."""
+    status `skipped` in `ResolvedSpec.checks_run`, with the message as its
+    reason."""
+
+
+class Checked(BaseModel):
+    """What a validator returns when it also reports its steps (tier 1's
+    classify, solve, collide and so on). A plain list means no steps."""
+
+    findings: list[ValidationError] = Field(default_factory=list)
+    sub: list[SubCheck] = Field(default_factory=list)
 
 
 class ResolvedSpec(BaseModel):
@@ -120,7 +132,7 @@ def resolve_spec(spec: RobotSpec) -> ResolvedSpec:
 
 
 class Validator(Protocol):
-    def __call__(self, rs: ResolvedSpec) -> list[ValidationError]: ...
+    def __call__(self, rs: ResolvedSpec) -> list[ValidationError] | Checked: ...
 
 
 # --------------------------------------------------------------------------
@@ -488,8 +500,8 @@ def validate(spec: RobotSpec, validators: list[Validator] | None = None) -> Reso
         name = _check_name(v)
         try:
             found = v(rs)
-        except SkipCheck:
-            rs.checks_run.append(CheckRun(name=name, status="skipped"))
+        except SkipCheck as e:
+            rs.checks_run.append(CheckRun(name=name, status="skipped", reason=str(e) or None))
             continue
         except Exception as e:  # noqa: BLE001 - a crashing check must not stop the others
             rs.errors.append(
@@ -500,10 +512,13 @@ def validate(spec: RobotSpec, validators: list[Validator] | None = None) -> Reso
                     route="module_author",
                 )
             )
-            rs.checks_run.append(CheckRun(name=name, status="failed"))
+            rs.checks_run.append(CheckRun(name=name, status="failed", reason=f"{type(e).__name__}: {e}"))
             continue
+        sub: list[SubCheck] = []
+        if isinstance(found, Checked):
+            found, sub = found.findings, found.sub
         rs.errors.extend(found)
-        rs.checks_run.append(CheckRun(name=name, status="ran"))
+        rs.checks_run.append(CheckRun(name=name, status="ran", sub=sub))
     return rs
 
 

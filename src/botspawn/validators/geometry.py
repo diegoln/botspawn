@@ -8,7 +8,7 @@ is the validator, registered last in DEFAULT_VALIDATORS.
 from __future__ import annotations
 
 from botspawn.core.findings import Location, ValidationError
-from botspawn.geometry.checks import check_assembly
+from botspawn.geometry.checks import assembly_checks
 from botspawn.geometry.pose import IDENTITY, Pose, Rx, Rz
 from botspawn.geometry.table import GeometryTable, load_table
 from botspawn.geometry.types import (
@@ -21,7 +21,7 @@ from botspawn.geometry.types import (
     PlacedPart,
     SubModel,
 )
-from botspawn.validators.base import ResolvedSpec, SkipCheck
+from botspawn.validators.base import Checked, ResolvedSpec, SkipCheck
 
 # A spec that does not resolve or attach has no geometry worth checking.
 _SKIP_CODES = {"UNKNOWN_MODULE", "BAD_PARAMS", "DUPLICATE_INSTANCE_ID", "DESIGN_CHECK_FAILED"}
@@ -175,16 +175,18 @@ def _should_skip(rs: ResolvedSpec) -> bool:
     return any(e.code in _SKIP_CODES or e.code.startswith(_SKIP_PREFIXES) for e in rs.errors)
 
 
-def check_geometry(rs: ResolvedSpec) -> list[ValidationError]:
-    """Assemble the robot and run check_assembly; a warning per unplaced instance."""
+def check_geometry(rs: ResolvedSpec) -> Checked:
+    """Assemble the robot and run the assembly checks; a warning per
+    unplaced instance. Lists the stance step as skipped for a robot
+    without wheels."""
     if _should_skip(rs):
         raise SkipCheck("the spec does not resolve or attach")
     any_placed = any(r.placed is not None for r in rs.resolved.values())
     table = load_table() if any_placed else None
     asm, errors = _assemble(rs, table)
     rs.assembly = asm
-    found = check_assembly(asm, table) if table is not None and asm.parts else []
-    return found + errors
+    found, sub = assembly_checks(asm, table) if table is not None and asm.parts else ([], [])
+    return Checked(findings=found + errors, sub=sub)
 
 
 __all__ = ["assemble", "attach_pose", "check_geometry"]

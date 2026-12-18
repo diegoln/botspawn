@@ -9,7 +9,7 @@
     (commit 8959f3d) was reviewed by four Goldfish
     ([02-legs/draft2_review_report.md](02-legs/draft2_review_report.md)), and
     draft 3 (commit f870a7e) applied every fix. Implementation: stages 0,
-    1 and 4 are done; stage 2 (the collect run for the new parts) is the
+    1, 4 and 5 are done; stage 2 (the collect run for the new parts) is the
     owner's; stages 5 to 10 are next. `examples/walker4-lock.json` is
     rejected by geometry today and by `SIM_LINKAGE_LOCK` from stage 5.
 *   **Date:** 2026-12-18
@@ -874,10 +874,16 @@ Schema additions, optional with defaults so step-1 lines load:
 ### `CheckRun` and applicable checks
 
 `CheckRun` gains `reason: str | None` and `sub: list[SubCheck]` (`name`,
-`status` in `ran`, `failed`, `skipped`, `reason`). `validators/base.py`
-fills `sub` only for tier 1's `CheckRun`; geometry's `CheckRun` is
-unchanged. `_check_stance` (`GEOM_STANCE`) returns a skip with `reason`
-`no wheels` for a walker; tier 1's rest check replaces it.
+`status` in `ran`, `failed`, `skipped`, `reason`). A validator reports
+steps by returning `Checked(findings, sub)` instead of a list;
+`validators/base.py` copies `sub` into its `CheckRun`, and records a
+`SkipCheck`'s message or a crash's exception as `reason`. Tier 1 lists its
+six steps. Geometry's `CheckRun` is unchanged for a robot on wheels; for
+one without wheels it lists one step, `stance`, skipped with `reason`
+`no wheels`, and `GEOM_STANCE` does not run. Tier 1's rest step replaces
+it. (Implemented in stage 5; the new fields share one rule, `_Lean` in
+`core/findings.py`, that leaves them out of every dump, the trace
+included, while they hold their defaults.)
 
 ### Byte identity
 
@@ -893,7 +899,8 @@ pins:
     `schema_version: 1`; it writes `schema_version: 2` when any is set.
 
 The exact-dict asserts in `tests/test_assemble.py` (lines 120, 189) and
-`tests/test_placed_modules.py` (line 71) are updated for the new fields.
+`tests/test_placed_modules.py` (line 71) now compare name and status
+only, since a skipped check carries its reason.
 
 ### The search (`loop/search.py`)
 

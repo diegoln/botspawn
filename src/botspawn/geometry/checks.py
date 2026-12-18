@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from itertools import combinations
 
-from botspawn.core.findings import HoleRef, Location, ValidationError
+from botspawn.core.findings import HoleRef, Location, SubCheck, ValidationError
 from botspawn.geometry.obb import OVERLAP_TOL_LDU, overlap, world_aabb
 from botspawn.geometry.pose import AnyFrame, is_exact, parallel
 from botspawn.geometry.table import GeometryTable
@@ -464,14 +464,24 @@ def stance_tilt_deg(assembly: Assembly, table: GeometryTable) -> float | None:
     return math.degrees(math.acos(min(1.0, abs(n[1]) / math.sqrt(_dot(n, n)))))
 
 
+def _stands_on_wheels(ctx: _Ctx) -> bool:
+    wheels = [p for p in ctx.assembly.parts if p.ldraw_id in GROUND_WHEELS]
+    casters = [p for p in ctx.assembly.parts if p.ldraw_id in GROUND_CASTERS]
+    return len(wheels) >= 2 and bool(casters)
+
+
+def assembly_checks(assembly: Assembly, table: GeometryTable) -> tuple[list[ValidationError], list[SubCheck]]:
+    """The geometry checks in order (data, joints, collisions, gear meshes,
+    stance), and the steps they skipped. Stance is skipped for a robot
+    without wheels; tier 1's rest step checks a walker instead."""
+    ctx = _Ctx(assembly, table)
+    found = _check_data(ctx) + _check_joints(ctx) + _check_collisions(ctx) + _check_gears(ctx)
+    if not _stands_on_wheels(ctx):
+        return found, [SubCheck(name="stance", status="skipped", reason="no wheels")]
+    return found + _check_stance(ctx), []
+
+
 def check_assembly(assembly: Assembly, table: GeometryTable) -> list[ValidationError]:
     """Run the geometry checks in order: data, joints, collisions, gear
     meshes, stance."""
-    ctx = _Ctx(assembly, table)
-    return (
-        _check_data(ctx)
-        + _check_joints(ctx)
-        + _check_collisions(ctx)
-        + _check_gears(ctx)
-        + _check_stance(ctx)
-    )
+    return assembly_checks(assembly, table)[0]

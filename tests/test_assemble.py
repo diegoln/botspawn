@@ -117,7 +117,7 @@ def geom(rs):
 def test_arm_on_top_assembles_cleanly(modules):
     rs = validate(_spec(("base", "test.base", None), ("arm", "test.arm", "base.top")))
     assert geom(rs) == []
-    assert {"name": "check_geometry", "status": "ran"} in [c.model_dump() for c in rs.checks_run]
+    assert ("check_geometry", "ran") in [(c.name, c.status) for c in rs.checks_run]
     asm = rs.assembly
     assert asm.instances["arm"].pose.pos == (0, 0, L(20))  # the arm sits on the base's +Z face
     assert asm.instances["arm"].pose.rot == Pose().rot
@@ -186,7 +186,7 @@ def test_place_that_raises_is_a_module_bug_and_skips_geometry(modules):
     assert len(dcf) == 1 and "bad pin" in dcf[0].message
     assert dcf[0].hint == "Module bug in test.boom: fix place()."
     assert "arm" in rs.resolved  # the other checks still see the module
-    assert {"name": "check_geometry", "status": "skipped"} in [c.model_dump() for c in rs.checks_run]
+    assert ("check_geometry", "skipped") in [(c.name, c.status) for c in rs.checks_run]
 
 
 def test_socket_names_must_match_the_module(modules):

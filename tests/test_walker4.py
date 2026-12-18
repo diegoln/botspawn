@@ -372,7 +372,7 @@ def test_the_ir_sensor_attaches_to_the_front_socket(walker_table):
     )
     rs = validate(spec)
     assert [e for e in rs.errors if e.code.startswith("GEOM_")] == []
-    assert {"name": "check_geometry", "status": "ran"} in [c.model_dump() for c in rs.checks_run]
+    assert ("check_geometry", "ran") in [(c.name, c.status) for c in rs.checks_run]
     eye = [p for p in rs.assembly.parts if p.id.startswith("eye/")]
     assert eye and all(_x(rs.assembly, p) > 0 for p in eye)  # on the right, in front of the brick
 

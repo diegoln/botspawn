@@ -68,7 +68,7 @@ def test_ir_sensor_on_a_drive_base_socket(socket):
     rs = validate(spec)
     geom = [e for e in rs.errors if e.code.startswith("GEOM_")]
     assert geom == []
-    assert {"name": "check_geometry", "status": "ran"} in [c.model_dump() for c in rs.checks_run]
+    assert ("check_geometry", "ran") in [(c.name, c.status) for c in rs.checks_run]
 
 
 def test_wheels_are_written_as_hub_and_tyre():
