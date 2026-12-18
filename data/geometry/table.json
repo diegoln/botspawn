@@ -1,10 +1,10 @@
 {
  "schema_version": 1,
  "inputs": {
-  "manifest_sha256": "3ceed7cef555a62f6b9d5b3865097bee5bbe1c8369959880e4ae2dd664da9475",
+  "manifest_sha256": "bd9b64bd5ec785b0a304b9e954ae6196e769ac5d528f2cf20968c82e26fd3691",
   "ev3_overrides_sha256": "3c845767f221ecb5db8a9dbc11202f31567ed469fab32e24efa83a2404aff405",
   "box_splits_sha256": "e1fb290f657ccc6f769c7b289694cceaa5c0d381010eb7535bae43fe3825e423",
-  "lock_sha256": "45e3362f02107cef95eb7a13a4cc2684a8198669bef9a1d00269e55301308beb",
+  "lock_sha256": "4a7bfe47e2d215927eb2c3a763cd00eebf7c146225e7abf91d215dfeb1e30431",
   "pyldraw3": "1.7.0"
  },
  "example": {
@@ -123,6 +123,166 @@
       99,
       12,
       12
+     ]
+    }
+   ],
+   "anchor": 1
+  },
+  "32123b": {
+   "ldraw_id": "32123b",
+   "connectors": [
+    {
+     "kind": "axle_hole",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 20,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -18,
+      -18,
+      -10
+     ],
+     "max": [
+      18,
+      18,
+      10
+     ]
+    }
+   ],
+   "anchor": 1
+  },
+  "32140": {
+   "ldraw_id": "32140",
+   "connectors": [
+    {
+     "kind": "pin_hole",
+     "pos": [
+      0,
+      0,
+      40
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      0,
+      0,
+      80
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      0,
+      0,
+      120
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      40,
+      0,
+      120
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "axle_hole",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -18,
+      -20,
+      -18
+     ],
+     "max": [
+      58,
+      20,
+      138
      ]
     }
    ],
@@ -816,6 +976,86 @@
     ]
    }
   },
+  "32523": {
+   "ldraw_id": "32523",
+   "connectors": [
+    {
+     "kind": "pin_hole",
+     "pos": [
+      0,
+      0,
+      -40
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      0,
+      0,
+      40
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -18,
+      -20,
+      -58
+     ],
+     "max": [
+      18,
+      20,
+      58
+     ]
+    }
+   ],
+   "anchor": 1
+  },
   "32524": {
    "ldraw_id": "32524",
    "connectors": [
@@ -1388,6 +1628,554 @@
    ],
    "anchor": 1
   },
+  "3648b": {
+   "ldraw_id": "3648b",
+   "connectors": [
+    {
+     "kind": "pin_hole",
+     "pos": [
+      -20,
+      -20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      -20,
+      20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      20,
+      -20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      20,
+      20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "axle_hole",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -65,
+      -65,
+      -20
+     ],
+     "max": [
+      65,
+      65,
+      20
+     ]
+    }
+   ],
+   "anchor": 1,
+   "gear": {
+    "teeth": 24,
+    "kind": "spur",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  "3649": {
+   "ldraw_id": "3649",
+   "connectors": [
+    {
+     "kind": "pin_hole",
+     "pos": [
+      -60,
+      -20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      -60,
+      20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      -20,
+      -60,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      -20,
+      -20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      -20,
+      20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      -20,
+      60,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      20,
+      -60,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      20,
+      -20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      20,
+      20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      20,
+      60,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      60,
+      -20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      60,
+      20,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "axle_hole",
+     "pos": [
+      -40,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "axle_hole",
+     "pos": [
+      0,
+      -40,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "axle_hole",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "axle_hole",
+     "pos": [
+      0,
+      40,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    },
+    {
+     "kind": "axle_hole",
+     "pos": [
+      40,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 32,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -105,
+      -105,
+      -20
+     ],
+     "max": [
+      105,
+      105,
+      20
+     ]
+    }
+   ],
+   "anchor": 1,
+   "gear": {
+    "teeth": 40,
+    "kind": "spur",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  "3706": {
+   "ldraw_id": "3706",
+   "connectors": [
+    {
+     "kind": "axle",
+     "pos": [
+      -120,
+      0,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ],
+     "x": [
+      0,
+      1,
+      0
+     ],
+     "length": 240,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -119,
+      -12,
+      -12
+     ],
+     "max": [
+      119,
+      12,
+      12
+     ]
+    }
+   ],
+   "anchor": 1
+  },
   "3713": {
    "ldraw_id": "3713",
    "connectors": [
@@ -1423,6 +2211,86 @@
       18,
       18,
       20
+     ]
+    }
+   ],
+   "anchor": 1
+  },
+  "3737": {
+   "ldraw_id": "3737",
+   "connectors": [
+    {
+     "kind": "axle",
+     "pos": [
+      -200,
+      0,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ],
+     "x": [
+      0,
+      1,
+      0
+     ],
+     "length": 400,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -199,
+      -12,
+      -12
+     ],
+     "max": [
+      199,
+      12,
+      12
+     ]
+    }
+   ],
+   "anchor": 1
+  },
+  "3749": {
+   "ldraw_id": "3749",
+   "connectors": [
+    {
+     "kind": "axle",
+     "pos": [
+      -40,
+      0,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ],
+     "x": [
+      0,
+      1,
+      0
+     ],
+     "length": 80,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -40,
+      -16,
+      -16
+     ],
+     "max": [
+      39,
+      16,
+      16
      ]
     }
    ],
@@ -1908,6 +2776,126 @@
    ],
    "anchor": 1
   },
+  "44294": {
+   "ldraw_id": "44294",
+   "connectors": [
+    {
+     "kind": "axle",
+     "pos": [
+      -140,
+      0,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ],
+     "x": [
+      0,
+      1,
+      0
+     ],
+     "length": 280,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -139,
+      -12,
+      -12
+     ],
+     "max": [
+      139,
+      12,
+      12
+     ]
+    }
+   ],
+   "anchor": 1
+  },
+  "4519": {
+   "ldraw_id": "4519",
+   "connectors": [
+    {
+     "kind": "axle",
+     "pos": [
+      -60,
+      0,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ],
+     "x": [
+      0,
+      1,
+      0
+     ],
+     "length": 120,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -59,
+      -12,
+      -12
+     ],
+     "max": [
+      59,
+      12,
+      12
+     ]
+    }
+   ],
+   "anchor": 1
+  },
+  "55013": {
+   "ldraw_id": "55013",
+   "connectors": [
+    {
+     "kind": "axle",
+     "pos": [
+      -160,
+      0,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ],
+     "x": [
+      0,
+      1,
+      0
+     ],
+     "length": 320,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -159,
+      -16,
+      -16
+     ],
+     "max": [
+      160,
+      16,
+      16
+     ]
+    }
+   ],
+   "anchor": 1
+  },
   "56145c02": {
    "ldraw_id": "56145c02",
    "connectors": [
@@ -1948,6 +2936,126 @@
    ],
    "anchor": 1
   },
+  "60484": {
+   "ldraw_id": "60484",
+   "connectors": [
+    {
+     "kind": "pin_hole",
+     "pos": [
+      -40,
+      0,
+      80
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      0,
+      0,
+      40
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      0,
+      0,
+      80
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    },
+    {
+     "kind": "pin_hole",
+     "pos": [
+      40,
+      0,
+      80
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 40,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -58,
+      -20,
+      -18
+     ],
+     "max": [
+      58,
+      20,
+      98
+     ]
+    }
+   ],
+   "anchor": 1
+  },
   "6558": {
    "ldraw_id": "6558",
    "connectors": [
@@ -1983,6 +3091,86 @@
       60,
       16,
       17
+     ]
+    }
+   ],
+   "anchor": 1
+  },
+  "6632": {
+   "ldraw_id": "6632",
+   "connectors": [
+    {
+     "kind": "pin_hole",
+     "pos": [
+      0,
+      0,
+      40
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 20,
+     "source": "shadow"
+    },
+    {
+     "kind": "axle_hole",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 20,
+     "source": "shadow"
+    },
+    {
+     "kind": "axle_hole",
+     "pos": [
+      0,
+      0,
+      80
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 20,
+     "source": "shadow"
+    }
+   ],
+   "boxes": [
+    {
+     "min": [
+      -18,
+      -10,
+      -18
+     ],
+     "max": [
+      18,
+      10,
+      98
      ]
     }
    ],
