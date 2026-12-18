@@ -72,3 +72,57 @@ facet is the rock.
    for side phases within ±45°. With the arms in line (0°) it is 16.1°.
 5. The 5-stud rocker is buildable: two holes 5 apart on a 7-hole beam,
    with the spare hole overhanging.
+
+## Correction: the closed-form leg stood on its arc (2026-12-18)
+
+The draft review found that the "Closed form" numbers above are for a leg
+upside down. With the body above the leg, the lowest part of the foot path
+is the arc, not the flat segment: duty 0.047, stride 2.67. The 2.1° rock,
+the 9.33 stride and the 0.65 duty in that section are void. The scripts in
+`review/` show that no straight-coupler crank-rocker stands on its flat
+segment at any frame tilt.
+
+## Adjusted lambda on a stud lattice (2026-12-18)
+
+`lattice/` replaces the closed-form leg. Run each script with numpy only,
+in this order: `lattice.py`, `lattice2.py` (writes the candidate pickles),
+then `rock2.py`, `pick.py`, `coupler.py`.
+
+- Crank pivot at (0, 0); the rocker pivot at an integer lattice point
+  (dx, dy) in the leg plane, world y up, so both pivots are frame holes.
+- The foot is a point off the coupler line, B + a·u + b·n, at the corner of
+  an L-shaped coupler. Every hole of that coupler must stay at or above the
+  foot's stance height at every angle (`lattice2.py`).
+- Gates: duty ≥ 0.4 within a 0.1-stud band, stride ≥ 4, lift ≥ 1,
+  transmission angle ≥ 20°, the lowest pivot or knee ≥ 3 studs above the
+  contact.
+- Walker: the front leg on the outer face of the side frame, a mirrored
+  back leg on the same crankshaft on the inner face, the two sides 180°
+  apart. Rest is the lower-facet tilt with the centre of mass inside.
+
+Results:
+
+1. 9 legs pass `lattice2.py`. All have the rocker pivot above and behind the
+   crank (dx −3 to −5, dy 6 to 8).
+2. **Crank-arm offset 0** (the back leg's crank arm in line with the
+   front's) gives the least rock, about 5.5°, and it barely moves with side
+   phase (±30°) or the centre of mass (±1 stud fore and aft). Offsets 90,
+   180 and 270 rock 9 to 30°.
+3. **Default leg**: crank 2, rocker pivot (−4, 8), rocker 10, coupler B to
+   C 4, foot at a = 5, b = 3. Stride 4.27, duty 0.51, lift 1.25, minimum
+   transmission angle 32°, rock 5.5° (4.8° at track 18/10, 6.5° at 14/6).
+   The front and the mirrored back leg both move backwards while down
+   (+0.029 stud per degree), so they walk the same way.
+4. **Default parts**, all from the kit: crank 6632 (3-hole thin, axle holes),
+   rocker 32525 (11 holes, span 10, no spare hole), coupler a 32524 (7
+   holes, holes −1 to 5 along B to C) with a 32140 L 2×4 stacked on its
+   last two holes, its 4-hole arm carrying the foot. The lowest other hole
+   of that compound stays 0.88 stud above the foot's stance height
+   (`coupler.py`).
+5. Alternatives: (2, −4, 8, 9, 4, a 4, b 4) has a 47° transmission angle and
+   5.4° rock, but needs a rocker with a spare hole; (2, −4, 8, 10, 4, a 5,
+   b 4) lifts 1.87 but rocks 8.5 to 8.9°, over the 8° limit.
+
+Not shown: layers and connectors in LDU, collisions between the overhanging
+holes and the crank, the drive gears, and the body. Those are for the
+design and tier 1.
