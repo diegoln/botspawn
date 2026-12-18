@@ -32,7 +32,7 @@ def test_override_files_load_with_their_example_records():
     assert ev3.example.connectors[0].source == "override"
     assert all(c.source == "override" for r in ev3.parts.values() for c in r.connectors)
     boxes = load_box_splits()
-    assert boxes.example.planes
+    assert len(boxes.example.regions) >= 2
 
 
 def test_lock_lists_every_part_the_test_table_has():

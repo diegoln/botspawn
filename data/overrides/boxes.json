@@ -1,16 +1,142 @@
 {
  "schema_version": 1,
- "_comment": "Split planes that cut a part's bounding box into 2 to 4 boxes (half-LDU, part frame). Filled in stage 4 for the large motor, the brick and L-beams.",
+ "_comment": "Regions that split a part into 2 to 4 boxes (half-LDU, part frame; a null bound is open). Each box is the bounding box of the part's triangles clipped to its region; the regions must cover every vertex.",
  "example": {
   "ldraw_id": "EXAMPLE",
-  "planes": [
+  "regions": [
    {
-    "axis": "x",
-    "at": 0
+    "min": [
+     null,
+     null,
+     0
+    ]
+   },
+   {
+    "max": [
+     null,
+     null,
+     0
+    ]
    }
   ],
-  "drop": [],
   "note": "schema example, not a part"
  },
- "parts": {}
+ "parts": {
+  "95658": {
+   "ldraw_id": "95658",
+   "regions": [
+    {
+     "min": [
+      null,
+      null,
+      -200
+     ],
+     "max": [
+      null,
+      -100,
+      null
+     ]
+    },
+    {
+     "min": [
+      null,
+      -100,
+      -200
+     ]
+    },
+    {
+     "max": [
+      null,
+      -24,
+      -200
+     ]
+    },
+    {
+     "min": [
+      null,
+      -24,
+      null
+     ],
+     "max": [
+      null,
+      null,
+      -200
+     ]
+    }
+   ],
+   "note": "Large motor: the fin above the hub, the low front by the hub, the tall rear body, the low rear part. Splits at z = -50 LDU and y = -50 / -12 LDU."
+  },
+  "95654": {
+   "ldraw_id": "95654",
+   "regions": [
+    {
+     "max": [
+      null,
+      null,
+      -60
+     ]
+    },
+    {
+     "min": [
+      null,
+      null,
+      -60
+     ],
+     "max": [
+      null,
+      -24,
+      null
+     ]
+    },
+    {
+     "min": [
+      null,
+      -24,
+      -60
+     ]
+    }
+   ],
+   "note": "IR sensor: the wide eye housing (z <= -30 LDU), the narrower back above y = -12 LDU, and the 1-stud tab with the holes under it."
+  },
+  "92911": {
+   "ldraw_id": "92911",
+   "regions": [
+    {
+     "max": [
+      null,
+      null,
+      60
+     ]
+    },
+    {
+     "min": [
+      null,
+      null,
+      60
+     ]
+    }
+   ],
+   "note": "Caster socket: the cup (z <= 30 LDU) and the thinner arm with the pin holes."
+  },
+  "32526": {
+   "ldraw_id": "32526",
+   "regions": [
+    {
+     "max": [
+      20,
+      null,
+      null
+     ]
+    },
+    {
+     "min": [
+      20,
+      null,
+      null
+     ]
+    }
+   ],
+   "note": "L-beam 3x5: the 5-hole arm along z and the short arm along x."
+  }
+ }
 }

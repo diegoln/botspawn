@@ -105,3 +105,77 @@ def test_pyldraw3_reads_a_partial_shadow_tree(tmp_path):
     assert not result.diagnostics
     assert [f.kind for f in result.features] == ["pin_hole"] * 7
     assert sorted(f.position.x for f in result.features) == [-60, -40, -20, 0, 20, 40, 60]
+
+
+# ---------------------------------------------------------------- extract
+# These read the committed library through pyldraw3.
+@pytest.mark.ldraw_library
+def test_extract_reproduces_the_committed_table_byte_for_byte():
+    assert xg._dump(xg.build_table()) == xg.TABLE.read_text()
+
+
+@pytest.mark.ldraw_library
+def test_real_beam_holes_are_numbered_end_to_end():
+    from botspawn.geometry.table import load_table
+
+    beam = load_table(xg.TABLE).parts["32524"]
+    assert [c.kind for c in beam.connectors] == ["pin_hole"] * 7
+    assert [c.pos[2] for c in beam.connectors] == [-120 + 40 * i for i in range(7)]  # 20 LDU apart
+
+
+@pytest.mark.ldraw_library
+def test_pins_lose_their_coaxial_hole_and_halves():
+    from botspawn.geometry.table import load_table
+
+    pin = load_table(xg.TABLE).parts["2780"]
+    assert [(c.kind, c.pos, c.length) for c in pin.connectors] == [("pin", (-40, 0, 0), 80)]
+
+
+def _overrides_copy(tmp_path: Path) -> Path:
+    import shutil
+
+    d = tmp_path / "overrides"
+    shutil.copytree(xg.OVERRIDES, d)
+    return d
+
+
+@pytest.mark.ldraw_library
+def test_an_override_hole_off_every_primitive_is_refused(tmp_path):
+    d = _overrides_copy(tmp_path)
+    ev3 = json.loads((d / "ev3.json").read_text())
+    ev3["parts"]["32524"] = {"ldraw_id": "32524", "connectors": [
+        {"kind": "pin_hole", "pos": [0, 0, 20], "z": [0, 1, 0], "x": [1, 0, 0], "length": 40, "source": "override"}]}
+    (d / "ev3.json").write_text(json.dumps(ev3))
+    with pytest.raises(xg.ExtractError, match=r"32524: override pin_hole at \(0, 0, 20\)"):
+        xg.build_table(overrides_dir=d)
+
+
+@pytest.mark.ldraw_library
+def test_box_regions_must_cover_every_vertex(tmp_path):
+    d = _overrides_copy(tmp_path)
+    boxes = json.loads((d / "boxes.json").read_text())
+    boxes["parts"]["32524"] = {"ldraw_id": "32524", "regions": [{"max": [None, None, -100]}, {"min": [None, None, 100]}]}
+    (d / "boxes.json").write_text(json.dumps(boxes))
+    with pytest.raises(xg.ExtractError, match="32524: vertex .* is in none of the regions"):
+        xg.build_table(overrides_dir=d)
+
+
+@pytest.mark.ldraw_library
+@pytest.mark.parametrize("distance_ldu, ok", [(60, True), (30, False)])
+def test_kit_gears_mesh_three_studs_apart_on_the_real_table(distance_ldu, ok):
+    from botspawn.geometry.checks import check_assembly
+    from botspawn.geometry.pose import Pose
+    from botspawn.geometry.table import load_table
+    from botspawn.geometry.types import (
+        Assembly,
+        GearMesh,
+        InstancePlacement,
+        PlacedPart,
+    )
+
+    parts = [PlacedPart(id="m/g12", ldraw_id="32270", pose=Pose(pos=(0, 0, 0))),
+             PlacedPart(id="m/g36", ldraw_id="32498", pose=Pose(pos=(distance_ldu * 2, 0, 0)))]
+    a = Assembly(parts=parts, joints=[], gear_meshes=[GearMesh(a="m/g12", b="m/g36")], contacts=[],
+                 instances={"m": InstancePlacement(module_type="test.m", pose=Pose())})
+    found = [f for f in check_assembly(a, load_table(xg.TABLE)) if f.code == "GEOM_GEAR_MESH"]
+    assert (found == []) is ok

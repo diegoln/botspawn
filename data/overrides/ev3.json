@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "_comment": "Connectors for parts without LDCad shadow data (EV3 brick, motors, sensors, wheel, caster). Half-LDU, part frame. Filled in stage 4 from the collected library files; the extractor checks every hole against an official hole primitive within 0.5 LDU.",
+ "_comment": "Connectors the LDCad shadow library does not give (half-LDU, part frame), added after the shadow connectors. The extractor checks every hole against an official primitive or shadow feature within 0.5 LDU.",
  "example": {
   "ldraw_id": "EXAMPLE",
   "connectors": [
@@ -27,5 +27,58 @@
   ],
   "note": "schema example, not a part"
  },
- "parts": {}
+ "parts": {
+  "32474": {
+   "ldraw_id": "32474",
+   "connectors": [
+    {
+     "kind": "ball",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 0,
+     "source": "override"
+    }
+   ],
+   "note": "The ball's centre, at the part origin (its triangles span 12.8 LDU around it)."
+  },
+  "92911": {
+   "ldraw_id": "92911",
+   "connectors": [
+    {
+     "kind": "ball_socket",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "z": [
+      0,
+      0,
+      1
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "length": 0,
+     "source": "override"
+    }
+   ],
+   "note": "The socket's centre, at the part origin, where LDCad's generic ball snap sits; the cup opens toward -z."
+  }
+ }
 }

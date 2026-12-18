@@ -89,22 +89,32 @@ class OverrideFile(BaseModel):
     parts: dict[str, OverrideRecord] = Field(default_factory=dict)
 
 
-class SplitPlane(BaseModel):
+class Region(BaseModel):
+    """An axis-aligned region of a part's frame (half-LDU). A missing bound is
+    open: `min: [null, null, 0]` is everything with z >= 0."""
+
     model_config = ConfigDict(extra="forbid")
 
-    axis: Literal["x", "y", "z"]
-    at: int  # half-LDU in the part's frame
+    min: tuple[int | None, int | None, int | None] = (None, None, None)
+    max: tuple[int | None, int | None, int | None] = (None, None, None)
+
+    def contains(self, p: tuple[float, float, float], slack: float = 0.0) -> bool:
+        return all(
+            (lo is None or v >= lo - slack) and (hi is None or v <= hi + slack)
+            for v, lo, hi in zip(p, self.min, self.max)
+        )
 
 
 class BoxSplit(BaseModel):
-    """Planes that cut a part's bounding box into 2 to 4 boxes; `drop` lists
-    the indexes (in cut order) of pieces that are empty space."""
+    """Two to four regions of a part's frame. Each becomes one box: the
+    bounding box of the part's triangles clipped to the region. Together the
+    regions must cover every vertex, so no solid is lost; the space they
+    leave out is the part's empty corners."""
 
     model_config = ConfigDict(extra="forbid")
 
     ldraw_id: str
-    planes: list[SplitPlane] = Field(min_length=1, max_length=3)
-    drop: list[int] = Field(default_factory=list)
+    regions: list[Region] = Field(min_length=2, max_length=4)
     note: str = ""
 
 
