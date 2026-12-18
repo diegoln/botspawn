@@ -9,26 +9,25 @@
  "shadow": {
   "commit": "9b1131fb1991f8c0bfc072325e4e12f6271aba35"
  },
- "parts": [
-  "2780",
-  "32073",
-  "32270",
-  "32278",
-  "32316",
-  "32474",
-  "32498",
-  "32524",
-  "32525",
-  "32526",
-  "3713",
-  "40490",
-  "41239",
-  "56145c02",
-  "6558",
-  "92911",
-  "95646c01",
-  "95654",
-  "95658",
-  "99948"
- ]
+ "parts": {
+  "95646c01": "EV3 brick (drive base)",
+  "95658": "EV3 large motor (drive base)",
+  "56145c02": "wheel 43.2 x 22 with tyre (drive base)",
+  "32474": "caster ball (drive base)",
+  "92911": "caster ball socket (drive base)",
+  "32526": "L-beam 3x5 (drive base)",
+  "6558": "3L pin (drive base)",
+  "32073": "5L axle (drive base)",
+  "3713": "bush (drive base)",
+  "95654": "EV3 IR sensor (sensor.ir_front)",
+  "32316": "5-hole beam (sensor.ir_front)",
+  "2780": "pin (drive base, sensor.ir_front)",
+  "32524": "7-hole beam (drive base)",
+  "40490": "9-hole beam (axle_track_studs, provisional)",
+  "32525": "11-hole beam (axle_track_studs, provisional)",
+  "41239": "13-hole beam (drive base, axle_track_studs)",
+  "32278": "15-hole beam (axle_track_studs, provisional)",
+  "32270": "12-tooth double-bevel gear (gear test)",
+  "32498": "36-tooth double-bevel gear (gear test)"
+ }
 }
