@@ -18,6 +18,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from botspawn.geometry.types import SubModel
+from botspawn.model.mechanism import MechanismFragment
 
 
 class DeviceKind(str, Enum):
@@ -130,6 +131,10 @@ class Module:
     tags: list[str] = field(default_factory=list)
     renamed_params: dict[str, str] = field(default_factory=dict)  # old name -> new name
     place: Callable[[dict[str, Any]], SubModel] | None = None  # where the parts sit
+    # Modules with moving parts (step 2): the legs and crankshafts tier 1
+    # moves, and the parameters the search may change.
+    mechanism: Callable[[dict[str, Any]], MechanismFragment] | None = None
+    search_space: Callable[[dict[str, Any]], Any] | None = None
 
     def resolve_with_defaults(self, params: dict[str, Any]) -> ResolvedModule:
         merged = {p.name: p.default for p in self.info.params if p.default is not None}

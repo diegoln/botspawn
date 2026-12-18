@@ -13,6 +13,28 @@ FIXTURES = Path(__file__).parent / "fixtures"
 TEST_TABLE = FIXTURES / "test_table.json"
 
 
+@pytest.fixture(scope="session")
+def _walker_table_path(tmp_path_factory) -> Path:
+    from tests.hand_parts import HAND_PARTS
+
+    t = table_mod.load_table(table_mod.DEFAULT_TABLE)
+    merged = t.model_copy(update={"parts": {**t.parts, **{k: v for k, v in HAND_PARTS.items() if k not in t.parts}}})
+    path = tmp_path_factory.mktemp("walker") / "table.json"
+    path.write_text(merged.model_dump_json())
+    return path
+
+
+@pytest.fixture
+def walker_table(_walker_table_path):
+    """The committed table plus hand records for the walker's parts that are
+    not collected yet (tests/hand_parts.py); collected records win."""
+    table_mod.use_table(_walker_table_path)
+    try:
+        yield table_mod.load_table()
+    finally:
+        table_mod.use_table(None)
+
+
 @pytest.fixture
 def test_table():
     table_mod.use_table(TEST_TABLE)

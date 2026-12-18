@@ -19,11 +19,14 @@
     {"ldraw_id": "32278", "name": "Technic Beam 15", "kind": "beam", "length": 15, "holes": 15},
     {"ldraw_id": "32526", "name": "Technic Beam 3x5 L-shape", "kind": "beam_angled", "holes": 7},
     {"ldraw_id": "32140", "name": "Technic Beam 2x4 L-shape", "kind": "beam_angled", "holes": 5},
+    {"ldraw_id": "6632", "name": "Technic Liftarm Thin 1 x 3", "kind": "beam", "length": 3, "holes": 3},
+    {"ldraw_id": "60484", "name": "Technic Beam 3 x 3 T-Shape", "kind": "beam_angled", "holes": 5},
 
     {"ldraw_id": "2780", "name": "Technic Pin with Friction", "kind": "pin", "length": 2},
     {"ldraw_id": "6558", "name": "Technic Pin Long with Friction", "kind": "pin", "length": 3},
     {"ldraw_id": "3673", "name": "Technic Pin (frictionless)", "kind": "pin", "length": 2},
     {"ldraw_id": "43093", "name": "Technic Axle Pin with Friction", "kind": "axle_pin", "length": 2},
+    {"ldraw_id": "3749", "name": "Technic Axle Pin without Friction", "kind": "axle_pin", "length": 2},
     {"ldraw_id": "32054", "name": "Technic Pin Long with Stop Bush", "kind": "pin", "length": 3},
 
     {"ldraw_id": "32062", "name": "Technic Axle 2 Notched", "kind": "axle", "length": 2},
@@ -33,6 +36,8 @@
     {"ldraw_id": "3706", "name": "Technic Axle 6", "kind": "axle", "length": 6},
     {"ldraw_id": "44294", "name": "Technic Axle 7", "kind": "axle", "length": 7},
     {"ldraw_id": "3707", "name": "Technic Axle 8", "kind": "axle", "length": 8},
+    {"ldraw_id": "55013", "name": "Technic Axle 8 with Stop", "kind": "axle", "length": 8},
+    {"ldraw_id": "3737", "name": "Technic Axle 10", "kind": "axle", "length": 10},
 
     {"ldraw_id": "6536", "name": "Technic Axle and Pin Connector Perpendicular", "kind": "connector", "holes": 1},
     {"ldraw_id": "32039", "name": "Technic Axle Connector with Axle Hole", "kind": "connector"},
@@ -46,6 +51,8 @@
     {"ldraw_id": "32270", "name": "Technic Gear 12 Tooth Double Bevel", "kind": "gear", "teeth": 12},
     {"ldraw_id": "32269", "name": "Technic Gear 20 Tooth Double Bevel", "kind": "gear", "teeth": 20},
     {"ldraw_id": "3648", "name": "Technic Gear 24 Tooth", "kind": "gear", "teeth": 24},
+    {"ldraw_id": "3648b", "name": "Technic Gear 24 Tooth with Single Axle Hole", "kind": "gear", "teeth": 24},
+    {"ldraw_id": "3649", "name": "Technic Gear 40 Tooth", "kind": "gear", "teeth": 40},
     {"ldraw_id": "32498", "name": "Technic Gear 36 Tooth Double Bevel", "kind": "gear", "teeth": 36},
     {"ldraw_id": "4716", "name": "Technic Worm Gear", "kind": "gear_worm", "teeth": 1},
 

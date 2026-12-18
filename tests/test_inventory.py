@@ -14,7 +14,7 @@ def _used_parts() -> set[str]:
     return used
 
 
-def test_every_part_a_module_uses_is_in_the_catalog():
+def test_every_part_a_module_uses_is_in_the_catalog(walker_table):
     catalog = load_catalog()
     assert sorted(p for p in _used_parts() if p not in catalog) == []
 
@@ -34,7 +34,7 @@ def test_load_inventory_accepts_parts_the_catalog_lacks(tmp_path, monkeypatch):
         load_inventory.cache_clear()
 
 
-def test_every_part_a_module_uses_is_in_the_kit():
+def test_every_part_a_module_uses_is_in_the_kit(walker_table):
     inv = load_inventory(KIT)
     need = expand_assemblies({p: 1 for p in _used_parts()})
     assert sorted(p for p in need if inv.qty(p) == 0) == []

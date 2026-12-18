@@ -23,6 +23,7 @@ from botspawn.modules.base import (
     ResolvedModule,
     Socket,
 )
+from botspawn.modules.locomotion.walker4 import WALKER4
 
 # ldraw ids used below (see data/parts.json)
 BRICK = "95646c01"
@@ -403,6 +404,7 @@ LIBRARY: dict[str, Module] = {
         ARM_GRIPPER,
         ARM_LIFT,
         SENSOR_GYRO_TOP,
+        WALKER4,
     ]
 }
 

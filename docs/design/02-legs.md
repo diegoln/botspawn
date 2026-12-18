@@ -148,8 +148,8 @@ The generated walker, with default parameters:
     about 0.19 stud after the axle's own radius, less than the 0.35 the
     capsule review estimated. The swept check passes. Stage 4 re-checks on
     the collected outlines; the fallback is still Alternative E.
-2.  **Resolved in stage 1: the frame-to-frame members, motor mounts and
-    W = 21.** The two motors are the frame-to-frame member (section
+2.  **Resolved in stage 1, W revised in stage 4: the frame-to-frame
+    members, motor mounts and W = 22.** The two motors are the frame-to-frame member (section
     "Motor, mount and frame spacing"). Nothing sits above y = 8.5 yet; the
     brick's mount on top is stage 4's, and the perpendicular connectors
     (`32184`, `6536`, `48989`) stay available for it and the IR socket.
@@ -605,9 +605,9 @@ mount (Open Questions 1 and 2).
 *   **Brick on top.** The EV3 brick lies flat above the side frames and the
     motors, above y = 9.5 (the motors' tops), so no leg part touches it.
     Stage 4 designs its mount.
-*   **Frame spacing W = 21** follows from the two inner leg stacks (110 LDU
-    each) and the motors side by side between them (section "Motor, mount
-    and frame spacing"). `place()` reports W in
+*   **Frame spacing W = 22** follows from the two inner leg stacks (110 LDU
+    each), the motors side by side between them and one beam between the
+    two inner mount beams (section "Motor, mount and frame spacing"). `place()` reports W in
     `measured`. The foot arm's centre is 80 LDU (4 studs) from the frame's
     centre plane, so the outer feet are at ±(W/2 + 4) and the inner feet at
     ±(W/2 − 4): the outer track is W + 8, the inner W − 8.
@@ -648,7 +648,8 @@ are LDU from the side frame's centre plane, negative inward.
 | −110 to −130 | outer mount beam `32525` 11L | (−1, 4) to (9, 4) |
 | −130 to −210 | large motor `95658`, output on (0, 4), body forward | hub (−1.5 to 5, 2.5 to 6.5), body (5 to 12, 4.5 to 9.5) |
 | −190 to −210 | inner mount beam `32525` 11L | (−1, 4) to (9, 4) |
-| −210 | the robot's centre plane | |
+| −210 to −230 | centre beam `40490` 9L, shared by both sides | (−1, 4) to (7, 4) |
+| −220 | the robot's centre plane | |
 
 *   **Motor.** Its output axle hole takes the 10L transfer axle, which
     reaches 40 LDU into it (to −170 LDU). The outer mount beam is a third
@@ -658,18 +659,25 @@ are LDU from the side frame's centre plane, negative inward.
     (7, 4) and (9, 4). A 2L pin at (3, 4) joins the outer mount beam to the
     riser, and two 6L axles `3706` at (2, 8) and (3, 8) tie the riser to
     the horizontal beam, from 10 to −110 LDU.
-*   **Frame-to-frame.** The two inner mount beams meet face to face at the
-    robot's centre plane and are pinned together with 2L pins at (0, 4),
-    (3, 4) and (5, 4). Nothing else of either side crosses that plane, so
-    W = 21 studs is the narrowest spacing (a test shows W = 20 collides).
-    The outer feet are at ±14.5 studs (track 29) and the inner at ±6.5
-    (track 13); rock interpolates to about 3.9° between the table's W = 18
-    and W = 22.
+*   **Frame-to-frame.** A 9L centre beam lies between the two inner mount
+    beams, on the robot's centre plane, and 3L pins `6558` at (0, 4),
+    (3, 4) and (5, 4) go through all three. Nothing else of either side
+    crosses the centre beam's faces. The outer feet are at ±15 studs
+    (track 30) and the inner at ±7 (track 14); worst rock is about 3.7°
+    (the table below).
+*   **Why W is even (stage 4).** Stage 1 chose W = 21, with the inner
+    mount beams face to face at the centre plane. With W odd, every layer
+    of a side is a half stud off the lattice centred on the robot, so a
+    part centred on the robot, the EV3 brick, cannot be pinned to a part
+    of a side. W = 20 puts both inner mount beams in one layer (a test
+    shows it collides), so W = 22 is the narrowest even spacing; the gap
+    it leaves between the inner mount beams takes the centre beam.
 *   **Clearances.** The riser's nearest back-leg outline is 1.54 studs from
     its centre line at (3, 4); the motor and mount layers start at −110,
     beyond the back leg's innermost layer.
-*   **Kit.** Two sides use 8 of the kit's 10 `32525`, 4 of its 5 `3706`
-    and both large motors; every other count is well inside the kit.
+*   **Kit.** The walker uses 8 of the kit's 10 `32525`, 7 of its 13
+    `40490`, 4 of its 5 `3706`, 2 of its 3 `3737`, 6 of its 7 `44294` and
+    both large motors; every other count is well inside the kit.
 *   **Physical gate.** The two sides hang on the motors' pins; whether that
     is stiff enough is for the owner's build (stage 10).
 
@@ -719,6 +727,16 @@ class LegInstance(BaseModel):
     back: bool                       # plane rotated 180° about vertical
     crankshaft: str
     parts: dict[str, str]            # link or point id -> placed part id
+    riders: list[Rider]              # every mechanism part of the leg
+
+class Rider(BaseModel):              # stage 4: a part fixed to one link
+    part: str
+    link: str                        # "crank", "coupler", "rocker"
+    along: float                     # studs from the link's first joint
+    across: float                    # studs to the link's left
+    angle_deg: float                 # added to the link's angle
+    plane: Pose                      # the part's PlanarPose plane
+    part_rot: int
 
 class Crankshaft(BaseModel):
     id: str
@@ -731,8 +749,12 @@ class MechanismFragment(BaseModel):
     legs: list[LegInstance]
     crankshafts: list[Crankshaft]
     side_phase_deg: float
+    build_angles: dict[str, float]   # crankshaft id -> angle place() used
     param_of: dict[str, str]         # template field -> ParamSpec name
 ```
+
+Riders keep each part's pose relative to its link, so `pose_moving`
+needs no geometry table (stage 4).
 
 Links map to bodies, joints to revolute joints and dyads to loop closures,
 so step 4's MJCF writer can read a fragment through an adapter (departure
@@ -1076,7 +1098,8 @@ Next to step 1's files in the run directory:
     legs, the gears, the frame-to-frame members and the motor with its
     mount, swept at 1° with `solve` directly. Decides Open Questions 1 to 3
     and W. Uses hand-entered boxes for parts not yet collected, replaced in
-    stage 4. Done: `tests/leg_side.py` and `tests/test_leg_side.py`; W = 21.
+    stage 4. Done: `tests/leg_side.py` and `tests/test_leg_side.py`; W = 21
+    (stage 4 replaced both with the walker module and W = 22).
     Two findings for tier 1: the moving pins are placed as planar parts at
     their link's angle, so an axis-aligned round pin's box does not stand
     in for it at 45°; and the default foot is still moving forward about
