@@ -47,14 +47,14 @@
     {
      "max": [
       null,
-      -24,
+      -18,
       -200
      ]
     },
     {
      "min": [
       null,
-      -24,
+      -18,
       null
      ],
      "max": [
@@ -64,7 +64,7 @@
      ]
     }
    ],
-   "note": "Large motor: the fin above the hub, the low front by the hub, the tall rear body, the low rear part. Splits at z = -50 LDU and y = -50 / -12 LDU."
+   "note": "Large motor: the fin above the hub, the low front by the hub, the tall rear body, and the narrow bottom under it. Splits at z = -50 LDU and y = -50 / -9 LDU."
   },
   "95654": {
    "ldraw_id": "95654",
@@ -105,18 +105,18 @@
      "max": [
       null,
       null,
-      60
+      64
      ]
     },
     {
      "min": [
       null,
       null,
-      60
+      64
      ]
     }
    ],
-   "note": "Caster socket: the cup (z <= 30 LDU) and the thinner arm with the pin holes."
+   "note": "Caster socket: the cup (z <= 32 LDU) and the 1-stud-thick arm with the pin holes."
   },
   "32526": {
    "ldraw_id": "32526",
