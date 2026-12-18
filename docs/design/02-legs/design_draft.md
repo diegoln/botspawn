@@ -1,15 +1,17 @@
-# Step 2, legs and kinematic simulation: design draft 2
+# Step 2, legs and kinematic simulation: design draft 3
 
 *   **Author:** Elephant (Claude), for Diego
-*   **Status:** Draft 2, waiting for the second Goldfish review. Draft 1
-    (commit 880ac62) was reviewed and found two blockers in the leg
+*   **Status:** Draft 3, waiting for the owner's approval. Draft 1 (commit
+    880ac62) had two blockers in the leg
     ([draft_review_report.md](draft_review_report.md)); the owner chose the
-    adjusted lambda ("Lambda ajustada", 2026-12-18) and this draft is
-    rewritten around it.
+    adjusted lambda ("Lambda ajustada", 2026-12-18). Draft 2 (commit
+    8959f3d) was reviewed by four Goldfish
+    ([draft2_review_report.md](draft2_review_report.md)); this draft applies
+    every fix and leaves two choices to the owner (Open Questions 5 and 6).
 *   **Date:** 2026-12-18
 *   **Inputs:** [brainstorm_intake.md](brainstorm_intake.md),
-    [concepts_brief.md](concepts_brief.md),
-    [draft_review_report.md](draft_review_report.md), and the lattice spike
+    [concepts_brief.md](concepts_brief.md), both review reports, and the
+    lattice spike
     ([../../../spikes/02-legs-pylinkage/lattice/](../../../spikes/02-legs-pylinkage/lattice/),
     results in the spike's README).
 *   **Approved previous step:** [../01-geometry.md](../01-geometry.md). Its
@@ -26,8 +28,8 @@ each face of the side frame, and one large motor that turns it through a
 gear pair. It adds the first simulator tier, a kinematic check that turns
 the cranks through a full cycle and answers, without physics: does every
 linkage close, do parts hit each other, how far and how high do the feet
-move, and how much does the body rock as it rests on its lowest feet. It
-adds a search that tunes the leg's whole-stud dimensions against hard gates.
+move, and how much does the body rock as it rests on its feet. It adds a
+search that repairs a leg's whole-stud dimensions against hard gates.
 
 Everything stays inside the owner's kit (45544 + 45560 + extras), and the
 result is still an LDraw file the owner can open.
@@ -37,51 +39,51 @@ The owner's decisions that shape this draft:
 *   **Success** is one generated four-leg walker that passes geometry at
     rest, completes its cycle in tier 1, has a stride and a lift of at least
     one stud, and stays balanced; broken copies are rejected with a finding
-    that names the parameter; the search improves an infeasible leg (intake,
-    answer 1, "Sim, todas").
-*   **A lambda-family leg first**, Klann later (answer 2).
+    that names the parameter; the search improves a leg (intake, answer 1,
+    "Sim, todas"; see Open Question 5 for how "improves" is measured).
+*   **A lambda-family leg first**, Klann later (answer 2). The linkage
+    model is a chain of dyads, so Klann adds dyads, not machinery.
 *   **The owner builds one leg by hand at the end** and compares it with the
     printed foot path (answer 3).
 *   **Balance is a controlled rock** ("Sim, as duas"): the body may tilt as
-    it rests on its lowest feet, up to about 8°, and never touches the
-    ground.
+    it rests on its feet, up to about 8°, and never touches the ground.
 *   **The loop-engine extraction and the stagnation and repetition stops
     move to step 3** (same answer).
-*   **Adjusted lambda** ("Lambda ajustada"): keep a four-bar leg, tilt it so
-    the rocker pivot sits above and in front of the crank, and put the foot
-    at the corner of an L-shaped coupler. Fall back to Klann only if this
-    does not pass with margin. It passes (section "The default leg").
+*   **Adjusted lambda** ("Lambda ajustada"): a four-bar leg, tilted so the
+    rocker pivot sits above and in front of the crank, with the foot at the
+    corner of an L-shaped coupler. It passes with margin (section "The
+    default leg"), so Klann stays future work.
 
 ## The Problem
 
 Step 1 can only build robots whose parts sit at right angles and never
-move. A walker breaks both assumptions: a leg always has beams at odd
-angles, and the point of the robot is that its parts move. Today Botspawn
-cannot place an angled beam, cannot move a mechanism through its cycle,
-and cannot say why a leg fails in terms a designer can act on.
+move. A walker breaks both assumptions: a leg has beams at odd angles, and
+the point of the robot is that its parts move. Today Botspawn cannot place
+an angled beam, cannot move a mechanism through its cycle, and cannot say
+why a leg fails in terms a designer can act on.
 
-Two traps were found on the way and shape the design:
+Three traps were found on the way and shape the design:
 
 1.  **Four point feet in diagonal pairs are not always statically stable**
-    (concepts brief): part of every cycle stands on two feet. The owner
-    accepted a controlled rock instead.
+    (concepts brief): part of every cycle stands on two feet and leans on a
+    third. The owner accepted a controlled rock.
 2.  **The textbook Chebyshev lambda stands on its arc, not its straight
-    segment** (draft 1 review, blocker 1). The straight segment of its foot
-    path faces the pivots, so with the body above the legs the ground
-    touches the arc: duty 0.05, stride 2.7. No straight-coupler
-    crank-rocker stands on a flat far side at any tilt (spike
-    `review/far.py`, `far2.py`). The fix is a tilted frame and a foot off
-    the coupler line, found by a search on a stud lattice (spike
-    `lattice/`).
+    segment** (draft 1 review). The fix is a tilted frame and a foot off the
+    coupler line, found by a search on a stud lattice (spike `lattice/`).
+3.  **The walker tips if its weight sits forward** (draft 2 review). With
+    the centre of mass 8 studs up, it rests safely only while the mass is
+    between 0.5 stud in front of the crankshafts and 1.25 studs behind them
+    (section "Body and centre of mass"). So the walker places its heavy
+    parts behind the crankshafts and tier 1 checks a band around that.
 
 ## Goals
 
 1.  **G1. Angled parts.** A part in a mechanism can sit at any angle about
     its leg plane's normal, and geometry checks handle it. Step 1's
     reference outputs keep the bytes listed in "Byte identity".
-2.  **G2. One linkage solver.** A closed-form four-bar solver with an
-    explicit branch, used by both placement and tier 1, so they cannot
-    disagree.
+2.  **G2. One linkage solver.** A closed-form dyad-chain solver with an
+    explicit branch per dyad, used by placement, tier 1 and the search, so
+    they cannot disagree.
 3.  **G3. The walker module.** `locomotion.walker4_crank` places a
     four-leg walker from kit parts at any crank angle, with its frame,
     drive train and body, and describes its mechanism.
@@ -89,7 +91,7 @@ Two traps were found on the way and shape the design:
     lock, branch flip, poor transmission, self-collision, short stride or
     lift, too much rock, tipping and belly contact, as findings with a
     phase angle and the parameter to change.
-5.  **G5. The search.** Tunes the leg over the whole-stud space the kit can
+5.  **G5. The search.** Repairs a leg over the whole-stud space the kit can
     build, with hard gates and one objective, cheapest checks first.
 6.  **G6. Outputs for people.** `mechanism.json`, `tier1.json` and a 1:1
     foot-path SVG the owner can print and hold against a built leg.
@@ -99,61 +101,73 @@ Two traps were found on the way and shape the design:
 The generated walker, with default parameters:
 
 *   Opens in a viewer and looks right to the owner (once, as in step 1).
-*   Passes every applicable step-1 geometry check at its build angle and at
-    every tier-1 sample.
+*   Passes every applicable step-1 geometry check at its build angle, and
+    is collision-free at every tier-1 sample, refined to 1°.
 *   In tier 1: closes at every sample with no branch flip; minimum
     transmission angle at least 20°; stride at least 4 studs; lift at least
-    1 stud; rock at most 8° at every side phase within ±30° of the nominal
-    and every centre-of-mass position in the ±1 stud band; body clearance
-    at least 0.5 stud.
+    1 stud; rock at most 8° and no tipping at every side phase within ±30°
+    of the nominal and every centre-of-mass position in its band; body
+    clearance at least 0.5 stud.
 *   Deliberately broken copies (Verification Plan, item 6) are rejected
     with the expected code, the parameter name and the phase angle.
-*   The search, started from a leg that locks, returns a candidate that
-    passes every check above.
+*   The search meets Open Question 5's criterion.
 *   The owner's hand-built leg traces the printed foot path within about
     one stud (manual, last stage).
 
 ## Non-Goals
 
-*   **No forces, motors or contact physics.** Torque is an estimate (a
-    warning) and slip is a metric with no finding. Real balance waits for
-    MuJoCo in step 4.
+*   **No forces, motors or contact physics.** No torque estimate and no
+    slip metric in step 2: nothing consumes them until MuJoCo in step 4.
 *   **No program.** The side phase is a parameter the program must hold;
     step 2 records it and checks a band around it.
-*   **Nothing for the LLM designer.** The LLM does not compose walkers
-    until step 3. So these move to step 3 with it: routing tier-1 findings
-    by reproducing them on the module defaults, search records in the main
-    trace and `Attempt.origin`, the prompt and hint change to "drivebase.*
-    or locomotion.*", and `RULES_VERSION = 2`.
+*   **Nothing for the LLM designer.** These move to step 3 with it: routing
+    tier-1 findings by reproducing them on the module defaults, search
+    records in the main trace and `Attempt.origin`, the prompt and hint
+    change to "drivebase.* or locomotion.*", `RULES_VERSION = 2`, and
+    search priors.
 *   **No loop-engine extraction, no stagnation or repetition stops**
     (owner). Moved to step 3.
-*   **No mass model.** The centre of mass is a fixed point with a ±1 stud
-    fore-and-aft band (section "Body and centre of mass"). A mass table and
-    a computed centre of mass wait until a second walker needs them.
-*   **Only the lambda family.** Klann, Jansen and six legs are future work.
-    `LegTemplate.leg_type` keeps room for them.
+*   **A coarse mass estimate only.** The centre of mass is estimated from
+    the three heavy items (brick, two motors) and the rest lumped at the
+    frame's centre, and checked over a band. A per-part mass table waits
+    for step 4.
+*   **Only the lambda family is built.** Klann, Jansen and six legs are
+    future work; the dyad chain is ready for them.
 *   **No turning.** Turning by speed difference sweeps through every side
     phase; step 2 checks walking straight.
+*   **No full atlas of legs.** The search is a local repair (Open Question
+    5).
 
 ## Open Questions
 
 1.  **The drive's clearance** (stage 1). The transfer axle passes through
     the inner leg's layers at the one lattice point near the crankshaft
-    that no leg sweeps (section "Drive"), with 0.35 stud to spare after
-    its own radius. Stage 1 confirms this on the parts' real outlines; if
-    it fails, the fallback is Alternative E.
-2.  **`MAX_ROCK_DEG`.** The owner said "about 8°". The default walker rocks
-    4.2° to 5.7° depending on track (table in "The walker"), so 8° leaves
-    margin. It is a named constant the owner can change after the
-    hand-built leg.
-3.  **The lift margin.** The default leg lifts 1.25 studs against a
-    1-stud gate. The alternative with a 1.87-stud lift rocks 8.5° to 8.9°,
-    over the limit. The draft keeps the default and shows the lift on the
-    printed path, so the owner judges it on the built leg.
+    that no leg sweeps (section "Drive"), with 0.35 stud to spare after its
+    own radius. Stage 1 confirms this on real outlines; the fallback is
+    Alternative E.
+2.  **The frame-to-frame members, motor mounts and W** (stage 1). They sit
+    above y = 8.5 (clear of every leg part) and attach through
+    perpendicular connectors from the kit (`32184` ×12, `6536` ×12,
+    `48989` ×16). Stage 1 designs them, adds them to the swept check and
+    fixes the frame spacing W. Rock depends on W (section "The walker").
+3.  **Retention of the crankshaft and cranks** (stage 1 and the physical
+    gate). The 40T gear fills the 20 LDU between the two vertical beams, so
+    a tight gear holds the crankshaft; each crank has 10 LDU of free play
+    toward the frame. Stage 1 picks a spacer from the kit if the
+    hand-cranked side shows the cranks wander.
 4.  **Friction at the coupler-rocker joint.** The joint passes three layers,
-    and the kit's 3L pins (`6558`) have friction ridges. The hand-cranked
-    side (stage 3) shows whether it binds; the fallback is a 3L axle
-    (`4519`) with bushes, which turns freely in round holes.
+    and the kit's 3L pins (`6558`) have friction ridges. The fallback is a
+    3L axle (`4519`) with bushes.
+5.  **Owner: how the search's success is measured.** The intake says "the
+    search beats the defaults". The default leg came out of the lattice
+    search with the lowest rock, so a search ranked by rock should not beat
+    it. Proposed: started from a leg that locks, the search returns a
+    passing leg whose worst rock is no higher than the defaults'.
+6.  **Owner: a hand-cranked side before the module is written.** The
+    proposal makes stage 3 required: the owner builds one side frame with
+    both legs, the 40T and 24T gears and the transfer axle, and turns it by
+    hand, before stage 4. It checks Open Questions 1, 3 and 4 and the
+    stacked L-coupler on real parts while they are cheap to change.
 
 ## Critical User Journeys (CUJs)
 
@@ -171,24 +185,25 @@ The generated walker, with default parameters:
 
 ### CUJ 2: A broken walker is rejected with the parameter to change
 
-*   **Given**: a spec that sets `rocker_span_studs` to 4, so the leg cannot
+*   **Given**: a spec that sets `rocker_span_studs` to 6, so the leg cannot
     close.
 *   **When**: `botspawn sim` runs on it.
 *   **Then**: it exits non-zero with one `SIM_LINKAGE_LOCK` finding whose
     `param` is `rocker_span_studs`, `direction` is `increase`, the hint
-    gives the nearest passing value found by trying neighbouring values,
-    and `location.phase_deg` is the first crank angle where it fails.
-    Tests assert on fields, not text.
+    gives 7 as the nearest passing value, and `location.phase_deg` is the
+    first crank angle where the leg does not close. Tests assert on fields,
+    not text.
 
-### CUJ 3: The search fixes a leg
+### CUJ 3: The search repairs a leg
 
 *   **Given**: `examples/walker4-lock.json`, the spec from CUJ 2.
 *   **When**: the owner runs `botspawn tune examples/walker4-lock.json
-    --module walk --out out/tune`.
+    --instance walk --out out/tune`.
 *   **Then**: it prints how many candidates it tried, how many passed each
     gate, the winner's parameters and metrics, the time taken and whether
-    the space was exhausted; it writes `SPEC.tuned.json` and
-    `search.jsonl`; `botspawn sim` on the tuned spec exits zero.
+    the space was exhausted; it writes `out/tune/walker4-lock.tuned.json`
+    and `out/tune/search.jsonl`; `botspawn sim` on the tuned spec exits
+    zero, and the result meets Open Question 5's criterion.
 
 ### CUJ 4: The owner checks a real leg
 
@@ -200,14 +215,16 @@ The generated walker, with default parameters:
 *   **Then**: the foot follows the printed path within about one stud, and
     the owner's result is recorded in this doc's Status line.
 
-### CUJ 5: A cloud session works on tier 1 without the LDraw library
+### CUJ 5: A cloud session works on tier 1 without the collected parts
 
-*   **Given**: a cloud session with a core install (no extras) and no
-    collected files for the new parts.
+*   **Given**: a cloud session with a core install and no collected files
+    for the new parts.
 *   **When**: it runs `pytest`.
-*   **Then**: the solver, the planar leg metrics, the rest check and the
-    search's tests run and pass; tests that need a new part's geometry skip
-    with a warning naming the missing part (section "Catalog and library").
+*   **Then**: the solver, the planar leg metrics, the feet-only rest check
+    and the search's tests run and pass; tests that need a new part's
+    geometry skip with a warning naming the missing parts; `botspawn sim`
+    in that state reports the collision and belly-clearance sub-checks as
+    `skipped` with that reason.
 
 ## Technical Plan (Architecture)
 
@@ -218,234 +235,289 @@ The generated walker, with default parameters:
 | Stud | 8 mm, 20 LDU. Spans and planar positions are in studs; layer offsets are in LDU. |
 | Span | Hole-to-hole distance in studs. A straight beam with n holes offers spans up to n − 1 by using two of its holes; spare holes overhang. |
 | Leg plane | The vertical plane a leg moves in, parallel to the walking direction. |
-| Leg frame | Planar coordinates in studs: crank axle at (0, 0), x forward (the walking direction), y up. |
-| Front leg, back leg | The front leg's rocker pivot and foot are ahead of the crank; the back leg is the front leg reflected in the plane x = 0. |
-| Knee B, joint C | B: where crank and coupler join. C: where coupler and rocker join. |
-| Branch | Which of the two positions of C the four-bar takes. Fixed by the template. |
+| Leg frame | Planar coordinates in studs: crank axle at (0, 0), x forward, y up. |
+| Front leg, back leg | The front leg's rocker pivot and foot are ahead of the crank. The back leg is the same linkage in a plane rotated 180° about the vertical (section "Back legs"). |
+| Knee B, joint C, pivot D | B: crank and coupler. C: coupler and rocker. D: the rocker's fixed pivot. |
+| Dyad | A joint found as the meeting point of two circles about joints already solved. |
+| Branch | Per dyad: +1 when the new joint lies to the left of the directed line from its first parent to its second, −1 when to the right. |
 | Crank angle θ | Angle of the crank arm, from +x toward +y, in the leg frame. |
-| Crank-arm offset | Angle between the two crank arms keyed on one axle, back minus front, in crank degrees. Axle holes allow 0, 90, 180, 270. |
+| Crank-arm offset | Angle between the two crank arms keyed on one axle. Fixed at 0 in step 2. |
 | Side phase | θ_left − θ_right, in crank degrees. Held by the program. |
 | Contact point | Where a foot touches the ground: `FOOT_DROP_STUDS` below the foot hole's centre. |
-| Planar stance | Used only in the leg search: the samples where the foot is within `CONTACT_TOL_STUDS` of its own path's lowest point, gravity along −y. |
-| Rest facet | Used for the robot: the facet of the lower convex hull of all contact points and the body's low points that the line of gravity through the centre of mass meets. |
+| Planar stance | Leg search only: samples where the foot's y is within `CONTACT_TOL_STUDS` of its path's lowest y. |
+| Stride | The fore-and-aft extent (max x − min x) of the foot over the planar-stance samples. |
+| Lift | The foot path's highest y minus its lowest y. |
+| Planar duty | The share of samples in planar stance. |
+| Rest facet | At a sample: a facet of the lower convex hull of the contact points and the body's low points whose normal-projected centre of mass falls inside it (a stable facet). The robot is taken to rest on the stable facet with the least tilt. |
 | Rock | The rest facet's tilt from horizontal. |
-| Duty factor | Share of the cycle a foot is in planar stance (leg search) or on the rest facet (robot). Reports say which. |
-| Transmission angle | The acute angle between the coupler line B–C and the rocker at C. Small values jam real LEGO. |
+| Transmission angle | The acute angle between the coupler line B–C and the rocker at C. |
+| Coupler clearance | How far the lowest coupler hole other than the foot stays above the foot's stance height. |
 
 ### Conventions
 
-*   **World and module frames**: x forward, y up, z to the robot's left
-    (right-handed). `place()` converts to LDraw's −y-up frame through
-    step 1's `Pose`, as the drive base does.
-*   **Both sides measure θ about the left-pointing axis**, so walking
-    straight both crankshafts turn the same way. The spike shows the front
-    foot moves backward while down when θ decreases (clockwise seen from
-    the robot's left), so forward walking is decreasing θ. Stage 0 asserts
-    this sign from the template.
-*   **Motor degrees** are crank degrees times the drive ratio, with its
-    sign: each external mesh reverses (section "Drive").
-*   **Crank-arm offset 0** means the front and back crank arms on one axle
-    point the same way, so both crank pins are at the same θ.
+*   **Module frame** is step 1's: LDraw axes, −Y up, −Z front
+    (`modules/placed.py`, 01-geometry.md). In this doc "forward", "up" and
+    "left" name the module's −Z, −Y and the robot's left. Each
+    `LegInstance.plane` is a step-1 `Pose` that carries its leg frame into
+    the module frame: leg x to module −Z, leg y to module −Y. Stage 0 fixes
+    the matrix and a test checks that a front foot in stance moves toward
+    +Z as θ decreases.
+*   **θ on both sides** is measured about the robot's left-pointing axis,
+    so walking straight both crankshafts turn the same way. Forward
+    walking is decreasing θ: during stance the front foot moves 0.029 stud
+    per degree toward −x as θ decreases.
+*   **Motor degrees** are crank degrees times the signed drive ratio.
+
+### Back legs
+
+A back leg's plane is its front leg's plane rotated 180° about the module's
+vertical axis, a proper rotation, so its parts are never mirrored in
+LDraw. The rotation reverses the plane's x and its normal, so its layers
+stack inward and a point (u, v) in the back plane lies at (−u, v) in the
+front leg's frame. Angles measured in the back plane are θ_plane = 180° −
+θ, where θ is the shared crank angle. With crank-arm offset 0, both crank
+pins point the same way in the module.
 
 ### Where the pieces sit
 
 ```
 src/botspawn/
   geometry/
-    pose.py         # + PlanarPose (float), see below
+    pose.py         # + PlanarPose, FloatFrame
     obb.py          # NEW: oriented-box overlap (separating axis)
-    checks.py       # PlanarPose-aware joints, collisions, on-grid
+    checks.py       # PlanarPose-aware joints, boxes, gears, collisions
     mpd.py          # float matrices for PlanarPose parts
-    gears.py        # + gear_ratio(meshes, from, to), signed
+    gears.py        # NEW: gear_ratio()
   model/            # NEW package, pure Python
-    linkage.py      # four_bar(), classify(), LegTemplate, planar leg metrics
+    linkage.py      # dyad chain, solve(), classify(), lambda template, metrics,
+                    # nearest_passing(), solver constants
     mechanism.py    # MechanismFragment, pose_moving()
   modules/
     locomotion/
-      walker4.py    # locomotion.walker4_crank: params, place(), mechanism()
-      frame.py      # side frame, drive and body placement
-      links.py      # link role -> kit part and connectors
+      walker4.py    # locomotion.walker4_crank: params, place(), mechanism(),
+                    # search_space()
+      frame.py      # side frame, drive, body placement, centre-of-mass estimate
+      links.py      # link role and span -> kit part, holes and joints
   sim/              # NEW package, pure Python
     kinematic.py    # tier 1
     rest.py         # rest facet, rock, tipping, clearance
     report.py       # tier1.json and foot_path.svg
-  design/           # NEW package
-    tune.py         # the search; receives checks, never imports sim/
+  loop/             # NEW package (step 3 adds the engine here)
+    search.py       # generic search over a discrete space with staged gates
+  validators/base.py  # CheckRun with sub-checks for tier 1
   core/findings.py  # schema additions
   cli.py            # botspawn sim, botspawn tune
 data/
   parts.json, ldraw/, geometry/table.json   # + the new parts
 ```
 
-Tier 1 is pure Python (`math` only), like the rest of the core; no new
-runtime dependency. pylinkage is a dev dependency used only as a test
-oracle for the solver.
+Tier 1 is pure Python (`math` only); no new runtime dependency. pylinkage
+is a dev dependency used only as a test oracle. The search lives in
+`loop/search.py`, where architecture.md puts it, so step 3 reuses it
+unchanged.
 
 ### Angled parts: `PlanarPose`
-
-Draft 1's hinge pose could not pose the coupler, whose pivot moves. Draft 2
-uses a float pose inside a grid plane:
 
 ```python
 class PlanarPose(BaseModel):
     model_config = ConfigDict(frozen=True)
-    plane: Pose          # step-1 Pose: the leg frame's origin and axes, on the grid
+    plane: Pose          # step-1 Pose: the leg frame's origin and axes
     u_studs: float       # translation along the plane's x
     v_studs: float       # translation along the plane's y
     angle_deg: float     # rotation about the plane's z, applied first
+
+class FloatFrame(BaseModel):     # float 3x3 rotation + translation in LDU
+    model_config = ConfigDict(frozen=True)
+    rot: tuple[tuple[float, float, float], ...]
+    pos: tuple[float, float, float]
 ```
 
-For a point q in the part's own frame (LDU), its world position is
+For a point q in the part's own frame (LDU), its position is
 
 ```
 world(q) = plane.apply( T(20·u, 20·v, 0) · Rz(angle) · q )
 ```
 
-with `Rz` the rotation about the plane's z axis (half-LDU internally, as
-`Pose`). `Pose.compose(PlanarPose)` returns a `PlanarPose` whose `plane` is
-the composed step-1 pose, so a module frame or a socket frame can carry a
-planar part; a `PlanarPose` is never composed into another `PlanarPose`.
-`matrix()` returns floats.
+Composition:
+
+*   `Pose.compose(PlanarPose)` returns a `PlanarPose` with the composed
+    plane, so a module or socket frame can carry a planar part.
+*   `PlanarPose.compose(Pose)` (a connector frame on a planar part) returns
+    a `FloatFrame`. Every call site that composes a part pose with a
+    connector frame accepts it.
+*   A `PlanarPose` is never composed into another `PlanarPose`.
 
 Rules:
 
 *   `PlacedPart.pose` becomes `Pose | PlanarPose`. A `PlanarPose` is allowed
     only on parts listed in `SubModel.mechanism_parts` (new field, default
-    empty); the `SubModel` validator rejects it elsewhere, so step-1
-    modules cannot use it by accident.
-*   `plane.pos` must be on the 20-LDU grid; `u`, `v` and `angle` are free.
-*   Joint coincidence: a joint with a `PlanarPose` part on either side
-    matches when hole centres are within `POSE_TOLERANCE_LDU` and axes are
-    parallel within `AXIS_TOLERANCE = 1e-6` (on |dot| − 1). Joints between
-    plain parts keep step 1's exact test.
+    empty); the `SubModel` validator rejects it elsewhere.
+*   No grid rule applies to a part's plane: as in step 1, the grid binds
+    only socket and mount origins. The thin crank's plane sits at 45 LDU,
+    which `Pose`'s half-LDU integers hold exactly.
+*   Joint coincidence with a planar part: hole centres within
+    `POSE_TOLERANCE_LDU` (as `_on_segment` already does) and axes parallel
+    within `AXIS_TOLERANCE_COS = 1e-6` on |dot| − 1. `_parallel` gains this
+    path; joints between plain parts keep the exact test.
 
-Call sites that read `PlacedPart.pose` today and must accept both types:
+Call sites that read a part pose today and must accept both types:
 
-| File | What changes |
+| Place | What changes |
 |---|---|
 | `geometry/types.py` | `PlacedPart.pose` union; `SubModel.mechanism_parts` and its validator |
-| `geometry/seat.py` | `connector_world` returns float positions for `PlanarPose` |
-| `geometry/checks.py` | `_parallel` gains the tolerance path; the joint check uses `POSE_TOLERANCE_LDU`; collision dispatches to `obb.py` when either part is planar |
-| `geometry/mpd.py` | writes `PlanarPose` matrices with 6 decimals |
-| `modules/placed.py` (`_Builder`) | adds `place_planar(...)` next to the existing placement calls |
+| `geometry/pose.py` | `PlanarPose`, `FloatFrame`, both `compose` directions |
+| `geometry/seat.py` `connector_world` (line 20) | returns `FloatFrame` for planar parts |
+| `geometry/checks.py` `_parallel` (52), `_Ctx.connector` (79), via males (133) | tolerance path; `FloatFrame` |
+| `geometry/checks.py` `_world_box` (206) | planar parts go to `obb.py`; plain parts keep the box from two corners |
+| `geometry/checks.py` `_check_gears` (305 to 308) | float positions and axes for a gear on a planar part or a turning axle |
+| `geometry/checks.py` `_contact`, `_check_stance` (353 to 406) | stance reports `skipped: no wheels` (section "CheckRun") |
+| `geometry/mpd.py` `_num`, `_type1` (29 to 38), split write (74) | 6-decimal float matrices for planar parts |
+| `modules/placed.py` `_Builder.add` (80), hole matching (92, 117), `pin`/`_hole_on_line` (113 to 118) | `place_planar(role, part, plane, u, v, angle)`; tolerance matching; pins along any axis, including lateral ones |
 | `validators/geometry.py` | assembles module poses into world poses for both types |
+| `validators/base.py` `validate()` (487 to 506) | builds tier 1's `CheckRun` with sub-checks |
 
 ### Collision: one oriented-box primitive
 
-`geometry/obb.py`: `overlap(box_a, xform_a, box_b, xform_b) -> float`
-(penetration depth in LDU, 0 when apart), separating-axis test on the
-parts' existing boxes. `GEOM_COLLISION` calls it when at least one part is
-planar; pairs of plain parts keep the axis-aligned path. Exemptions are
-step 1's: parts joined by a joint, the pin or axle `via` of a joint and
-each part it joins, and pairs in `allowed_contacts`. Tier 1 calls the same
-function at every sample. Spare holes lie inside the beam's box, so they
-are covered.
+`geometry/obb.py`: `overlap(box_a, frame_a, box_b, frame_b) -> float`,
+penetration depth in LDU by the separating-axis test on the parts' existing
+boxes. A pair collides when the depth exceeds `OVERLAP_TOL_LDU = 0.5`, so
+faces that touch (the T-beam and the coupler at 50 LDU) do not.
+`GEOM_COLLISION` uses it when at least one part is planar; pairs of plain
+parts keep the axis-aligned path. Exemptions are step 1's: parts joined by
+a joint, a joint's `via` and each part it joins, gear meshes, and the
+`SubModel.allowed_contacts` pairs (carried into `Assembly.contacts`).
 
-### The linkage solver (`model/linkage.py`)
+### The linkage model (`model/linkage.py`)
+
+A leg is a chain of joints in the leg frame, solved in order:
 
 ```python
-def four_bar(theta_deg: float, t: LegTemplate) -> FourBarPose | None
+class Ground(BaseModel):  id: str; x: float; y: float
+class Crank(BaseModel):   id: str; centre: str; radius: float
+class Dyad(BaseModel):    id: str; p1: str; r1: float; p2: str; r2: float
+                          branch: Literal[1, -1]
+class Link(BaseModel):    id: str; joints: tuple[str, str]   # rigid body
+class Point(BaseModel):   id: str; link: str; along: float; across: float
+class Linkage(BaseModel):
+    joints: list[Ground | Crank | Dyad]
+    links: list[Link]
+    points: list[Point]            # rigid points such as the foot
+    foot: str
+
+def solve(l: Linkage, theta_deg: float) -> Solved | None
+def classify(l: Linkage) -> Classification
 ```
 
-Leg frame, studs, float. The crank pin is B = c·(cos θ, sin θ); the rocker
-pivot is D = (dx, dy); C is the intersection of the circle of radius k
-about B and the circle of radius r about D, on the template's branch. The
-foot is F = B + a·û + b·n̂, where û is the unit vector from B to C and n̂
-is û turned 90° toward the side away from D. `four_bar` returns B, C, F,
-the transmission angle, and `singular=True` when |BD| is within
-`SINGULAR_TOL_STUDS = 0.05` of |k − r| or k + r. It returns `None` when the
-circles do not meet. (Draft 1's straight coupler is b = 0.)
+`solve` places each joint in order: a crank joint at angle θ about its
+centre, a dyad at the intersection of its two circles on its branch. A
+point on a link with joints (P, Q) is P + along·û + across·n̂, where û is
+the unit vector from P to Q and n̂ is û turned +90°. It returns every
+joint and point, each dyad's transmission angle, and `singular=True` when
+a dyad's parent distance is within `SINGULAR_TOL_STUDS = 0.05` of |r1 − r2|
+or r1 + r2. It returns `None` when a dyad's circles do not meet.
 
-`classify(t)` runs before sampling: the leg must be a crank-rocker (the
-crank turns fully and the rocker does not). It solves at 1° steps and
-rejects a `None`, a singular sample, or a rocker that turns through 360°.
-The finding's hint carries the nearest passing value of each span, found
-by trying ±1 and ±2.
+`classify` solves at 1° steps and rejects a `None`, a singular sample, or a
+grounded link that turns through 360° (for the lambda: the rocker). Klann
+adds dyads and points to the same chain; tier 1, collision and rest work
+on solved joints and links, never on template fields.
 
-At every sample tier 1 also checks the branch (`SIM_BRANCH_FLIP`), every
-link length against the template within `LENGTH_TOL_STUDS = 0.01` (a guard
-against solver bugs) and the transmission angle.
+At every tier-1 sample, the solver also reports a branch flip when the sign
+of the cross product (p2 − p1) × (joint − p1) differs from the dyad's
+branch (a guard against solver bugs and near-singular samples), and checks
+every link length within `LENGTH_TOL_STUDS = 0.01`.
 
-`place()` and tier 1 both call `four_bar`, so the LDraw file at the build
-angle is the state tier 1 starts from.
+`nearest_passing(template, field, gate)` tries one field's values across
+its `links.py` range, nearest first, and returns the first that passes.
+Tier 1's hints and the search both use it.
 
-### The leg template
+`place()`, tier 1 and the search call `solve`, so the LDraw file at the
+build angle is the state tier 1 starts from.
+
+The solver constants (`SINGULAR_TOL_STUDS`, `LENGTH_TOL_STUDS`,
+`CONTACT_TOL_STUDS`) live here, because the search uses them too.
+
+### The lambda template
 
 ```python
 class LegTemplate(BaseModel):
     leg_type: Literal["lambda"] = "lambda"
     crank_span: int          # c
-    pivot_dx: int            # rocker pivot, front leg frame
+    pivot_dx: int            # D, front leg frame
     pivot_dy: int
     rocker_span: int         # r
     coupler_span: int        # k, B to C
     foot_along: int          # a, from B along B->C
-    foot_across: int         # b, away from the rocker pivot
-    branch: Literal[1, -1]
+    foot_across: int         # b, away from D
+    branch: Literal[1, -1]   # of dyad C
 ```
 
-The back leg is the same template reflected (x → −x); `mechanism()`
-records which leg is reflected. The rocker pivot is an integer lattice
-point so both pivots are holes of the side frame.
+`lambda_linkage(t)` compiles it: ground O = (0, 0) and D = (dx, dy); crank
+B about O with radius c; dyad C with p1 = B, r1 = k, p2 = D, r2 = r; links
+O–B, B–C, D–C; the foot is a point on B–C with along = a and across = ±b,
+the sign chosen so the foot lies on the side of B–C away from D. The
+default branch is −1 (C to the right of B→D). The rocker pivot is an
+integer lattice point so both pivots are holes of the side frame.
 
 ### The default leg
 
-From the lattice spike (`lattice2.py`, `pick.py`, `coupler.py`), in the
-front leg's frame:
+From the lattice spike (`lattice2.py`, `pick.py`, `coupler.py`), converted
+to the leg frame and re-derived by the draft-2 review:
 
 | Quantity | Value |
 |---|---|
 | Crank c | 2 |
-| Rocker pivot (dx, dy) | (4, 8): 4 ahead of the crank axle, 8 above |
+| Rocker pivot D | (4, 8): 4 ahead of the crank axle, 8 above |
 | Rocker r | 10 |
-| Coupler k (B to C) | 4 |
-| Foot (a, b) | 5 along from B (1 past C), 3 away from the pivot |
-| Stride (planar stance) | 4.27 studs |
+| Coupler k | 4 |
+| Foot (a, b) | 5 along from B (1 past C), 3 away from D |
+| Branch | −1 |
+| Stride | 4.27 studs at 1° sampling |
 | Lift | 1.25 studs |
-| Duty (planar stance) | 0.51 |
+| Planar duty | 0.51 |
 | Minimum transmission angle | 32.1° |
-| Foot path height | from 5.02 to 3.76 studs below the crank axle |
-| Foot stance, fore and aft | from 1.75 to 6.02 studs ahead of the crank axle |
-| Lowest joint (B or C) | 2.0 below the crank axle, so 3.5 studs above the contact |
+| Foot path height | 5.02 to 3.76 studs below the crank axle |
+| Foot stance, fore and aft | 1.75 to 6.02 studs ahead of the crank axle |
+| Lowest joint | B at 2.0 below the crank axle, 3.5 above the contact |
+| Coupler clearance | 0.88 stud |
 
-The spike's frame has x pointing backwards; the numbers above are
-converted. Stage 0 reproduces them from the template and fixes the branch
-value in the leg frame.
-
-Alternatives the spike found: (c 2, pivot 4, 8, r 9, k 4, a 4, b 4) has a
-47° transmission angle and 5.4° rock, but its rocker uses two holes 9 apart
-on an 11-hole beam with a spare hole overhanging; (r 10, a 5, b 4) lifts
-1.87 but rocks 8.5° to 8.9°. The search can reach both.
+Alternatives the spike found: (r 9, a 4, b 4) has a 47° transmission
+angle and 5.4° rock (ground-level centre of mass), its rocker overhanging a
+spare hole; (r 10, a 5, b 4) lifts 1.87 but rocks 8.5° to 8.9°. The search
+can reach both.
 
 ### Leg parts and joints
 
-Per leg, all in the kit (45544 + 45560). "Need" is for four legs.
+Per leg, all in the kit. "Need" is for four legs.
 
-| Role | Part | Need / have | Joint and connector |
+| Role | Part | Need / have | Joint |
 |---|---|---|---|
 | Crank | `6632` thin liftarm 1×3, axle holes at both ends | 4 / 10 | keyed on the crankshaft |
-| Coupler, main | `32524` beam 7 holes, holes −1 to 5 on the B–C line | 4 / 20 | B: smooth axle-pin `3749`, axle end in the crank, pin end in the coupler |
-| Coupler, foot arm | `32140` L-beam 2×4: corner at hole 5, short arm over holes 4 and 5, long arm the 3 holes on to the foot | 4 / 18 | stacked on the main beam: pin at hole 5 (`2780`) and the 3L pin at C |
-| Rocker | `32525` beam 11 holes, span 10, no spare hole | 4 / 10 | C: 3L pin `6558` through main beam, foot arm and rocker (Open Question 4); pivot: see "Side frame" |
+| Coupler, main | `32524` beam 7 holes, its holes −1 to 5 on the B–C line (B at hole 0, C at hole 4) | 4 / 20 | B: smooth axle-pin `3749`, axle end in the crank, pin end in the coupler |
+| Coupler, foot arm | `32140` L-beam 2×4: corner at hole 5, short arm over holes 4 and 5, long arm the 3 holes on to the foot | 4 / 18 | pinned to the main beam at hole 5 (`2780`) and by the C pin |
+| Rocker | `32525` beam 11 holes, span 10 | 4 / 10 | C: 3L pin `6558` through main beam, foot arm and rocker (Open Question 4) |
+| Rocker pivot | 8L axle with stop `55013`, one bush `3713` | 4 / 8, 4 / 55 | see "Side frame" |
 | Foot | the end hole of the foot arm's long arm | | contact 0.5 stud below the hole's centre |
 
-`coupler.py` shows every other hole of the coupler stays at least 0.88
-stud above the foot's stance height at every angle, so the foot is the
-lowest point of the leg.
+`links.py` maps each role and span to a part, its holes and joints, and
+rejects combinations it cannot build:
 
-`modules/locomotion/links.py` maps each role and span to a part: crank
-`6632` (span 2) or `60483` (span 1) (`32449`, span 3, has only two in the
-kit, not enough for four legs); rocker and coupler main, the straight
-beams 3 to 15 holes; foot arm, `32140` (across 1 or 3) or `32526` L 3×5
-(across 2 or 4). The search proposes only what this table offers, and the
-inventory check counts the parts.
+*   Crank: span 2 only (`6632`). `60483` is thick and has a pin hole, and
+    `32449` (span 3) has two in the kit, so neither serves four legs.
+*   Coupler main: the shortest straight beam with holes −1 to max(k, a),
+    B at hole 0 and C at hole k (beams 3 to 15 holes).
+*   Foot arm: for across 3, `32140` with its corner at hole a and its short
+    arm along the coupler toward B; for across 2 or 4, `32526` L 3×5 the
+    same way; across 1, the corner hole of `32140` turned so its long arm
+    lies along the coupler. The foot arm must cover C or hole a − 1 so it
+    is held by two pins; a template where it cannot is not buildable.
+*   Rocker: the shortest straight beam with at least r + 1 holes.
 
 ### Side frame and layer stack
 
-Each side has one side frame. Its centre plane is at lateral z = ±W/2 (W
-from "Body and centre of mass"), and its holes, in the leg frame, are:
-crankshaft (0, 0), transfer axle (0, 4), front rocker pivot (4, 8) used
-from the outer face, back rocker pivot (−4, 8) used from the inner face.
+Each side has one side frame. Its centre plane is at lateral ±W/2 (W from
+Open Question 2), and its holes, in the front leg's frame, are: crankshaft
+(0, 0), transfer axle (0, 4), front rocker pivot (4, 8) used from the outer
+face, back rocker pivot (−4, 8) used from the inner face.
 
 Layers, as the lateral offset from the frame's centre plane, positive
 outward (LDU; a beam is 20 thick, a thin liftarm 10):
@@ -453,131 +525,142 @@ outward (LDU; a beam is 20 thick, a thin liftarm 10):
 | Offset (LDU) | Part | Where in the leg plane |
 |---|---|---|
 | 90 to 110 | front rocker `32525` | swings from (4, 8) |
-| 70 to 90 | front foot arm `32140` | |
+| 70 to 90 | front foot arm | |
 | 50 to 70 | front coupler main `32524` | |
 | 40 to 50 | front crank `6632` | on the crankshaft |
-| 30 to 50 | T-beam `60484`: bar over (−1, 8) to (1, 8), stem over (0, 7) and (0, 6) | above y = 5.5; the crank's sweep stays within 3 studs of (0, 0) |
+| 30 to 50 | T-beam `60484`: bar over (−1, 8) to (1, 8), stem over (0, 7) and (0, 6) | above y = 5.5; the crank's sweep stays within 2.5 studs of (0, 0) |
 | 10 to 30 | vertical beam `40490`, 9 holes, (0, 0) to (0, 8) | bearings for the crankshaft and the transfer axle |
 | −10 to 10 | horizontal beam `40490`, 9 holes, (−4, 8) to (4, 8); 40T gear on the crankshaft; 24T gear on the transfer axle | beam above y = 7.5, gears below y = 5.7 |
 | −30 to −10 | vertical beam `40490` | bearings |
 | −50 to −30 | T-beam `60484` and back crank, mirrored | |
-| −110 to −50 | back leg, the same stack mirrored | swings from (−4, 8) |
+| −110 to −50 | back leg, mirrored | swings from (−4, 8) |
 
-Why it is rigid: each T-beam pins to the horizontal beam at three holes
-(3L pins at x = ±1, which cross the vertical beam's layer where it has no
-part, and at x = 0 through the vertical beam) and to its vertical beam at
-(0, 7) and (0, 6), so no beam can turn about a single pin.
+How it holds together:
 
-Why the legs miss each other and the frame (`lattice/` numbers, re-checked
-on placed parts in stage 1):
+*   The two T-beams and the horizontal beam share three through-axles at
+    (−1, 8), (0, 8) and (1, 8): 7L axles `44294` from −70 to 70 LDU with a
+    bush `3713` at each end (50 to 70 and −70 to −50, where no leg part
+    reaches above y = 2.92). Three axles stop the beams turning. Six of
+    the kit's seven `44294`.
+*   Each T-beam's stem holds its vertical beam with 2L pins (`2780`) at
+    (0, 7) and (0, 6), from 10 to 50 LDU.
+*   The crankshaft is a 5L axle (`32073`) from −50 to 50 LDU, ending inside
+    the cranks.
+*   Each rocker pivot is a `55013` through rocker, foot arm, coupler, crank
+    layer, T layer and vertical-beam layer into the horizontal beam (120
+    LDU of layers), its stop outside the rocker and a bush at the inner end.
 
-*   The two legs of one side are on opposite faces and never share a
-    layer. This removes draft 1's blocker 2.
-*   Coupler holes pass over the crankshaft's centre, so the crankshaft ends
-    inside the cranks: a 5L axle (`32073`) from −50 to 50 LDU.
+Why the legs miss each other and the frame (spike numbers, re-checked on
+capsule outlines by the review, re-checked on placed parts in stage 1):
+
+*   The two legs of one side are on opposite faces and never share a layer.
+*   No coupler hole comes within 6.35 studs of a rocker pivot; no leg part
+    rises above y = 8.5.
 *   The crank's axle-pin protrudes 10 LDU toward the frame (40 to 30 LDU);
     the only part in that layer is the T-beam, which stays above y = 5.5.
-*   Each rocker pivot is an axle through rocker, foot arm, coupler, crank
-    layer, T layer and vertical-beam layer into the horizontal beam. No
-    coupler hole comes within 6.35 studs of the pivot, the crank stays
-    within 3 studs of (0, 0), and the T-beam ends at x = ±1.5. The axle
-    needs retention at both ends; stage 1 picks its length and bushes
-    from the kit (7L `44294`: 7, 8L `3707`: 3, bush `3713`: 55).
 
 ### Drive
 
 One large motor per side turns its crankshaft through a 24T gear on a
 transfer axle at (0, 4) and a 40T gear on the crankshaft, both in the
-frame's middle layer: centre distance 1.5 + 2.5 = 4 studs, ratio 40/24 =
-5/3 reduction, one external mesh, so the crankshaft turns opposite to the
-transfer axle. `gear_ratio()` computes this from the module's `GearMesh`
-list (it is never typed by hand), and `GEOM_GEAR_MESH` checks the
-distance.
+frame's middle layer: centre distance 1.5 + 2.5 = 4 studs, a 5/3
+reduction, one external mesh, so the crankshaft turns opposite to the
+transfer axle.
+
+`geometry/gears.py` `gear_ratio(assembly, table, from_axle, to_axle)`
+computes the signed ratio from the `GearMesh` list, each gear's
+`GearInfo.teeth` in the table, and the axle joints that put gears on the
+same axle. `GEOM_GEAR_MESH` checks the distance.
 
 Why (0, 4): it is the only lattice point at a valid mesh distance from the
 crankshaft that no leg sweeps. The transfer axle passes through the inner
 leg's layers there with 0.59 stud to the nearest link edge, 0.35 after the
-axle's own radius. Every point 3 studs away (an 8T gear) is swept. The
-24T's tips reach y = 5.61; the middle layer holds nothing else below
-y = 7.5, so the gear is clear (the T-beam stem, which reaches down to 5.5,
-is in another layer).
-
-The transfer axle runs inward from the middle layer to the motor's output,
-beyond the inner leg's layers (inside −110 LDU). The motor sits under the
-brick with its body along x. Its outline and output position come from the
-collected part file and `MOTOR_SPECS`; stage 1 places it and the swept
-check confirms the clearance (Open Question 1).
+axle's own radius. The 24T's tips reach y = 5.61; the middle layer holds
+nothing else below y = 7.5. The transfer axle runs inward to the motor's
+output, beyond the inner leg's layers; stage 1 places the motor and its
+mount (Open Questions 1 and 2).
 
 ### Body and centre of mass
 
-*   **Brick on top.** The EV3 brick lies flat above the side frames, on
-    cross beams pinned to both horizontal beams at y = 8. No leg part
-    reaches above y = 8.5 (the rocker pivots are the legs' highest
-    points), so nothing touches the brick.
-*   **Frame spacing W** follows from what must fit between the frames'
-    centre planes: two inner leg stacks (110 LDU each) and the two motors
-    side by side. `place()` computes W and reports it in `measured`; it is
-    not searched. With the foot arm's centre 80 LDU (4 studs) from the
-    frame's centre plane, the outer feet are at ±(W/2 + 4) studs and the
-    inner feet at ±(W/2 − 4).
-*   **Centre of mass** is a fixed point: x = 0 (over the crankshafts),
-    z = 0, `COM_HEIGHT_STUDS` above the crankshafts (default 8, the top of
-    the frame, where the brick sits; the brick and motors carry most of
-    the mass). Tier 1 checks rock and tipping for x within
-    `COM_X_BAND_STUDS = 1` of that point.
-*   **Sensor socket.** The front cross beam provides a `beam_face` socket,
-    so `sensor.ir_front` (which mounts on `beam_face`) attaches unchanged,
-    and a test proves it.
+*   **Brick on top.** The EV3 brick lies flat above the side frames on the
+    frame-to-frame members (Open Question 2), above y = 8.5, so no leg
+    part touches it.
+*   **Frame spacing W** follows from the two inner leg stacks (110 LDU each)
+    and the motors side by side between them. `place()` reports W in
+    `measured`. The foot arm's centre is 80 LDU (4 studs) from the frame's
+    centre plane, so the outer feet are at ±(W/2 + 4) and the inner feet at
+    ±(W/2 − 4): the outer track is W + 8, the inner W − 8.
+*   **Centre of mass.** `frame.py` estimates it from the brick (its
+    module's `mass_g`), the two motors (`MOTOR_SPECS`) and the rest of the
+    walker lumped at the frame's centre (the walker's `mass_g`). `place()`
+    picks the brick's fore-and-aft hole so the estimate is as close as
+    possible to `COM_X_TARGET_STUDS = −0.4` (behind the crankshafts) at
+    `COM_HEIGHT_STUDS = 8`, and reports the estimate in `measured`.
+*   **Why behind.** The draft-2 review rested the walker by normal
+    projection at W = 18 and height 8 and moved the centre of mass fore and
+    aft over side phases 150° to 210°:
+
+    | Centre of mass, fore (+) or aft (−) of the crankshafts | Tipping samples (of 900) |
+    |---|---|
+    | +1.0 | 49 |
+    | +0.75 | 22 |
+    | +0.5 to −1.25 | 0 |
+    | −1.5 | 6 |
+    | −2.0 | 44 |
+
+    At W = 22 the safe range is +0.75 to −1.25. Tier 1 checks the estimate
+    ± `COM_X_BAND_STUDS = 0.75`, sampled at the estimate and both edges,
+    which at the target spans +0.35 to −1.15.
+*   **Sensor socket.** The front frame-to-frame member provides a
+    `beam_face` socket, so `sensor.ir_front` attaches unchanged, and a test
+    proves it.
 
 ### The walker
 
 A front leg and a back leg on each crankshaft, crank-arm offset 0, sides
-180° apart. Rock from `rock2.py` (planar feet, rest on the lower facet),
-for side phases 150° to 210° and the centre of mass at x = −1, 0 and +1:
+180° apart. Worst rock over side phases 150° to 210°, by normal projection
+with the centre of mass 8 studs up (draft-2 review):
 
-| Track, outer / inner feet (studs) | 150° | 165° | 180° | 195° | 210° | x = ±1, 180° |
-|---|---|---|---|---|---|---|
-| 16 / 8 | 5.7 | 5.6 | 5.5 | 5.6 | 5.7 | 5.5 |
-| 18 / 10 | 5.0 | 4.9 | 4.8 | 4.9 | 5.0 | 4.8 |
-| 22 / 14 | 4.0 | 3.9 | 3.9 | 3.9 | 4.0 | 3.9 |
-| 26 / 10 | 4.5 | 4.3 | 4.2 | 4.3 | 4.5 | 4.2 |
+| W | Outer / inner track | Worst rock |
+|---|---|---|
+| 18 | 26 / 10 | 4.5° |
+| 22 | 30 / 14 | 3.7° |
+| 26 | 34 / 18 | 3.2° |
 
-At track 26 / 10, crank-arm offset 90° rocks 15.6°, 180° rocks 9.4° and
-270° rocks 9.6°; side phase 0° tips. So the default fixes the offset at 0,
-and the search may try the others.
-
-`rock2.py` keeps the centre of mass at ground level; tier 1 raises it to
-`COM_HEIGHT_STUDS` (step 6 of "Tier 1").
+Rock barely depends on the centre of mass inside its safe range; the
+range is what tips. Side phase 0° tips, and crank-arm offsets 90°, 180°
+and 270° rock 9° to 16°, so step 2 fixes the offset at 0 and the program
+must hold the sides 180° apart.
 
 ### The mechanism contract
 
-New fields and entry points:
-
 ```python
 class SubModel(BaseModel):            # geometry/types.py, addition
-    mechanism_parts: list[str] = []   # parts that may carry a PlanarPose
+    mechanism_parts: list[str] = []
 
 class Module:                         # modules/base.py, additions
     mechanism: Callable[[dict], MechanismFragment] | None = None
-    place_at: Callable[[dict, dict[str, float]], SubModel] | None = None
-    # place_at(params, {crankshaft_id: theta_deg}) places the robot at those angles
+    search_space: Callable[[dict], SearchSpace] | None = None
 
 def pose_moving(fragment: MechanismFragment,
                 angles: dict[str, float]) -> dict[str, PlanarPose]:
-    # model/mechanism.py: poses of every mechanism part at those crank
-    # angles, by the same four_bar call place() uses. Tier 1 uses this, not
-    # place_at, so a sample does no geometry-table lookups.
+    # model/mechanism.py: every mechanism part's pose at those crank
+    # angles, by the same solve() place() uses; no geometry-table lookups
 ```
+
+`place(params)` sets the left crankshaft to `build_angle_deg` and the right
+to `build_angle_deg − side_phase_deg`; tier 1 moves parts with
+`pose_moving`.
 
 ```python
 class LegInstance(BaseModel):
     id: str                          # "left_front"
     template: LegTemplate
-    reflected: bool                  # back legs
+    linkage: Linkage                 # lambda_linkage(template)
     plane: Pose                      # leg frame in the module frame
+    back: bool                       # plane rotated 180° about vertical
     crankshaft: str
-    arm_offset_deg: Literal[0, 90, 180, 270]
-    parts: dict[str, str]            # role -> placed part id
+    parts: dict[str, str]            # link or point id -> placed part id
 
 class Crankshaft(BaseModel):
     id: str
@@ -590,18 +673,20 @@ class MechanismFragment(BaseModel):
     legs: list[LegInstance]
     crankshafts: list[Crankshaft]
     side_phase_deg: float
-    param_of: dict[str, str]         # template field or quantity -> ParamSpec name
+    param_of: dict[str, str]         # template field -> ParamSpec name
 ```
 
-`param_of` lets tier 1 name the parameter in a finding without importing
-`modules/`. `mechanism.json` writes the fragments with the spec hash and
-the geometry fingerprint; no stable schema is promised until step 4.
+Links map to bodies, joints to revolute joints and dyads to loop closures,
+so step 4's MJCF writer can read a fragment through an adapter (departure
+6). `param_of` lets tier 1 name a parameter without importing `modules/`.
+`mechanism.json` writes the fragments with the spec hash (sha256 of the
+spec's canonical JSON) and the geometry fingerprint; no stable schema is
+promised until step 4.
 
-The walker's parameters (all `ParamSpec`, ranges from `links.py`):
-`crank_span_studs` (2), `rocker_pivot_dx_studs` (4),
-`rocker_pivot_dy_studs` (8), `rocker_span_studs` (10),
-`coupler_span_studs` (4), `foot_along_studs` (5), `foot_across_studs` (3),
-`branch`, `crank_arm_offset_deg` (0), `side_phase_deg` (180, not searched),
+The walker's parameters (all `ParamSpec`): `crank_span_studs` (2),
+`rocker_pivot_dx_studs` (4), `rocker_pivot_dy_studs` (8),
+`rocker_span_studs` (10), `coupler_span_studs` (4), `foot_along_studs` (5),
+`foot_across_studs` (3), `branch` (−1), `side_phase_deg` (180),
 `build_angle_deg` (0).
 
 ### Tier 1 (`sim/kinematic.py`)
@@ -609,72 +694,62 @@ The walker's parameters (all `ParamSpec`, ranges from `links.py`):
 Input: the resolved spec, the placed assembly and the fragments. Output:
 findings, one `CheckRun` with a sub-check per step, and a `Tier1Result`.
 
-1.  **Classify** each distinct template. Fail fast with `SIM_LINKAGE_LOCK`.
-2.  **Sample** θ every `SAMPLE_DEG = 5` over 360°, for each side phase in
-    nominal ± `SIDE_PHASE_BAND_DEG = 30` in 15° steps.
-3.  **Solve** each leg with `four_bar`; check branch, lengths, transmission.
-4.  **Pose** the mechanism parts with `pose_moving`.
-5.  **Collide**: every pair where at least one part moves, with
-    `obb.overlap` and step 1's exemptions, including pairs inside one leg
-    and pairs against the frame, drive and body.
-6.  **Rest** (`sim/rest.py`): contact points of all feet plus the body's
-    lowest box corners; find the lower-hull facet the gravity line through
-    the centre of mass meets, for each x in the centre-of-mass band. Tilt
-    the body by that facet, recompute where the centre of mass at
-    `COM_HEIGHT_STUDS` falls, and check it is still over the facet; if not,
-    or if no facet is met, `SIM_TIPS`. Report rock, which feet are on the
-    facet, and body clearance.
-7.  **Metrics** per leg: stride, lift, planar and robot duty, foot speed
-    while down. Per robot: worst rock, worst clearance, slip (spread of
-    foot speeds on the facet; no finding), torque estimate.
-8.  **Refine**: the final candidate is re-run at `REFINE_SAMPLE_DEG = 1`,
-    so a short lock or collision between 5° samples is caught. `botspawn
-    sim` always refines; the search refines only its winner.
+1.  **Classify** each distinct linkage. Fail fast with `SIM_LINKAGE_LOCK`.
+2.  **Solve** each leg at every `SAMPLE_DEG = 5` over 360°; check branch,
+    lengths, transmission angle.
+3.  **Collide**, per crankshaft over θ only (the two sides never meet):
+    pose the crankshaft's legs with `pose_moving` and test every pair in
+    which a part moves, with `obb.overlap` and the exemptions, against the
+    other leg, the frame, the drive and the body.
+4.  **Rest** (`sim/rest.py`), for each side phase in nominal ±
+    `SIDE_PHASE_BAND_DEG = 30` in 15° steps and each centre-of-mass x in
+    {estimate − 0.75, estimate, estimate + 0.75}: build the contact points
+    and the body's lowest box corners, find the stable facets (Terms), rest
+    on the stable facet with the least tilt. `SIM_TIPS` when no facet of
+    feet only is stable; `SIM_BELLY_CONTACT` when the rest facet holds a
+    body point or the body comes within 0.5 stud of it. Record rock and
+    which feet carry the robot.
+5.  **Metrics** per leg: stride, lift, planar duty, and the share of
+    samples the foot is on the rest facet. Per robot: worst rock, worst
+    clearance.
+6.  **Refine**: `botspawn sim` re-runs steps 2 and 3 at
+    `REFINE_SAMPLE_DEG = 1`; the search refines only its winner.
 
-Constants live in `sim/kinematic.py` with units in the name:
+Without the collected parts, step 3 and the clearance part of step 4
+report `skipped: missing parts <ids>` and step 4 rests on feet only.
+
+Constants live in `sim/kinematic.py`, with units in the name:
 `SAMPLE_DEG = 5`, `REFINE_SAMPLE_DEG = 1`, `SIDE_PHASE_BAND_DEG = 30`,
-`CONTACT_TOL_STUDS = 0.1`, `FOOT_DROP_STUDS = 0.5`,
+`SIDE_PHASE_STEP_DEG = 15`, `FOOT_DROP_STUDS = 0.5`,
 `MIN_TRANSMISSION_DEG = 20`, `MIN_STRIDE_STUDS = 4`, `MIN_LIFT_STUDS = 1`,
 `MAX_ROCK_DEG = 8`, `MIN_BELLY_CLEARANCE_STUDS = 0.5`,
-`LENGTH_TOL_STUDS = 0.01`, `SINGULAR_TOL_STUDS = 0.05`,
-`COM_X_BAND_STUDS = 1`, `COM_HEIGHT_STUDS = 8`,
-`TORQUE_SAFETY_FACTOR = 2`.
+`COM_X_BAND_STUDS = 0.75`. `COM_X_TARGET_STUDS` and `COM_HEIGHT_STUDS`
+live in `frame.py`; `CONTACT_TOL_STUDS = 0.1`, `SINGULAR_TOL_STUDS` and
+`LENGTH_TOL_STUDS` in `model/linkage.py`.
 
-Torque estimate: total mass (the modules' existing `mass_g`) times the
-largest rate of body height change per radian of crank, times
-`TORQUE_SAFETY_FACTOR`, against `MOTOR_SPECS` rated torque times the
-ratio. It ignores friction, so it is a warning only.
-
-Cable stretch, in simulator.md's tier-1 list, is out of step 2: both motors
-are fixed to the body, so no cable moves.
+Cable stretch, in simulator.md's tier-1 list, is out of step 2: both
+motors are fixed to the body.
 
 ### Findings
 
-New codes, stage `simulator`, `tier = 1`:
+New codes, stage `simulator`, `tier = 1`, all routed to `designer`:
 
-| Code | Severity | When | Param named |
-|---|---|---|---|
-| `SIM_LINKAGE_LOCK` | error | not a crank-rocker, no closure, or singular | the span whose ±1 or ±2 change passes `classify` |
-| `SIM_BRANCH_FLIP` | error | C changes branch | the span nearest its bound |
-| `SIM_LOW_TRANSMISSION` | error | transmission below 20° | the span with the largest effect |
-| `SIM_SELF_COLLISION` | error | two parts overlap at some sample | the span or offset that separates them; names both parts and the phase |
-| `SIM_RANGE_SHORT` | error | stride or lift below the minimum | the span with the largest effect |
-| `SIM_ROCK` | error | rock above 8° | `crank_arm_offset_deg`, then spans |
-| `SIM_TIPS` | error | centre of mass not over the rest facet | `crank_arm_offset_deg`, then spans |
-| `SIM_BELLY_CONTACT` | error | body below 0.5 stud | the span with the largest effect |
-| `SIM_LOW_TORQUE_MARGIN` | warning | estimated torque above half the rated torque | none (module author) |
+| Code | When | Param named |
+|---|---|---|
+| `SIM_LINKAGE_LOCK` | not a crank-rocker, no closure, or singular | the field whose `nearest_passing` value is closest (ties: rocker, coupler, crank, pivot dy, pivot dx), with that value in the hint |
+| `SIM_BRANCH_FLIP` | a dyad's side sign differs from its branch | the same rule |
+| `SIM_LOW_TRANSMISSION` | transmission below 20° | the same rule, gate = transmission |
+| `SIM_SELF_COLLISION` | two parts overlap at some sample | none; names both parts and the phase |
+| `SIM_RANGE_SHORT` | stride or lift below the minimum | the same rule, gate = stride and lift |
+| `SIM_ROCK` | rock above 8° | the same rule, gate = rock |
+| `SIM_TIPS` | no stable facet of feet | none; names the side phase and centre-of-mass x |
+| `SIM_BELLY_CONTACT` | body on or within 0.5 stud of the rest facet | none |
 
-"Largest effect" re-runs the planar leg metrics with each span ±1, so the
-hint states a direction that was tried. Draft 1's `SIM_UNSTABLE_PHASE` is
-split into `SIM_ROCK` and `SIM_TIPS`; `SIM_GAIT_MISMATCH` and
-`SIM_FOOT_SLIP` are dropped.
+`direction` is `increase` or `decrease` from the sign of the change. Draft
+1's `SIM_UNSTABLE_PHASE` is split into `SIM_ROCK` and `SIM_TIPS`;
+`SIM_GAIT_MISMATCH`, `SIM_FOOT_SLIP` and the torque warning are dropped.
 
-Routing: every tier-1 finding routes to `designer`, except
-`SIM_LOW_TORQUE_MARGIN` (`module_author`). Routing by reproducing a finding
-on the module's defaults moves to step 3, when a designer exists to route
-to.
-
-Schema additions, all optional with defaults so step-1 lines load:
+Schema additions, optional with defaults so step-1 lines load:
 `ValidationError.tier: int | None`, `param: str | None`,
 `direction: Literal["increase", "decrease"] | None`;
 `Location.phase_deg: float | None`, `side_phase_deg: float | None`.
@@ -682,55 +757,69 @@ Schema additions, all optional with defaults so step-1 lines load:
 ### `CheckRun` and applicable checks
 
 `CheckRun` gains `reason: str | None` and `sub: list[SubCheck]` (`name`,
-`status` in `ran`, `failed`, `skipped`, `reason`), so `check_assembly`
-reports each geometry sub-check and tier 1 each of its steps.
-`_check_stance` (`GEOM_STANCE`) reports `skipped: no wheels` for a walker
-instead of returning nothing; tier 1's rest check replaces it.
+`status` in `ran`, `failed`, `skipped`, `reason`). `validators/base.py`
+fills `sub` only for tier 1's `CheckRun`; geometry's `CheckRun` is
+unchanged. `_check_stance` (`GEOM_STANCE`) returns a skip with `reason`
+`no wheels` for a walker; tier 1's rest check replaces it.
 
 ### Byte identity
 
 For the step-1 reference (`examples/reference.json`), a regression test
 pins:
 
-*   `model.mpd`: byte-identical except the geometry fingerprint in its
-    header, which changes because `table.json` gains parts. The test
-    builds the expected header from the current fingerprint and pins every
-    other byte.
+*   `model.mpd`: byte-identical except its header, which the test rebuilds
+    with `cli._geometry_header` (the fingerprint and the lock values can
+    change at a collect run).
 *   `bom.json`: byte-identical.
-*   `findings.json`: byte-identical. The writer keeps `schema_version: 1`
-    and leaves out the new fields when no finding uses them; it writes
-    `schema_version: 2` only when one does.
+*   `findings.json`: byte-identical. The writer leaves the new fields out
+    of a finding or `CheckRun` when they hold their defaults and keeps
+    `schema_version: 1`; it writes `schema_version: 2` when any is set.
 
-### The search (`design/tune.py`)
+The exact-dict asserts in `tests/test_assemble.py` (lines 120, 189) and
+`tests/test_placed_modules.py` (line 71) are updated for the new fields.
+
+### The search (`loop/search.py`)
 
 ```python
-def tune(module: str, base_params: dict, checks: Sequence[Check],
-         budget_s: float = 120) -> TuneResult
+class SearchSpace(BaseModel):
+    fields: dict[str, list[int]]     # field -> allowed values, from links.py
+    start: dict[str, int]
+
+class Gate(Protocol):
+    name: str
+    def __call__(self, candidate: dict[str, int]) -> GateResult: ...
+    # GateResult: passed, metrics, codes
+
+def search(space: SearchSpace, gates: Sequence[Gate],
+           objective: Callable[[dict], tuple], keep: int,
+           budget_s: float) -> SearchResult
 ```
 
-`checks` is an ordered list injected by `cli`; `tune` never imports `sim/`
-or `geometry/`, and its tests use fake checks.
+`search` knows nothing of legs: the walker supplies `search_space()`,
+`cli` builds the gates from `model/linkage.py` (planar), `sim/rest.py`
+(walker rest) and the geometry and tier-1 checks (placed), and tests use
+fake gates.
 
-*   **Space** (bounded by `links.py`): crank 1 or 2; rocker pivot dx 2 to
-    6, dy 4 to 10; rocker 4 to 14; coupler 2 to 8; foot along −1 to
-    coupler + 2, across 1 to 4; branch ±1; crank-arm offset in four values.
-    Side phase is not searched. About 120,000 leg templates before pruning.
-*   **Order**: the planar leg gates (closure, transmission, stride, lift,
-    planar duty at least 0.4, coupler holes above the foot) per distinct
-    template; walker rest over the side-phase band for the survivors (the
-    spike: under twenty); placement and geometry on the best `K = 20`
-    only.
-*   **Objective**: lowest worst-case rock among candidates that pass every
-    gate; ties by longer stride, then larger transmission angle. No
-    weights. (Draft 1 used longest stride; the review showed rock is the
-    binding constraint.)
-*   **Mode**: collect-all. Each candidate's line in `search.jsonl` records
-    its parameters, the last gate it passed, its metrics and codes.
-*   **Budget**: the numpy spike runs the planar stage on a 6,000-template
-    lattice in about 23 s. Pure Python is slower, so the planar stage
-    prunes by Grashof's inequality before solving, and the result says
-    whether the space was exhausted within `budget_s`.
-*   **Gear ratio** is not searched; the module fixes it.
+*   **Space** (walker): crank fixed at 2; pivot dx 2 to 6, dy 4 to 10;
+    rocker 4 to 14; coupler 2 to 8; foot along −1 to coupler + 2, across 1
+    to 4; branch fixed at the start's. That is 97,020 templates over 2,695
+    distinct four-bars; each four-bar is solved once and its foot choices
+    are cheap transforms of the solved joints.
+*   **Order**: rings of growing L1 distance from `start`, so a repair finds
+    near solutions first and the budget cuts the far ones.
+*   **Gates**, cheapest first: planar (closure, transmission, stride, lift,
+    planar duty ≥ `MIN_PLANAR_DUTY = 0.4`, coupler clearance ≥
+    `MIN_COUPLER_CLEARANCE_STUDS = 0.5`, buildable in `links.py`); walker
+    rest over the side-phase band and centre-of-mass band; placement,
+    geometry and tier 1 at 1° on the best `SEARCH_KEEP = 20` only.
+*   **Objective**: lowest worst rock, then longer stride, then larger
+    transmission angle; the winner is the best candidate that passes every
+    gate.
+*   **Records**: `search.jsonl` has one line per candidate that reached a
+    gate (pruned templates are counted, not listed): parameters, last gate
+    passed, metrics, codes.
+*   **Budget**: `budget_s = 120`. Stage 0 times the planar gate in pure
+    Python; the result says whether the space was exhausted.
 
 ### Outputs
 
@@ -739,50 +828,60 @@ Next to step 1's files in the run directory:
 *   `mechanism.json`: the fragments, the spec hash, the geometry
     fingerprint.
 *   `tier1.json`: per sample and side phase, each foot's position, which
-    feet are on the facet, rock, clearance, transmission angles, and every
+    feet carry the robot, rock, clearance, transmission angles, and every
     finding with its phase.
 *   `foot_path.svg`: the front leg's foot path in its leg frame at 1:1
     (1 stud = 8 mm, SVG units in mm), with the crankshaft, rocker pivot and
-    the frame's holes marked, the stance segment highlighted, the parts
-    list for one leg, and a 10-stud (80 mm) scale bar.
-*   `search.jsonl` (tune only).
+    frame holes marked, the stance segment highlighted, the parts list for
+    one leg, and a 10-stud (80 mm) scale bar.
+*   `search.jsonl` and `<spec name>.tuned.json` (tune only).
 
 ### CLI
 
 *   `botspawn sim SPEC.json [--out DIR]`: geometry at the build angle, then
     tier 1; writes the outputs; exits non-zero on any error.
-*   `botspawn tune SPEC.json --module ID [--budget S] [--out DIR]`: searches
-    that instance's parameters and writes `SPEC.tuned.json`.
+*   `botspawn tune SPEC.json --instance ID [--budget S] [--out DIR]`:
+    searches that module instance's parameters and writes the tuned spec
+    to `DIR/<spec name>.tuned.json`.
 
 ### Catalog and library
 
-New parts go into `data/parts.json` and need collected LDraw files:
-`6632`, `60483`, `32524`, `32525`, `32140`, `32526`, `60484`, `40490`,
-`44294`, `3707`, `32073`, `4519`, `3713`, `3749`, `6558`, `3649` (40T),
-`3648b` (24T), and any straight beam not yet collected. `check_gears` and
-table lookups raise an error naming the missing part instead of `KeyError`.
-
-Tests that need a part's geometry use a new marker, `needs_parts("6632",
-...)`, which skips with a warning naming the missing parts. The existing
-`ldraw_library` skip (which only looks for pyldraw3's manifest) stays for
-tests that need the library itself.
+*   Already collected and in the table: `32073`, `32524`, `32525`, `32526`,
+    `40490`, `3713`, `6558`.
+*   In `parts.json` but not collected: `32140`, `44294`, `4519`.
+*   New to `parts.json` and to collect: `6632`, `60484`, `3749`, `55013`,
+    `3649` (40T) and `3648b` (24T) with their teeth, `32523` and `32449`
+    (the search's beam range), the other straight beams not yet collected,
+    and the connectors stage 1 picks for the frame-to-frame members.
+*   The inventory lists the 24T as `3648b` while `parts.json` and
+    `modules/library.py` use `3648`. Stage 2 settles the LDraw name and
+    both use it, so `check_inventory` counts it.
+*   A new marker `needs_parts("6632", ...)`, registered in
+    `pyproject.toml`, skips a test with a warning naming the missing parts.
+    The existing `ldraw_library` skip (pyldraw3 importable and
+    `data/ldraw/MANIFEST.json` present) stays for tests that need the
+    library itself.
 
 ### Departures from architecture.md, simulator.md and designer.md
 
 1.  No `sim` extra in step 2: tier 1 is pure Python. pylinkage is a
     dev-only test oracle; leggedsnake is not used.
-2.  The loop engine, check registry, stagnation and repetition stops, and
-    the `ResolvedSpec` move (promised by 01-geometry.md) go to step 3, with
-    routing by defaults, search records in the main trace, the prompt
-    change and `RULES_VERSION = 2`.
+2.  The loop engine, check registry, stagnation and repetition stops, the
+    `ResolvedSpec` move, search priors, routing by defaults, search records
+    in the main trace, the prompt change and `RULES_VERSION = 2` go to
+    step 3. `loop/search.py` arrives now, generic, for step 3 to reuse.
 3.  `MechanismFragment` lives in `model/`, answering architecture.md's
     open question 3.
 4.  New tier-1 codes join simulator.md's table; `SIM_UNSTABLE_PHASE`
-    becomes `SIM_ROCK` and `SIM_TIPS`; cable stretch leaves tier 1 for this
-    robot.
-5.  Stability in tier 1 is a quasi-static rest, not "centre of mass inside
-    the support polygon"; simulator.md and designer.md's walker example
-    are rewritten to match, with this module's parameters.
+    becomes `SIM_ROCK` and `SIM_TIPS`; cable stretch, torque and slip leave
+    tier 1 for this robot.
+5.  Stability in tier 1 is a quasi-static rest on a stable facet, not
+    "centre of mass inside the support polygon"; simulator.md and
+    designer.md's walker example are rewritten to match.
+6.  architecture.md describes a mechanism as bodies, joints, loop closures
+    and motor ratios. The fragment carries the same information as legs of
+    dyad chains plus crankshafts; step 4 adds an adapter to bodies and
+    joints rather than changing the fragment.
 
 ## Alternatives Considered
 
@@ -797,48 +896,42 @@ tests that need the library itself.
 ### Alternative B: leave moving parts out of geometry checks
 
 *   **Pros**: no `PlanarPose`, no oriented boxes.
-*   **Cons**: the LDraw file would show beams no check ever saw, and draft
-    1's layer collision was exactly the kind of fault this would miss.
+*   **Cons**: the LDraw file would show beams no check ever saw.
 *   **Reason for Rejection**: rejected by author.
 
 ### Alternative C: the textbook lambda on its straight segment (draft 1)
 
 *   **Pros**: classic, well documented, long flat stride.
 *   **Cons**: with the body above the legs it stands on its arc (duty
-    0.05); no straight-coupler crank-rocker stands on a flat far side.
+    0.05).
 *   **Reason for Rejection**: disproved by the draft review and the spike.
 
 ### Alternative D: Klann leg now
 
-*   **Pros**: designed to stand on its flat segment; well-known LEGO builds.
-*   **Cons**: six links per leg, more joints to place and check, more parts.
-*   **Reason for Rejection**: rejected by owner ("Lambda ajustada"):
-    Klann only if the adjusted lambda fails with margin, and it passes.
+*   **Pros**: designed to stand on its flat segment.
+*   **Cons**: six links per leg, more joints and parts.
+*   **Reason for Rejection**: rejected by owner ("Lambda ajustada").
 
 ### Alternative E: two crankshafts per side, coupled by gears
 
-*   **Pros**: front and back legs could sit on the same face; the drive has
-    more room.
+*   **Pros**: both legs on the same face; more room for the drive.
 *   **Cons**: uses all four 40T gears, fixes the leg spacing, and the
     review's spike rocked 19° or more at that spacing.
-*   **Reason for Rejection**: rejected by author; legs on opposite faces of
-    one crankshaft need no gears between legs. Kept as the fallback if
+*   **Reason for Rejection**: rejected by author; kept as the fallback if
     Open Question 1 fails.
 
 ### Alternative F: always three feet down
 
 *   **Pros**: statically stable at every sample.
 *   **Cons**: needs a duty factor of at least 0.75; the default leg reaches
-    0.51. It would mean more legs.
+    0.51.
 *   **Reason for Rejection**: rejected by owner (controlled rock).
 
 ### Alternative G: a weighted score against a target
 
 *   **Pros**: one number to rank by.
-*   **Cons**: no stage supplies a target yet; weights tuned on hand-picked
-    defaults prove nothing.
-*   **Reason for Rejection**: rejected by author until the description
-    stage (step 5) supplies targets.
+*   **Cons**: no stage supplies a target yet.
+*   **Reason for Rejection**: rejected by author until step 5.
 
 ### Alternative H: extract the loop engine now
 
@@ -846,48 +939,64 @@ tests that need the library itself.
 *   **Cons**: nothing in step 2 needs stagnation or repetition stops.
 *   **Reason for Rejection**: rejected by owner (deferred to step 3).
 
-### Alternative I: a mass table and computed centre of mass (draft 1)
+### Alternative I: a per-part mass table
 
-*   **Pros**: more faithful rock and tipping numbers.
-*   **Cons**: needs weighed or sourced masses; the spike's rock moves by
-    under 0.1° across the ±1 stud band.
-*   **Reason for Rejection**: rejected by author after the zoom-out review;
-    a fixed point with a band is checked instead.
+*   **Pros**: a better centre of mass.
+*   **Cons**: needs weighed or sourced masses for every part; the three
+    heavy items dominate, and tier 1 checks a band.
+*   **Reason for Rejection**: rejected by author until step 4.
+
+### Alternative J: a four-bar-only solver (draft 2)
+
+*   **Pros**: the simplest code for the lambda.
+*   **Cons**: Klann would need new machinery in the solver, tier 1 and the
+    fragment, against the intake's promise.
+*   **Reason for Rejection**: rejected after the draft-2 review; the dyad
+    chain costs little more.
+
+### Alternative K: a full search over the kit's leg space
+
+*   **Pros**: could find legs the lattice missed.
+*   **Cons**: hundreds of thousands of templates in pure Python; the
+    lattice spike already searched that space for the default.
+*   **Reason for Rejection**: rejected by author for step 2; an atlas is
+    future work.
 
 ## Risks and Mitigations
 
 | Risk | Mitigation |
 |---|---|
-| The quasi-static rest is optimistic: no momentum, play or compliance | Margin between 5.7° and 8°; the owner's hand-built leg; MuJoCo in step 4 |
-| The program cannot hold the side phase | The ±30° band shows the default tolerates it; side phase 0 tips, so step 4's code must synchronise the motors |
-| The transfer axle's 0.35-stud clearance is lost to real part outlines | Stage 1 checks it before the module is written; fallback Alternative E |
-| The 1.25-stud lift is too little on a real floor | Open Question 3; the printed path; the search can trade rock for lift |
-| Friction at the three-layer joint C | Open Question 4; the hand-cranked side in stage 3 |
+| The quasi-static rest is optimistic: no momentum, play or compliance | Rock 3.2° to 4.5° against 8°; the hand-cranked side; MuJoCo in step 4 |
+| The real centre of mass is forward of the estimate | Target 0.4 stud behind; band ±0.75 checked; the owner sees the brick's position in the model |
+| The program cannot hold the side phase | ±30° band checked; side phase 0 tips, so step 4's code synchronises the motors |
+| The transfer axle's clearance is lost to real outlines | Stage 1 and the physical gate; fallback Alternative E |
+| The 1.25-stud lift is too little on a real floor | The printed path; the search can trade rock for lift |
+| Friction or play at joint C or the cranks | Open Questions 3 and 4; the physical gate |
 | Float matrices change step-1 bytes | Plain poses keep the old path; "Byte identity" test |
-| New parts need a collect run the cloud cannot do | Stage 2 is the owner's; `needs_parts` skips; tier 1 and the search do not need it |
-| Pure-Python search too slow | Planar stage shared by the four legs; Grashof pruning; budget reported |
-| Sign conventions between the spike's frame and the leg frame | Stage 0 reproduces the spike's numbers from the template in the leg frame and asserts the walking direction |
+| New parts need a collect run the cloud cannot do | Stage 2 is the owner's; `needs_parts` skips; tier 1's planar steps and the search run without them |
+| Pure-Python search too slow | Four-bars solved once; ring order from the start; stage 0 timing; budget reported |
 
 ## Non-Functional Requirements
 
 *   Tier 1 for one walker at 5° and 5 side phases: under 2 s in pure
     Python on a laptop.
-*   The search over the default space: within its 120 s budget, or it says
-    it stopped early.
+*   The search: within its 120 s budget, or it says it stopped early.
 *   No new runtime dependency in the core install.
 *   Every constant has its unit in its name and lives in one module.
 
-### Additional Resources
+## Additional Resources
 
 *   The spike README, sections "Correction" and "Adjusted lambda on a stud
     lattice": [../../../spikes/02-legs-pylinkage/README.md](../../../spikes/02-legs-pylinkage/README.md).
 *   Draft 1 and its review: commit 880ac62 and
     [draft_review_report.md](draft_review_report.md).
+*   Draft 2 and its review: commit 8959f3d and
+    [draft2_review_report.md](draft2_review_report.md).
 
-### Future Improvements
+## Future Improvements
 
 *   Klann and Jansen legs, six legs, turning.
-*   Contact patches instead of points; a mass model.
+*   Contact patches instead of points; a per-part mass model.
 *   A cached atlas of feasible legs for the kit, as priors for step 3.
 *   Targets from the description stage replace "lowest rock".
 
@@ -895,39 +1004,43 @@ tests that need the library itself.
 
 ### Stages
 
-0.  **Template and leg frame.** `model/linkage.py` (`four_bar`,
-    `classify`, planar metrics) reproduces the default leg's numbers in the
-    leg frame, with the walking direction; tests against the spike's
-    numbers and pylinkage (dev). Pure Python, no geometry.
-1.  **One side, digitally.** `PlanarPose`, `obb.py`, the call-site changes,
-    and a test-only placement of one side frame with two legs, the gears
-    and a motor outline, swept at 1°. Decides Open Question 1. Uses the
-    step-1 geometry already collected plus hand-entered boxes for the new
-    parts, replaced in stage 4.
+0.  **Linkage model.** `model/linkage.py` (dyad chain, `solve`,
+    `classify`, lambda template, metrics, `nearest_passing`) reproduces the
+    default leg's numbers in the leg frame, with the walking direction;
+    tests against the spike's numbers and pylinkage (dev). Times the
+    planar gate over the search space. Pure Python, no geometry.
+1.  **One side, digitally.** `PlanarPose`, `FloatFrame`, `obb.py`, the
+    call-site changes, and a test-only placement of one side frame with two
+    legs, the gears, the frame-to-frame members and the motor with its
+    mount, swept at 1° with `solve` directly. Decides Open Questions 1 to 3
+    and W. Uses hand-entered boxes for parts not yet collected, replaced in
+    stage 4.
 2.  **Owner: collect the new parts** on the Mac mini (list in "Catalog and
     library"). Blocks stage 4's geometry tests only.
-3.  **Owner, optional: hand-crank one side** (two legs on one shaft, no
-    motor) to catch friction or play early (Open Question 4). If the owner
-    prefers, this waits for stage 10.
-4.  **Walker module.** `links.py`, `frame.py`, `walker4.py` (`place()`,
-    `place_at()`, `mechanism()`), `gear_ratio()`, catalog entries,
-    `needs_parts`, the IR socket test, the byte-identity test.
+3.  **Owner: hand-crank one side** (Open Question 6; required in this
+    proposal): one side frame with both legs, the 40T and 24T gears and the
+    transfer axle, no motor. Blocks stage 4.
+4.  **Walker module.** `links.py`, `frame.py`, `walker4.py`, `gears.py`,
+    `model/mechanism.py`, catalog entries, `needs_parts`, the IR socket
+    test, the byte-identity test.
 5.  **Findings and `CheckRun`.** Schema additions, the `findings.json`
-    version rule, sub-check statuses, the `GEOM_STANCE` skip.
+    rule, tier-1 sub-checks, the `GEOM_STANCE` skip.
 6.  **Tier 1.** `sim/kinematic.py`, `sim/rest.py`.
-7.  **Search.** `design/tune.py`, `search.jsonl`.
+7.  **Search.** `loop/search.py`, the walker's search space,
+    `search.jsonl`.
 8.  **CLI and outputs.** `botspawn sim`, `botspawn tune`, `tier1.json`,
     `foot_path.svg`.
 9.  **Docs.** simulator.md, designer.md, architecture.md, prior-art.md,
-    README.
-10. **Owner: build one leg** and compare it with the print; open
-    `model.mpd` once.
+    README, and a contract README in each new package (`model/`, `sim/`,
+    `loop/`, `modules/locomotion/`) with Overview, Interface, Invariants,
+    Side Effects and Verification.
+10. **Owner: build one leg** over the printed path; open `model.mpd` once.
 
 ### Blocks on owner
 
 *   Stage 2: the collect run.
-*   Stage 3 (optional) and stage 10: the hand-cranked side or leg.
-*   Stage 10: the one-time look at `model.mpd`.
+*   Stage 3: the hand-cranked side (if Open Question 6 is accepted).
+*   Stage 10: the leg over the print and the one-time look at `model.mpd`.
 
 ### Target Files to Create/Modify
 
@@ -936,74 +1049,97 @@ Docs:
 *   `docs/design/02-legs.md` (Create, on approval): the approved version.
 *   `docs/design/README.md` (Modify, on approval): step 2's row.
 *   `docs/simulator.md`, `docs/designer.md`, `docs/architecture.md`,
-    `docs/prior-art.md` (Modify, 9): departures 1 to 5.
+    `docs/prior-art.md` (Modify, 9): departures 1 to 6.
 *   `README.md` (Modify, 9): `botspawn sim` and `botspawn tune`.
+*   `src/botspawn/{model,sim,loop,modules/locomotion}/README.md` (Create,
+    9): package contracts.
 
 Code:
 
 *   `src/botspawn/model/__init__.py`, `linkage.py` (Create, 0);
     `mechanism.py` (Create, 4).
-*   `src/botspawn/geometry/pose.py` (Modify, 1): `PlanarPose`.
+*   `src/botspawn/geometry/pose.py` (Modify, 1): `PlanarPose`,
+    `FloatFrame`.
 *   `src/botspawn/geometry/obb.py` (Create, 1).
-*   `src/botspawn/geometry/types.py` (Modify, 1): pose union,
-    `mechanism_parts`.
-*   `src/botspawn/geometry/seat.py`, `checks.py`, `mpd.py` (Modify, 1).
-*   `src/botspawn/geometry/gears.py` (Modify, 4): `gear_ratio()`.
+*   `src/botspawn/geometry/types.py`, `seat.py`, `checks.py`, `mpd.py`
+    (Modify, 1).
+*   `src/botspawn/geometry/gears.py` (Create, 4): `gear_ratio()`.
 *   `src/botspawn/validators/geometry.py` (Modify, 1).
-*   `src/botspawn/modules/placed.py` (Modify, 1): `place_planar`.
+*   `src/botspawn/validators/base.py` (Modify, 5): tier-1 `CheckRun`.
+*   `src/botspawn/modules/placed.py` (Modify, 1): `place_planar`, tolerance
+    matching, pins along any axis.
 *   `src/botspawn/modules/base.py` (Modify, 4): `Module.mechanism`,
-    `place_at`.
+    `search_space`.
 *   `src/botspawn/modules/locomotion/__init__.py`, `walker4.py`,
     `frame.py`, `links.py` (Create, 4).
-*   `src/botspawn/modules/library.py` (Modify, 4): register the module.
+*   `src/botspawn/modules/library.py` (Modify, 4): register the module;
+    the 24T's name.
 *   `src/botspawn/core/findings.py` (Modify, 5): new fields, `SubCheck`,
     `CheckRun.reason`.
-*   `src/botspawn/cli.py` (Modify, 5 and 8): `findings.json` version rule;
+*   `src/botspawn/cli.py` (Modify, 5 and 8): the `findings.json` rule;
     `sim`, `tune`.
 *   `src/botspawn/sim/__init__.py`, `kinematic.py`, `rest.py`,
     `report.py` (Create, 6 and 8).
-*   `src/botspawn/design/__init__.py`, `tune.py` (Create, 7).
+*   `src/botspawn/loop/__init__.py`, `search.py` (Create, 7).
 *   `data/parts.json`, `data/ldraw/`, `data/geometry/table.json` (Modify,
     2 and 4).
 *   `examples/walker4.json`, `examples/walker4-lock.json` (Create, 4).
-*   `tests/conftest.py` (Modify, 4): `needs_parts`.
+*   `tests/conftest.py`, `pyproject.toml` (Modify, 0 and 4): pylinkage
+    (dev), `needs_parts` marker.
+*   `tests/test_assemble.py`, `tests/test_placed_modules.py` (Modify, 5).
 *   `tests/` (Create, each stage): one test file per new module.
-*   `pyproject.toml` (Modify, 0): pylinkage as a dev dependency.
 
 ### Verification Plan
 
 1.  **Solver against stated numbers** (stage 0): the default leg at 1°:
     stride 4.27 ± 0.05, lift 1.25 ± 0.02, planar duty 0.51 ± 0.01,
-    minimum transmission 32.1° ± 0.2, the front foot moving backward while
-    down as θ decreases. Agreement with pylinkage at every sample.
-2.  **Classify**: rocker 4 locks; a singular template is rejected; a
-    template whose rocker turns fully is rejected.
+    minimum transmission 32.1° ± 0.2, coupler clearance 0.88 ± 0.02, the
+    front foot moving toward −x in stance as θ decreases. Agreement with
+    pylinkage at every sample. A two-dyad test chain solves.
+2.  **Classify and hints**: rocker 6 locks with `nearest_passing` = 7; a
+    singular template is rejected; a template whose rocker turns fully is
+    rejected.
 3.  **Step 1 unchanged**: the "Byte identity" test.
 4.  **Placement equals solver**: at θ = 0, 90, 180, 270 the placed parts'
-    hole-to-hole distances equal the template's spans, and the placed C
-    and foot equal `four_bar`'s within `POSE_TOLERANCE_LDU`.
+    hole-to-hole distances equal the template's spans; the placed C and
+    foot equal `solve`'s within `POSE_TOLERANCE_LDU`; back legs are
+    proper rotations (determinant +1).
 5.  **Default walker passes** geometry and tier 1 with the success
-    criterion's numbers; rock within 0.5° of the spike's value for the
-    placed track.
-6.  **Broken copies**: rocker 4 (`SIM_LINKAGE_LOCK`, `rocker_span_studs`,
-    increase, phase); crank-arm offset 90 (`SIM_ROCK`,
-    `crank_arm_offset_deg`); both legs of a side placed on the outer face
-    (`SIM_SELF_COLLISION` naming the crank pin and the other coupler);
-    side phase 0 (`SIM_TIPS`); a body lowered by 4 studs
-    (`SIM_BELLY_CONTACT`).
-7.  **Search**: from `walker4-lock.json`, returns a candidate that passes
-    every gate and geometry; `search.jsonl` has one line per candidate.
-8.  **Outputs**: `tier1.json` loads; the SVG's scale bar is 80 mm; the IR
-    sensor mounts on the walker.
+    criterion's numbers; rock within 0.5° of the table for the placed W;
+    no tipping with the centre of mass at both band edges.
+6.  **Broken copies**, each a spec fixture in `tests/fixtures/`:
+    *   rocker 6: `SIM_LINKAGE_LOCK`, `rocker_span_studs`, increase, phase;
+    *   coupler 3, rocker 9 (transmission under 20°, found in stage 0):
+        `SIM_LOW_TRANSMISSION`;
+    *   foot along 4, across 1 (lift under 1): `SIM_RANGE_SHORT`;
+    *   side phase 0: `SIM_TIPS`;
+    *   centre-of-mass target +1.5 (a test-only override): `SIM_TIPS`;
+    *   both legs of a side on the outer face (a test-only frame option):
+        `SIM_SELF_COLLISION` naming the crank pin and the other coupler;
+    *   frame lowered 5 studs (a test-only option): `SIM_BELLY_CONTACT`;
+    *   a dyad with its branch sign forced wrong in the solver's output:
+        `SIM_BRANCH_FLIP`.
+    Stage 0 confirms each fixture's numbers and replaces any that do not
+    trigger its code.
+7.  **Search**: from `walker4-lock.json`, within the budget, returns a
+    candidate that passes every gate and Open Question 5's criterion;
+    `search.jsonl` has one line per candidate that reached a gate.
+8.  **Outputs**: `tier1.json` and `mechanism.json` load; the SVG's scale
+    bar is 80 mm and the stance segment is marked; the IR sensor mounts on
+    the walker.
+9.  **Performance**: tier 1 under 2 s and the search within 120 s, timed
+    in CI-free local runs and recorded in the stage reports.
+10. **Cloud run** (CUJ 5): with the new parts absent, `pytest` passes with
+    the skips named, and `botspawn sim` reports the skipped sub-checks.
 
 *   **Build**: `uv sync` and `uv sync --extra geometry` both succeed.
 *   **Tests**: `pytest` passes with the geometry extra and the collected
     parts, and passes with `needs_parts` and `ldraw_library` tests skipped
     without them.
 *   **Owner**: `botspawn sim examples/walker4.json --out out/walker4` exits
-    zero; the owner opens `model.mpd` once and builds one leg over the
-    printed path.
-*   **Done when**: G1 to G6 hold, items 1 to 8 pass, and the owner's
+    zero; the owner turns the hand-built side, opens `model.mpd` once and
+    builds one leg over the printed path.
+*   **Done when**: G1 to G6 hold, items 1 to 10 pass, and the owner's
     sign-off is recorded in this doc's Status line.
 
 --------------------------------------------------------------------------------

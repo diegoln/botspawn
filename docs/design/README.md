@@ -9,7 +9,7 @@ contracts and only specifies what its step adds.
 | Step | Folder | EGM phase | Approved doc |
 |---|---|---|---|
 | 1. Geometry | [01-geometry/](01-geometry/) | Approved 2026-12-03 after review ([consolidated review](01-geometry/consolidated_review_report.md), [resolution](01-geometry/goldfish_review_report.md)) | [01-geometry.md](01-geometry.md) |
-| 2. Legs and kinematic simulation | [02-legs/](02-legs/) | Draft 2 written after the owner chose the adjusted lambda; second review pending ([intake](02-legs/brainstorm_intake.md), [concepts brief](02-legs/concepts_brief.md), [draft 2](02-legs/design_draft.md), [draft 1 review](02-legs/draft_review_report.md)) |
+| 2. Legs and kinematic simulation | [02-legs/](02-legs/) | Draft 3 after two reviews, waiting for the owner's approval ([intake](02-legs/brainstorm_intake.md), [concepts brief](02-legs/concepts_brief.md), [draft 3](02-legs/design_draft.md), [draft 1 review](02-legs/draft_review_report.md), [draft 2 review](02-legs/draft2_review_report.md)) |
 
 ## How EGM runs in this repo
 
